@@ -1,407 +1,100 @@
 name: Tsunagi Release
-run-name: Tsunagi release (${{ inputs.deploy }})
+run-name: Tsunagi release (${{ inputs.make }})
 
-# Builds Tsunagi as build-release.bat does (x86 Release, packaged as a player's Tsunagi folder), signs it and publishes
-# it as a GitHub pre-release. A release run then gives it to players with nothing to approve: the same run pushes the
-# pre-release's files to the vanacore build on R2 (what the CatsEyeXI launcher installs) and marks the release latest
-# (the README's Download button, the launcher's GitHub fallback, the App).
+# Builds a Tsunagi release (tools/release.ps1: Tsunagi, Tsunagi App in it, the zip and the installer), by hand from the
+# Actions tab:
 #
-#   version   src/shared/vanacore/version.hpp's: the build, the release and its tag (v<version>) are named by it
-#             alone. A version already on GitHub (released or pre-released) isn't built again: a release run takes the
-#             next patch number (0.9.9 -> 0.9.10), commits it with a CHANGELOG.md section made from the commits, then
-#             builds. Minor and major are set by hand in version.hpp
-#   build     build-release.bat, the newest published Tsunagi App, then signing
-#   deploy    "release" zips the package onto a GitHub pre-release (never latest) with its installer, then
-#             publishes it. "dry run" lists what the package would change on the vanacore build and releases nothing.
-#             "build" only builds and signs
-#   publish   the pre-release's own zip, the exact files released, to the vanacore build on R2 (what
-#             other repositories publish there, CatsEyeXI's plugins and addons, left alone: push_build.py's EXTERNAL),
-#             then the release marked latest, then the newest published App into both, then the installer made again.
-#             Older Tsunagi pre-releases, never published, are deleted (their tags are kept)
+#   trial build     the files on the run's own page for a week, nothing on the Releases page. From any branch
+#   draft release   the same files on a draft release, v<version>, which only this repository's owner sees. From main
 #
-# A release never has an unsigned build: without the signing secrets it stops.
+# Players get nothing until the draft is published by hand on the Releases page. The version is
+# src/shared/vanacore/version.hpp's and the notes CHANGELOG.md's section for it: set both in a pull request first.
 #
-# Signing: every .exe and .dll in the package that has no signature, with the Vekien Ltd certificate in Azure Key
-# Vault (AzureSignTool), then every one must have a valid signature.
-#
-# Secrets (this repository's Settings > Secrets and variables > Actions):
-#   signing  AZURE_KEY_VAULT_URL, AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_CLIENT_SECRET, AZURE_CERT_NAME
-#   R2       R2_S3_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, CLOUDFLARE_ZONE_ID,
-#            CLOUDFLARE_API_TOKEN
-#
-# On GitHub's own Windows runners: free for a public repository, and nothing from a pull request ever runs on a
-# machine of ours.
+# The files aren't signed (docs/reference.md, A release). No secrets are used.
 on:
   workflow_dispatch:
     inputs:
-      deploy:
-        description: release (pre-release, then straight to players), dry run (list what would change on R2) or build
+      make:
+        description: What to make
         type: choice
-        options: [release, dry run, build]
-        default: release
-      deletes:
-        description: When published, also remove files from the vanacore build that the package no longer has
-        type: boolean
-        default: false
+        options: [trial build, draft release]
+        default: trial build
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: tsunagi-release
+  cancel-in-progress: false
 
 jobs:
-  # The version, ahead of the build, so the job is named with it in the run's job list and the run's summary says
-  # it. (A run's own title can't: it's set before anything is read from the repository.)
-  version:
-    name: Version
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      bumped: ${{ steps.version.outputs.bumped }}
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout version.hpp
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: src/shared/vanacore/version.hpp
-          sparse-checkout-cone-mode: false
-
-      - name: Read the version
-        id: version
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $source = Get-Content src/shared/vanacore/version.hpp -Raw
-          $base = [regex]::Match($source, 'kVersion\[\] = L"([^"]+)"').Groups[1].Value
-          if (-not $base) { throw 'No kVersion in src/shared/vanacore/version.hpp' }
-          $version = $base
-          $bumped = 'false'
-          # A version already on GitHub, released or pre-released, may be on a player's or a tester's machine: a build
-          # of it again would be a different build under the same name, so the patch number goes up (0.9.9 -> 0.9.10)
-          # until it's one nobody has. (Minor and major are set by hand in version.hpp.) A draft of it is replaced.
-          if ('${{ inputs.deploy }}' -eq 'release') {
-            $tags = @(gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json |
-              Where-Object { -not $_.draft } | ForEach-Object tag_name)
-            $parts = $version -split '\.'
-            while ($tags -contains "v$version") {
-              $parts[-1] = [string]([int]$parts[-1] + 1)
-              $version = $parts -join '.'
-              $bumped = 'true'
-            }
-          }
-          "bumped=$bumped" >> $env:GITHUB_OUTPUT
-          "version=$version" >> $env:GITHUB_OUTPUT
-          "## Tsunagi $version" >> $env:GITHUB_STEP_SUMMARY
-
   build:
-    name: Tsunagi ${{ needs.version.outputs.version }}
-    needs: version
-    # push_build.py (the dry run) compares the build's paths as Windows ones, as the Manager and the launcher do
+    name: Build
     runs-on: windows-latest
     timeout-minutes: 90
-    # One release build at a time: two would take the same version. Never cancelled in progress.
-    concurrency:
-      group: vanacore-release-build
-      cancel-in-progress: false
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
 
     steps:
-      # Line ends as on the machine the builds on R2 were first pushed from (CRLF): the push compares file hashes with
-      # what's on R2, and an LF checkout would make every text file in the build look changed.
+      - name: A draft is made from main
+        if: inputs.make == 'draft release' && github.ref != 'refs/heads/main'
+        shell: pwsh
+        run: throw 'Run a draft release from main'
+
+      # (the text files in the package with Windows' line ends)
       - name: Line ends
         run: git config --global core.autocrlf true
 
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
+
+      # 6.6 or newer (the installer's dark style): the runner's may be older, or none
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          choco upgrade innosetup -y --no-progress
+          if ($LASTEXITCODE) { throw 'Could not install Inno Setup' }
+
+      - name: Build
+        shell: pwsh
+        run: ./tools/release.ps1 -Release:$('${{ inputs.make }}' -eq 'draft release')
+
+      - name: Keep the files
+        uses: actions/upload-artifact@v4
         with:
-          fetch-depth: 0 # the release notes read the history back to the last release's tag
+          name: tsunagi-release
+          path: build/dist
+          if-no-files-found: error
+          retention-days: 7
 
-      # ---- Version bump
-
-      # The version job found version.hpp's already on GitHub: set the next patch number, add its CHANGELOG.md section
-      # made from the commits since the last release, and commit both to the branch (before the build, so the release
-      # is of the commit that has them).
-      - name: Bump the version
-        if: needs.version.outputs.bumped == 'true'
-        shell: pwsh
-        run: |
-          $path = 'src/shared/vanacore/version.hpp'
-          $source = Get-Content $path -Raw
-          $source = $source -replace '(kVersion\[\] = L")[^"]+(")', "`${1}$env:VERSION`${2}"
-          $source = $source -replace '(VANACORE_VERSION_TEXT ")[^"]+(")', "`${1}$env:VERSION`${2}" # (the DLL's ProductVersion)
-          [IO.File]::WriteAllText((Resolve-Path $path), $source)
-          $notes = (@(& .github/scripts/release_notes.ps1 -NoHashes) -join "`n").TrimEnd()
-          $changelog = Get-Content CHANGELOG.md -Raw -Encoding utf8
-          if ($changelog -notmatch "(?m)^## $([regex]::Escape($env:VERSION))\s*$") {
-            $at = $changelog.IndexOf('## ')
-            $changelog = $changelog.Insert($at, "## $env:VERSION`n`n$notes`n`n")
-            [IO.File]::WriteAllText((Resolve-Path CHANGELOG.md), $changelog, [Text.UTF8Encoding]::new($false))
-          }
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -am "Tsunagi $env:VERSION"
-          # someone pushing meanwhile: rebase the bump onto it and push again
-          foreach ($try in 1..3) {
-            git push origin "HEAD:${{ github.ref_name }}"
-            if (-not $LASTEXITCODE) { break }
-            git pull --rebase origin "${{ github.ref_name }}"
-          }
-          if ($LASTEXITCODE) { throw 'Could not push the version bump' }
-          "Bumped the version to $env:VERSION (committed to ${{ github.ref_name }})." >> $env:GITHUB_STEP_SUMMARY
-
-      # ---- Build
-
-      - name: Build and package
-        shell: cmd
-        run: build-release.bat
-
-      # Tsunagi App (app.yaml releases it on its own): its newest published TsunagiApp.exe and .dll, signed as they
-      # were released, into the package. Never a draft or a pre-release (an App players don't have yet); publish puts
-      # in a newer one if one is published by then.
-      - name: Bundle Tsunagi App
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/bundle_app.ps1 -Repo '${{ github.repository }}' -Folder build/package/Tsunagi
-
-      - name: Sign
-        shell: pwsh
-        env:
-          KVU: ${{ secrets.AZURE_KEY_VAULT_URL }}
-          KVI: ${{ secrets.AZURE_CLIENT_ID }}
-          KVT: ${{ secrets.AZURE_TENANT_ID }}
-          KVS: ${{ secrets.AZURE_CLIENT_SECRET }}
-          KVC: ${{ secrets.AZURE_CERT_NAME }}
-          RELEASE: ${{ inputs.deploy == 'release' }}
-        run: |
-          if (-not ($env:KVU -and $env:KVI -and $env:KVT -and $env:KVS -and $env:KVC)) {
-            if ($env:RELEASE -eq 'true') { throw 'The AZURE_* signing secrets are missing: an unsigned build is never released' }
-            '::warning::The AZURE_* signing secrets are missing: the package is unsigned'
-            exit 0
-          }
-          $tools = Join-Path $env:RUNNER_TEMP tools
-          dotnet tool install AzureSignTool --version 7.0.1 --tool-path $tools
-          if ($LASTEXITCODE) { throw 'Could not install AzureSignTool' }
-          $package = Resolve-Path build/package/Tsunagi
-          $binaries = { Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object Extension -in '.exe', '.dll' }
-          # NVIDIA's DLLs and Microsoft's C++ runtime are signed already and left as they are
-          $unsigned = @(& $binaries | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' } | ForEach-Object FullName)
-          $unsigned | ForEach-Object { "Signing $_" }
-          if ($unsigned) {
-            & (Join-Path $tools azuresigntool.exe) sign -kvu $env:KVU -kvi $env:KVI -kvt $env:KVT -kvs $env:KVS -kvc $env:KVC `
-              -tr http://timestamp.digicert.com -td sha256 -fd sha256 @unsigned
-            if ($LASTEXITCODE) { throw 'Signing failed' }
-          }
-          $bad = @(& $binaries | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'Valid' })
-          $bad | ForEach-Object { "::error::No valid signature: $($_.FullName)" }
-          if ($bad) { exit 1 }
-
-      # ---- Dry run: what the package would change on the vanacore build (nothing written)
-
-      - name: Set up Python
-        if: inputs.deploy == 'dry run'
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Dry run against vanacore
-        if: inputs.deploy == 'dry run'
-        shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ github.token }} # push_build.py reads cexi-addons' list of addons from GitHub
-          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          $flags = @('--dry-run')
-          if ('${{ inputs.deletes }}' -eq 'true') { $flags += '--deletes' }
-          python .github/scripts/push_build.py vanacore/vanacore --folder build/package/Tsunagi @flags
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
-      # ---- Pre-release
-
-      # The zip holds Tsunagi\ at its top: unzipped into the game's folder (or anywhere), it's the whole install, and
-      # it's what publish pushes to R2. No debug symbols, and none of what other repositories publish to R2 (CatsEyeXI's
-      # plugins and addons), nor DLSS 5 (NVIDIA's, not released yet: the README says how a player adds it).
-      - name: Zip
-        if: inputs.deploy == 'release'
-        shell: pwsh
-        run: |
-          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll') {
-            if (-not (Test-Path "build/package/Tsunagi/$file")) { throw "The package has no $file" }
-          }
-          if (Test-Path build/package/Tsunagi/dlss/nvngx_dlssnr.dll) { throw 'The package has DLSS 5 in it: it must never be released here' }
-          Compress-Archive -Path build/package/Tsunagi -DestinationPath "build/package/Tsunagi-$env:VERSION.zip"
-
-      - name: Pre-release
-        if: inputs.deploy == 'release'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $version = $env:VERSION
-          $tag = "v$version"
-          # The release's text: "Version <version>", then what changed under New, Changed, Fixed and Misc. Nothing on
-          # installing: the README has that.
-          $notes = @("## Version $version", '')
-          # CHANGELOG.md's "## <version>" section, written with the version bump
-          $changelog = if (Test-Path CHANGELOG.md) { Get-Content CHANGELOG.md -Raw -Encoding utf8 } else { '' }
-          $section = [regex]::Match($changelog, "(?ms)^## v?$([regex]::Escape($version))(?![\d.])[^\r\n]*\r?\n(.*?)(?=^## |\z)")
-          if ($section.Success -and $section.Groups[1].Value.Trim()) {
-            $notes += $section.Groups[1].Value.Trim()
-          } else {
-            # Without one (a version set by hand, with no section), the commits since the last release, sorted by wording
-            $notes += @(& .github/scripts/release_notes.ps1)
-            "No CHANGELOG.md section for $version, so the release lists the commits, sorted by their wording." >> $env:GITHUB_STEP_SUMMARY
-          }
-          $notes | Set-Content -Path build/package/notes.md -Encoding utf8
-          # a draft of this version (the old flow's, never released) gives way to this one
-          gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json |
-            Where-Object { $_.draft -and $_.name -eq "Tsunagi $version" } |
-            ForEach-Object { gh api -X DELETE "repos/${{ github.repository }}/releases/$($_.id)"; "Replaced the draft of Tsunagi $version" }
-          gh release create $tag "build/package/Tsunagi-$version.zip" --prerelease --latest=false `
-            --target (git rev-parse HEAD) --title "Tsunagi $version" --notes-file build/package/notes.md
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          "Pre-release Tsunagi $version made: it goes to players next." >> $env:GITHUB_STEP_SUMMARY
-
-  # The pre-release's TsunagiInstaller.exe (installer.yaml), made from the zip just put on it, so testers can install it
-  installer:
-    name: Installer
-    needs: [version, build]
-    if: inputs.deploy == 'release'
-    uses: ./.github/workflows/installer.yaml
-    with:
-      tag: v${{ needs.version.outputs.version }}
-    secrets: inherit
-
-  publish:
-    name: Tsunagi ${{ needs.version.outputs.version }} to players
-    needs: [version, build, installer]
-    if: inputs.deploy == 'release'
-    # push_build.py compares the build's paths as Windows ones
-    runs-on: windows-latest
-    timeout-minutes: 60
-    # One writer of launcher.json and the build states at a time (app.yaml is in this group too). Never cancelled in
-    # progress: a half-finished publish is worse than a queued one. A concurrency group is per repository:
-    # CatsAndBoats/launcher's addon updater, which also writes launcher.json, isn't held back by it; push_build.py
-    # reads launcher.json again just before writing it.
-    concurrency:
-      group: r2-publish
-      cancel-in-progress: false
-    outputs:
-      tag: ${{ steps.release.outputs.tag }}
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
+  draft:
+    name: Draft release
+    needs: build
+    if: inputs.make == 'draft release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
 
     steps:
-      - name: Checkout the scripts
-        uses: actions/checkout@v7
+      - name: Get the files
+        uses: actions/download-artifact@v4
         with:
-          sparse-checkout: |
-            .github/scripts/push_build.py
-            .github/scripts/bundle_app.ps1
-          sparse-checkout-cone-mode: false
+          name: tsunagi-release
+          path: dist
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      # The run's pre-release, still one, and not older than the latest release (a run held up would put an
-      # older build in front of players). Its zip, unzipped: the files players get.
-      - name: The pre-release
-        id: release
-        shell: pwsh
+      - name: Make the draft
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          $tag = "v$env:VERSION"
-          $releases = @(gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json)
-          $release = @($releases | Where-Object tag_name -eq $tag)[0]
-          if (-not $release) { throw "No release $tag" }
-          if ($release.draft -or -not $release.prerelease) { throw "$($release.name) isn't a pre-release any more: nothing published" }
-          $latest = gh api "repos/${{ github.repository }}/releases/latest" 2>$null | ConvertFrom-Json
-          $global:LASTEXITCODE = 0 # (none yet is fine)
-          if ($latest -and $latest.tag_name -match '^v\d') {
-            if ([version]($latest.tag_name -replace '^v', '') -gt [version]$env:VERSION) {
-              throw "$($latest.name) is newer and already latest: $($release.name) isn't published over it"
-            }
-          }
-          $asset = @($release.assets | Where-Object name -like 'Tsunagi-*.zip')[0]
-          if (-not $asset) { throw "$($release.name) has no zip" }
-          $zip = Join-Path $env:RUNNER_TEMP $asset.name
-          Invoke-WebRequest -UseBasicParsing -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' } `
-            -Uri "https://api.github.com/repos/${{ github.repository }}/releases/assets/$($asset.id)" -OutFile $zip
-          $unzipped = Join-Path $env:RUNNER_TEMP release
-          Expand-Archive -Path $zip -DestinationPath $unzipped
-          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll') {
-            $path = Join-Path $unzipped "Tsunagi/$file"
-            if (-not (Test-Path $path)) { throw "$($asset.name) has no $file" }
-            if ((Get-AuthenticodeSignature -LiteralPath $path).Status -ne 'Valid') { throw "$($asset.name)'s $file has no valid signature" }
-          }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-          "name=$($release.name)" >> $env:GITHUB_OUTPUT
-          "folder=$(Join-Path $unzipped Tsunagi)" >> $env:GITHUB_OUTPUT
-          # Tsunagi's older pre-releases, never published: this one supersedes them
-          "older=$(($releases | Where-Object { $_.prerelease -and -not $_.draft -and $_.tag_name -match '^v\d' -and $_.tag_name -ne $tag -and
-            [datetime]$_.created_at -lt [datetime]$release.created_at } | ForEach-Object id) -join ' ')" >> $env:GITHUB_OUTPUT
-
-      # R2 first, then latest: the launcher's GitHub fallback checks a file against R2's state before writing it
-      - name: Push to vanacore
-        shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ github.token }} # push_build.py reads cexi-addons' list of addons from GitHub
-          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          $flags = @()
-          if ('${{ inputs.deletes }}' -eq 'true') { $flags += '--deletes' }
-          python .github/scripts/push_build.py vanacore/vanacore --folder '${{ steps.release.outputs.folder }}' @flags
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
-      - name: Mark it latest
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release edit '${{ steps.release.outputs.tag }}' --prerelease=false --latest --repo '${{ github.repository }}'
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($id in '${{ steps.release.outputs.older }}' -split ' ' | Where-Object { $_ }) {
-            gh api -X DELETE "repos/${{ github.repository }}/releases/$id"
-          }
-          "## ${{ steps.release.outputs.name }} released to players (vanacore build and latest release)" >> $env:GITHUB_STEP_SUMMARY
-
-      # Tsunagi App: the newest published one into the vanacore build and the release just published. The build's
-      # copy is the App published when it was built, and app.yaml may have published a newer one since.
-      - name: Bundle Tsunagi App
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
-          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          & .github/scripts/bundle_app.ps1 -Repo '${{ github.repository }}' -Build vanacore/vanacore -Release '${{ steps.release.outputs.tag }}'
-
-  # The published release's TsunagiInstaller.exe made again (installer.yaml): its zip may have a newer App now
-  installer-published:
-    name: Installer (published)
-    needs: publish
-    uses: ./.github/workflows/installer.yaml
-    with:
-      tag: ${{ needs.publish.outputs.tag }}
-    secrets: inherit
+          set -euo pipefail
+          zip=$(basename dist/Tsunagi-*.zip .zip)
+          tag="v${zip#Tsunagi-}"
+          # a tag or release of this version already there may be on a player's PC: never a second build under its name
+          if [ -n "$(git ls-remote --tags "https://github.com/$GH_REPO" "refs/tags/$tag")" ] ||
+             gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name' | grep -qxF "$tag"; then
+            echo "::error::$tag is there already. Raise the version, or delete the draft to make it again."
+            exit 1
+          fi
+          gh release create "$tag" dist/Tsunagi-*.zip dist/TsunagiInstaller.exe dist/SHA256SUMS.txt \
+            --draft --target "$GITHUB_SHA" --title "Tsunagi ${tag#v}" --notes-file dist/notes.md
+          echo "Draft $tag made: look it over on the Releases page and publish it there." >> "$GITHUB_STEP_SUMMARY"

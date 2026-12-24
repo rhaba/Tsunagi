@@ -3,7 +3,7 @@
 ;   iscc installer\vanacore.iss /DVersion=0.9.9 [/DSource=<package folder>] [/DApp=<folder with TsunagiApp.exe/.dll>]
 ;
 ; Source defaults to build\package\Tsunagi (build-release.bat's); App to app\build\Release, used when the package hasn't
-; VanaCoreApp itself (release.yaml's bundle_app.ps1 puts the released one in). The setup lands in build\installer.
+; TsunagiApp itself (tools\release.ps1 puts it in). The setup lands in build\installer.
 ;
 ; Per user, no administrator rights: Tsunagi writes its settings and logs beside itself, so it goes in the player's own
 ; folder: Tsunagi beside FINAL FANTASY XI (the registry's install, one folder up: ...\SquareEnix\Tsunagi) when the player
@@ -49,7 +49,7 @@ SolidCompression=yes
 ArchitecturesAllowed=x86compatible
 MinVersion=6.1sp1
 #ifdef Sign
-; the release's build (installer.yaml): the setup and the uninstaller it puts in signed by its /Sazure=<command>
+; the setup and the uninstaller it puts in signed by /Sazure=<command> (no release does yet: Tsunagi has no certificate)
 SignTool=azure
 SignedUninstaller=yes
 #endif
