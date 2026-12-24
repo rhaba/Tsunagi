@@ -141,6 +141,7 @@ static void water_set_zone(int zone); /* d3d8_water_level.h: a ferry's zone (g_w
 static int rain_game_skip(const GfxDraw* d, uint32_t tex0), rain_game_tex(const GfxDraw* d, uint32_t tex0);
 static void water_device_lost(void); /* the collision's water's buffer (d3d8_water.h) */
 static void rain_mask_lost(void);     /* the wet ground's mask (d3d8_rain.h) */
+static void cover_lost(void);         /* ... and the shelter's maps */
 
 /* --- formats ----------------------------------------------------------------------------------------- */
 static uint32_t fmt_block(uint32_t f) /* bytes per 4x4 block, or 0 */
@@ -224,7 +225,7 @@ typedef struct Obj
     uint8_t grow;        /* GROW_*: what pw x ph follows */
     uint64_t hash;       /* textures: the hash of the first level (texture_hash), 0 until the grass asked */
     const struct UvwEntry* uvw; /* textures: a texture pack's world mapping for it (<hash>_<w>x<h>.uv, d3d8_kerb.h uvw_*) */
-    uint8_t water;       /* vertex buffers: made while the game loaded a water model (d3d8_water_loading) */
+    uint8_t water;       /* vertex buffers: made while the game loaded a water model (d3d8_water_loading); 2 water to the snow alone */
     /* the front end on a thread of its own (d3d8_fe.h): a dynamic buffer's memory as that thread reads it (buf_mem) - a copy of mem
      * that each unlock's bytes are written into in turn, or, once a discard lock has handed the game a new block, mem itself */
     uint32_t wmem;
@@ -1781,8 +1782,8 @@ static void water_buffer_mark(Obj* b)
 {
     if (!g_water_loading || !b || b->kind != O_VB)
         return;
-    const uint8_t water = g_water_loading == 1;
-    if (water && !b->water)
+    const uint8_t water = g_water_loading == 1 ? 1 : g_water_loading == 3 ? 2 : 0;
+    if (water == 1 && b->water != 1)
         ++g_water_buffers;
     b->water = water;
 }
@@ -3248,7 +3249,7 @@ static int build_draw(GfxDraw* d)
     if (g_dev.ds)
     {
         d->depth.zenable = rs[7] != 0, d->depth.zwrite = rs[14] != 0, d->depth.zfunc = (uint8_t)rs[23];
-        if (rs[52]) /* STENCILENABLE */
+        if (rs[52] && (rs[53] != 1 || rs[54] != 1 || rs[55] != 1 || rs[56] != 8)) /* STENCILENABLE, and to some end (not always passed and kept) */
         {
             d->depth.stencil = 1;
             d->depth.sfail = (uint8_t)rs[53], d->depth.szfail = (uint8_t)rs[54], d->depth.spass = (uint8_t)rs[55];
@@ -3731,6 +3732,7 @@ void d3d8_device_lost(void)
     grass_device_lost();
     water_device_lost();
     rain_mask_lost();
+    cover_lost();
     grab_lost();
     floors_device_lost();
     snow_device_lost();
@@ -4648,6 +4650,17 @@ static int sky_sheet(const GfxDraw* d, uint32_t nverts)
     return blend_across2(d, nverts) > SKY_SHEET_WIDE * SKY_SHEET_WIDE;
 }
 
+/* The game's sun, moon or stars into the world's scene (c its target), under VanaCore's clouds: dimmed by them (sky.c
+ * sky_object). After the scene's end too, where an effect the game drew ahead of its sky ended it: a new particle of Bastok
+ * Markets' came first for one frame in 62, and the moon and stars after it shone through the overcast sky at full strength
+ * for that frame (2026-12-23). There only what's as wide as a sheet of the sky or as far as the moon, not the effects */
+static int sky_light(const GfxDraw* d, const GfxTex* c, uint32_t nverts)
+{
+    if (c != g_scene.rt || !(g_scene.draws || g_scene.done) || !sky_object(d, g_dev.cur.xf[2], g_dev.cur.xf[24], nverts))
+        return 0;
+    return !g_scene.done || !camera_near() || sky_sheet(d, nverts);
+}
+
 /* 3D drawn into the scene after its world that is fixed to the screen, not placed in the world (GfxDraw.screen_fx): the
  * Records of Eminence's "New Challenge" banner is drawn a quarter of a yalm in front of the camera, with a projection of its
  * own. The light from the effects took it for a flame and lit the walls far behind it as brightly as a fire beside them.
@@ -4838,9 +4851,8 @@ static void scene_note(GfxDraw* d, uint32_t nverts)
         if (c == g_scene.rt && g_scene.draws && !g_scene.done && (!g_scene.world || c == g_scene.world) &&
             d->depth.zenable && !d->depth.zwrite && camera_near())
             d->el_early = 1;
-        /* ... and the game's sun, moon or stars under VanaCore's clouds: dimmed by them (sky.c sky_object) */
-        if (c == g_scene.rt && g_scene.draws && !g_scene.done)
-            d->sky_obj = (uint8_t)sky_object(d, g_dev.cur.xf[2], g_dev.cur.xf[24], nverts);
+        /* ... and the game's sun, moon or stars under VanaCore's clouds: dimmed by them */
+        d->sky_obj = (uint8_t)sky_light(d, c, nverts);
         /* ... and one DLSS 5 isn't to take as a light (dlss5_skip_tex) */
         d->dlss5_skip = (uint8_t)dlss5_skip_texture(obj(g_dev.cur.tex[0]));
     }
@@ -5827,6 +5839,14 @@ static int world_character(const GfxDraw* d, uint32_t up_data)
     return d->vs.lighting && !d->water && !d->fs.water && is_character(d, up_data);
 }
 
+/* what a draw is of the model of an entity being drawn (GfxDraw.model) */
+static uint8_t entity_model(const GfxDraw* d)
+{
+    if (snow_model_bare() && d->depth.zwrite && !d->vs.rhw)
+        return 2;
+    return d->caster && snow_model();
+}
+
 static int kerb_drawing(void); /* (VanaCore's kerbs: the zone's ground, under the identity too - d3d8_kerb.h) */
 static int is_character(const GfxDraw* d, uint32_t up_data)
 {
@@ -6037,6 +6057,16 @@ static int game_shadow_hidden(const GfxDraw* d)
     return 0;
 }
 
+/* A draw left out whole: the game's own character shadow under VanaCore's, or an effect that shows nothing (d3d8_lamps.h) */
+static int draw_hidden(const GfxDraw* d)
+{
+#ifdef VANACORE
+    if (effect_unseen(d))
+        return 1;
+#endif
+    return game_shadow_hidden(d);
+}
+
 /* a window's piece as window_alpha found it drawn: tinted (1: the vertices' colour alone, the texture's pattern left out; 2: a
  * frame piece whose light the game adds to what's behind it, a colour of the player's own laid over instead; 3: a solid border's
  * line, colour and alpha both the vertices'), or its background scaled (blended by the scaled alpha: the game draws it unblended,
@@ -6125,7 +6155,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
     GfxDraw* d = &g_draw;
     if (!relief_build_draw(d)) /* build_draw, with a texture pack's paving laid by the world (d3d8_kerb.h) */
         return;
-    if (game_shadow_hidden(d))
+    if (draw_hidden(d))
         return;
     if (!tall_keep(d, &prim, &count, start, &indices, &index_size, up_data, &n)) /* a giant tree's copy: its band alone */
         return;
@@ -6166,7 +6196,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
         return;
     decal_pull(d, up_data);
     /* after decal_pull: a tile pushed back is pushed back; 2: VanaCore's water to keep for its pass (water_keep, below) */
-    d->game_water = d->water != 0; /* no settling snow under it (gfx.h); water_draw may say so of a tile too */
+    d->game_water = (uint8_t)water_named(d, nverts, up_data); /* no settling snow under it (gfx.h); water_draw may say so of a tile too */
     const int water_kept = water_draw(d, prim, count, nverts, up_data, d->water, water_lo, water_hi);
     if (water_kept == 1)
         return;
@@ -6178,7 +6208,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
 #endif
     look_fog(d); /* a borrowed weather's fog, before the scene takes its fog from the draw (d3d8_weather_look.h) */
     scene_note(d, nverts);
-    d->is_char = (uint8_t)world_character(d, up_data);
+    d->is_char = (uint8_t)world_character(d, up_data), d->model = entity_model(d);
     look_light(d);
     night_light(d);
     baked_light(d);

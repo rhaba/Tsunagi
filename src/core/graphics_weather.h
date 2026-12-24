@@ -1,7 +1,7 @@
 // VanaCore's weathers other than rain: [graphics] weather* read into a VanaWeather for the graphics (vanacore_gfx_set_weather_fx,
 // d3d8_weather.h), from apply_live. An include unit of graphics.cpp (its readers and globals are in scope), as graphics_rain.h is.
 
-static bool g_weather_shelter = false; // the weathers want the zone's collision for the rain's shelter map (track_focus)
+static bool g_weather_shelter = false; // the weathers want the zone's roofs (track_focus)
 static int g_weather_preview = -1;     // weather.preview: the weather shown whatever the server's, -1 none
 static bool g_weather_borrow = true;   // weather.sky: a weather the zone has no look for borrows another zone's (track_weather_look)
 
@@ -62,6 +62,9 @@ static void read_weather(When when)
     // weather.snow.opacity (0 unseen to 2, 2 as made): how solid the settled snow is. Under 1 what it lies on shows through, the
     // world's and the players'; over 1 less and less of the ground does where it lies thick, none at 2 (thin stretches stay thin)
     wx.snow_opacity = number(L"weather.snow.opacity", 2.0f, 0.0f, 2.0f);
+    // weather.snow.patches (0 an even sheet to 1, 0.5 as made): how thin the snow lies in patches on open ground, the ground seen
+    // through it there. Not on Stone Relief's paving, which has its own bare stretches (weather.snow.relief)
+    wx.patches = number(L"weather.snow.patches", 0.5f, 0.0f, 1.0f);
     wx.canopy_start = number(L"weather.snow.canopy.min", 55.0f, 0.0f, 100.0f);
     wx.canopy_end = std::max(wx.canopy_start, number(L"weather.snow.canopy.max", 100.0f, 0.0f, 100.0f));
     wx.relief_start = number(L"weather.snow.relief.fade.min", 25.0f, 0.0f, 200.0f);
@@ -94,7 +97,9 @@ static void read_weather(When when)
     const int force = static_cast<int>(number(L"weather.snow.force", 0.0f, -1.0f, 1.0f));
     wx.snow_force = force > 0 ? 1 : 0;
     g_snow_kept_out = force < 0;
-    if (force < 0)
+    // ... and none of VanaCore's falls or lies on an airship (223 to 226, g_airship), whose files have sunshine alone: it lay on the
+    // deck under the roof (issue 107). Only VanaCam's snow does, its Falling snow (1) or a weather it holds
+    if (force < 0 || (g_airship && held < 0 && force == 0))
         wx.settle_in = 0, wx.amount[3] = 0.0f;
     if (wx.snow_force) {
         wx.settle_in = 0xFFFFFu, wx.settle_zones = 0;

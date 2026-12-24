@@ -127,6 +127,7 @@ exit /b 0</Command>
     <ClCompile Include="gearload.cpp" />
     <ClCompile Include="bighead.cpp" />
     <ClCompile Include="bigweapons.cpp" />
+    <ClCompile Include="shieldback.cpp" />
     <ClCompile Include="freezewatch.cpp" />
     <ClCompile Include="hideui.cpp" />
     <ClCompile Include="cutscene.cpp" />
@@ -240,6 +241,7 @@ exit /b 0</Command>
     <ClCompile Include="layout.cpp" />
     <ClCompile Include="layout_saved.cpp" />
     <ClCompile Include="objectscale.cpp" />
+    <ClCompile Include="mousespace.cpp" />
     <ClCompile Include="ownspace.cpp" />
     <ClCompile Include="image.cpp" />
     <ClCompile Include="imports.cpp" />
@@ -315,6 +317,8 @@ exit /b 0</Command>
     <ClCompile Include="gamepad.cpp" />
     <ClCompile Include="session.cpp" />
     <ClCompile Include="settings.cpp" />
+    <ClCompile Include="shellopen.cpp" />
+    <ClCompile Include="shelter.cpp" />
     <ClCompile Include="shutdown.cpp" />
     <ClCompile Include="gamesave.cpp" />
     <ClCompile Include="text.cpp" />
@@ -490,6 +494,7 @@ exit /b 0</Command>
     <ClInclude Include="binds.hpp" />
     <ClInclude Include="binds_ashita_keys.h" />
     <ClInclude Include="gamepad.hpp" />
+    <ClInclude Include="shellopen.hpp" />
     <ClInclude Include="shutdown.hpp" />
     <ClInclude Include="gamesave.hpp" />
     <ClInclude Include="camera.hpp" />
@@ -500,6 +505,7 @@ exit /b 0</Command>
     <ClInclude Include="camera_view.h" />
     <ClInclude Include="camera_flykeys.h" />
     <ClInclude Include="camera_flymouse.h" />
+    <ClInclude Include="camera_mouselook.h" />
     <ClInclude Include="camera_flyroll.h" />
     <ClInclude Include="framepacing.hpp" />
     <ClInclude Include="gearload.hpp" />
@@ -571,6 +577,7 @@ exit /b 0</Command>
     <ClInclude Include="menulog.hpp" />
     <ClInclude Include="partymenu.hpp" />
     <ClInclude Include="compat\ashita\abi.hpp" />
+    <ClInclude Include="compat\ashita\d3dx_dds.h" />
     <ClInclude Include="compat\ashita\backend.hpp" />
     <ClInclude Include="compat\ashita\host.hpp" />
     <ClInclude Include="compat\ashita\xiuiplus.hpp" />
@@ -597,6 +604,9 @@ exit /b 0</Command>
     <ClInclude Include="modelcasters.hpp" />
     <ClInclude Include="tall_trees.hpp" />
     <ClInclude Include="distance.hpp" />
+    <ClInclude Include="distance_rings.h" />
+    <ClInclude Include="distance_view.h" />
+    <ClInclude Include="distance_water.h" />
     <ClInclude Include="gamesnow.hpp" />
     <ClInclude Include="framerate.hpp" />
     <ClInclude Include="frametime.hpp" />
@@ -619,8 +629,13 @@ exit /b 0</Command>
     <ClInclude Include="gui.hpp" />
     <ClInclude Include="layout.hpp" />
     <ClInclude Include="layout_account.h" />
+    <ClInclude Include="layout_attach.h" />
+    <ClInclude Include="layout_clip.h" />
+    <ClInclude Include="layout_pad.h" />
+    <ClInclude Include="layout_drag.h" />
     <ClInclude Include="layout_saved.hpp" />
     <ClInclude Include="objectscale.hpp" />
+    <ClInclude Include="mousespace.hpp" />
     <ClInclude Include="ownspace.hpp" />
     <None Include="compat\ashita\gui_v416.inc" />
     <ClInclude Include="image.hpp" />

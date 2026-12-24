@@ -134,6 +134,7 @@ struct GfxTex
     uint32_t texel;       /* bytes per texel in D3D12's layout */
     uint64_t used;        /* the last submission that referenced it */
     int has_stencil, x8;
+    uint8_t game_stencil, marked; /* a depth surface's: the game's scene draws with its stencil; it holds our bits (gfx_d3d12_cmask.h) */
     D3D12_RESOURCE_STATES state;
     int32_t srv;          /* its slot in the shader-visible heap, or -1 */
     int32_t* views;       /* RTV (or DSV) slots per subresource, created on first use; -1 until then */
@@ -3525,7 +3526,7 @@ static ID3D12PipelineState* pipeline_for(const PipeKey* k, const uint32_t* vs_to
 /* ... and the zone's pieces drawn by the game's Bump Mapping, the mask's blue: no smooth normal reached the snow there, and their
  * paving and stairs stayed bare in straight-edged patches (issue 98). It lies on them by the depth's slope (snow_bump) */
 #define BUMP_STENCIL 0x20
-static int g_game_stencil; /* the game drew with the stencil on (a draw that isn't a character's): left as it is, no bit of ours */
+static void game_stencil(const GfxDraw* d, GfxTex* ds); /* a draw of the game's or an addon's with the stencil on */
 static int cmask_usable(const GfxTex* ds);
 static uint8_t stencil_mark(const GfxDraw* d, const GfxTex* ds, uint8_t* ref);
 #endif
@@ -3551,12 +3552,8 @@ static ID3D12PipelineState* pipeline(const GfxDraw* d, GfxTex* ds)
             k.depth.stencil = 0;
 #ifdef VANACORE
         uint8_t ref;
-        if (k.depth.stencil && !g_game_stencil)
-        {
-            g_game_stencil = 1;
-            fprintf(stderr, "[recomp] gfx: the game draws with the stencil: the characters' share of the occlusion (ao_chars) stays on "
-                            "their depth drawn again\n");
-        }
+        if (k.depth.stencil)
+            game_stencil(d, ds);
         if (!k.depth.stencil && (k.depth.swrite = stencil_mark(d, ds, &ref)) != 0) /* KEEP, KEEP, REPLACE, ALWAYS: our bits only */
             k.depth.stencil = 1, k.depth.sfail = k.depth.szfail = 1, k.depth.spass = 3, k.depth.sfunc = 8, k.depth.sread = 0xFF,
             bump = ref == BUMP_STENCIL;
@@ -4062,7 +4059,7 @@ static void draw_encode(const GfxDraw* d);
 static void caster_only(const GfxDraw* d);
 #ifdef VANACORE
 static int water_rays_bind(ID3D12GraphicsCommandList* l, const GfxDraw* d); /* (gfx_d3d12_wrays.h) */
-static void draw_stencil_ref(ID3D12GraphicsCommandList* l, const GfxDraw* d, const GfxTex* ds); /* (gfx_d3d12_cmask.h) */
+static void draw_stencil_ref(ID3D12GraphicsCommandList* l, const GfxDraw* d, GfxTex* ds); /* (gfx_d3d12_cmask.h) */
 static int nout_wanted(const GfxDraw* d);
 static float g_vn_f[4];  /* the smooth normals' sun_f (vn_replay): the projection's 1/P00, 1/P11 and P23, from the scene before */
 static int nout_begin(void);
@@ -4693,6 +4690,7 @@ void gfx_clear(uint32_t nrects, const int32_t* rects, uint32_t flags, uint32_t c
     GfxTex* ds = depth_attachment();
     if (ds && (flags & 6))
     {
+        ds->marked &= !(flags & 4);
         D3D12_CLEAR_FLAGS f = (D3D12_CLEAR_FLAGS)(((flags & 2) ? D3D12_CLEAR_FLAG_DEPTH : 0) | ((flags & 4) && ds->has_stencil ? D3D12_CLEAR_FLAG_STENCIL : 0));
         if (f)
             ID3D12GraphicsCommandList_ClearDepthStencilView(g_list, target_view(ds, 0, 0), f, z, (UINT8)stencil, n, whole ? NULL : r);
@@ -5016,10 +5014,11 @@ static const char FX_HLSL_1[] =
     "  float4 lpos[76];  // the point lights (gfx_d3d12_lamp_hlsl.h): where each is in view space, w how far it reaches (0: off)\n"
     "  float4 lcolr[76]; // ... its colour times its intensity; w 1: times the colour fx_els reads for it (pixel k, k < 52)\n"
     "  float4 lsha[76];  // ... x its disc's radius, y its shadows' strength, z how far its characters' shadows reach, w how much it casts the world's (0..1)\n"
-    "  float4 llc2;   // ... x the surfaces' colour (input 10), y how much of the light itself shows, z the characters' mask, w the layer (fx_elc's input 8)\n"
+    "  float4 llc2;   // ... x the surfaces' colour (its slot + 1), y how much of the light itself shows, z the characters' mask, w the layer (fx_elc's input 8)\n"
     "  float4 lchar[16]; // ... who stands in their light: where each character stands in view space, w its body's radius (0 none)\n"
     "  float4 llc3;   // ... x the widest disc, yz the layer's size, w 1 with the characters' map standing for all of them (no capsules)\n"
     "  float4 lsm[10];   // ... the characters' shadow map's squares (input 11, lamp_maps): its light * 16 + its character + 1, 0 none; the fraction its strength\n"
+    "  float4 ltuft;     // ... the light in the colour of Tsunagi's grass (grass_lit), w 1 with the grass told apart (fx_elc: tuft_at)\n"
     SNOW_U_HLSL
     "  float4 smap3;  // where each sun map's own square this frame (round the player) lies in the still layer it's drawn through\n"
     "  float4 smapn3; // (sun_far_hold, sun_near_hold): xy its centre in the layer map's -1..1, z its half-width over the layer's;\n"
@@ -6479,7 +6478,7 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
     /* the zone lines laid over the finished scene, after the game's late world draws (the effects' compose runs at the
      * first of its unfogged blended draws, and what it draws after - a lit overlay on a bridge's deck - went over them):
      * the pass's colour is premultiplied (blended ONE, 1 - alpha: the fill's lerp, and the light added) */
-    RT_FX_FUNCS_HLSL "float4 fx_zlate(FO i) : SV_Target {\n" RT_FX_COARSE_HLSL /* (the effects' trace: gfx_d3d12_rt_hlsl.h) */
+    RT_FX_FUNCS_HLSL SNOW_BARE_PROTO_HLSL "float4 fx_zlate(FO i) : SV_Target {\n" RT_FX_COARSE_HLSL /* (the effects' trace: gfx_d3d12_rt_hlsl.h) */
     "  int2 px = int2(i.pos.xy);\n"
     "  float z = view_z(texel(2, px).r);\n"
     "  if (int(u.grade.w) == 10) {\n"
@@ -6576,7 +6575,7 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
     "  e += sp * (saturate((ls - u.elight.z) / 0.5) * u.elight3.x);\n"
     "  return float4(e, dot(e, LUMA) * d);\n"
     "}\n"
-    FX_SLIGHT_HLSL /* (gfx_d3d12_slight_hlsl.h: the spell lights, sl_px, fx_els and spell_lights) */
+    FX_SLIGHT_HLSL SNOW_ALB_PROTO_HLSL /* (gfx_d3d12_slight_hlsl.h: the spell lights, sl_px, fx_els and spell_lights) */
     /* ... fx_elc: the scene (a copy, input 7) lit. The levels (inputs 1-5: each the one before at half its size, blurred, its
      * reach twice as far - together a light falls off about as one over the distance squared) up to the one that reaches
      * elight.y world units at the pixel's distance (the depth, input 0), each where its light's distance is near the pixel's.
@@ -6713,13 +6712,14 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
      * brightness (1 at 0.12; the 0.4th till 2026-12-09 lifted every dark thing to one flat haze), so a lamp still shows on dark ground; what it gives always falls as the surface does. It was multiplied by
      * what Dark interiors had taken off the scene instead, and a cave whose shading is baked, which that takes little off,
      * grew brighter the darker it was set (Crawlers' Nest, 2026-12-01: 75 to 124 of 255) */
-    /* ... and with the surfaces' own colour (input 10, alb_replay): the light times that colour, as a light lights a surface, where
+    /* ... and with the surfaces' own colour (ALB_AT, alb_replay; the snow's where it lies): the light times that colour, as a light lights a surface, where
      * a surface was drawn into it, a quarter of it so Lamp Lights' 2 lights a room as 0.5 did with this (lit against the real colour, 2
-     * blew a Mog House out to flat orange: Josh, 2026-12-09); elsewhere (the sky, what's blended, the grass: lit where its blades
-     * are, fx_lamp) as above */
+     * blew a Mog House out to flat orange: Josh, 2026-12-09); VanaCore's grass by its own colour the same way (tuft_u, tuft_at);
+     * elsewhere (the sky, what's blended) as above */
     "  if (u.llc2.w > 0.0) {\n"
     "    float3 lw = light_layer(rp, dist);\n"
-    "    float4 al = u.llc2.x > 0.0 ? texel(10, int2(rp)) : float4(0.0, 0.0, 0.0, 0.0);\n"
+    "    float4 al = u.llc2.x > 0.0 ? ALB_AT(int2(rp)) : float4(0.0, 0.0, 0.0, 0.0);\n" SNOW_ALB_HLSL
+    "    if (u.ltuft.w > 0.0 && al.a <= 0.5 && tuft_at(0, 9, 11, q)) al = float4(saturate(s / u.ltuft.rgb), 1.0);\n"
     "    float3 la = al.a > 0.5 ? lw * al.rgb * 0.25 : lw * (s * pow(0.12 / clamp(b, 0.03, 1.0), 0.2) + u.llc2.y);\n"
     "    add += light_ease(la, c.rgb + add);\n"
     "  }\n"
@@ -7330,7 +7330,7 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
      * and what they show */
     "    if (dv == 17 || dv == 33) return float4(grey * (1.0 - saturate(2.0 * L.a)) + saturate(2.0 * L.rgb), c.a);\n"
     "    [branch] if (!wchr && !wzr && any(L != 0.0)) L *= refl_relief(px, c.rgb, dist) * pom_refl(i.pos.xy, Pz);\n" /* (nothing to lay: not read) */
-    WET_GLOSS_HLSL /* (gfx_d3d12_wet_hlsl.h: the gloss on characters, walls and wet floor, at the scene's size) */
+    WET_GLOSS_HLSL SNOW_BARE_HLSL /* (gfx_d3d12_wet_hlsl.h: the gloss on characters, walls and wet floor, at the scene's size; gfx_d3d12_snow_hlsl.h: less by the snow there) */
     "    o = wet_floor(o, L.a) * (1.0 - saturate(L.a)) + L.rgb;\n"
     "  }\n"
     "  if (dview == 17 || dview == 33) return float4(grey.xxx, c.a);\n"
@@ -8105,8 +8105,8 @@ typedef struct FxU
         toon4[4], /* the lines on VanaCore's grass (outline_grass): share of the lines' strength, width, threshold, fade */
         rtx[4], rbf[4], /* the ray-traced reflections (refl_rt_blur): x the blur's radius in texels of their layer; rbf: refl_bump_near */
         lpos[GFX_POINT_LIGHTS][4], lcolr[GFX_POINT_LIGHTS][4], lsha[GFX_POINT_LIGHTS][4], /* the point lights (el_lights, pl_upload) */
-        llc2[4], lchar[GFX_LAMP_CHARS][4], llc3[4], lsm[10][4], // cppcheck-suppress unusedStructMember ; their layer and characters (lsm: LAMP_TILES / 4)
-        snow[4], snowx[4], snowy[4], snowz[4], snowc[4], snowm[4], snowe[GFX_SNOW_ENTS][4], snowp[4], snowq[4], snowb[4], snowfade[4], snowmix[4], /* the settling snow (snow_coat_u, gfx_d3d12_snow_hlsl.h) */
+        llc2[4], lchar[GFX_LAMP_CHARS][4], llc3[4], lsm[10][4], ltuft[4], // cppcheck-suppress unusedStructMember ; their layer and characters (lsm: LAMP_TILES / 4); the grass's own light
+        snow[4], snowx[4], snowy[4], snowz[4], snowc[4], snowm[4], snowe[GFX_SNOW_ENTS][4], snowp[4], snowq[4], snowb[4], snowfade[4], snowmix[4], snowf[4], snowg[4], /* the settling snow (snow_coat_u, gfx_d3d12_snow_hlsl.h) */
         smap3[4], smapn3[4], smapm3[4], /* the far, sharp and middle maps' own squares in their still layers (sun_square) */
         smapc[4], smapl[4], /* the characters' shadows' softness (sun_soft_movers), the layers that tell them (sun_tell_layers) */
         wref[4], wup[4]; /* Water Style Game (gfx_d3d12_water_hlsl.h): the game's water's reflection, the world's up this frame */
@@ -11334,10 +11334,10 @@ static void zl_run(void)
     gpu_part(GP_REFL);
     tex_state(depth, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     tex_state(color, D3D12_RESOURCE_STATE_RENDER_TARGET);
-    int32_t in[8] = { scene, halo, depth->srv, -1, -1, -1, -1, -1 };
+    int32_t in[11] = { scene, halo, depth->srv, -1, -1, -1, -1, -1, -1, -1, cmask_for_snow(g_zl.mask, u) }; /* (10: snow_bare's mask) */
     mfx_late_in(in, u); /* the game's effects, traced from the reflecting floors now they're all drawn (gfx_d3d12_rtfx.h) */
     const float vp[4] = { u->vp[0], u->vp[1], u->vp[2], u->vp[3] };
-    fx_draw(target_view(color, 0, 0), color->w, color->h, g_fx.by_fmt[g_zl.fmt].zlate, vp, u, in, in[7] >= 0 ? 8 : 5, 0, 0);
+    fx_draw(target_view(color, 0, 0), color->w, color->h, g_fx.by_fmt[g_zl.fmt].zlate, vp, u, in, in[7] >= 0 ? 11 : 5, 0, 0);
     color->scene = 0; /* its chain is behind (scene_mips) */
     gpu_scope(scope_was);
     gpu_part(part_was);
@@ -11594,21 +11594,22 @@ static void el_run(GfxTex* onto, const float ovp[4])
     if (zup)
         tex_state(zup, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     /* ... and the light the lamps and the spells give (input 8, lamp_layer) */
-    /* ... and the surfaces' own colour the lamps light (input 10, alb_replay; u.llc2.x 1 with it): this scene's, not onto DLSS's output */
-    int32_t c_in[11] = { zup ? zup->srv : depth->srv, -1, -1, -1, -1, -1, emit->srv, copy->srv, -1, depth->srv, -1 };
+    /* ... and the surfaces' own colour the lamps light (alb_replay; u.llc2.x its slot + 1; input 10 the mask, for the snow): this scene's, not onto DLSS's output */
+    int32_t c_in[12] = { zup ? zup->srv : depth->srv, -1, -1, -1, -1, -1, emit->srv, copy->srv, -1, -1, -1, -1 };
     for (int k = first; k < n && k < first + 5; ++k)
         c_in[1 + k - first] = g_el.lv[k].srv;
     if (u->llc2[3] > 0.0f)
         c_in[8] = g_el.ll[0].srv;
-    u->llc2[0] = 0.0f;
+    u->llc2[0] = u->ltuft[3] = 0.0f;
     if (u->llc2[3] > 0.0f && !onto && g_alb_serial == g_serial && g_alb.res && g_alb.srv >= 0 && g_alb.w == lit->w && g_alb.h == lit->h)
     {
         fx_state(&g_alb, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-        c_in[10] = g_alb.srv, u->llc2[0] = 1.0f;
+        c_in[10] = cmask_for_snow(g_fx.cmask_serial == g_serial, u), u->llc2[0] = (float)(g_alb.srv + 1);
+        tuft_u(u, depth, c_in); /* ... and VanaCore's grass, by its own (inputs 9 and 11; gfx_d3d12_lamp_layer.h) */
     }
     tex_state(lit, D3D12_RESOURCE_STATE_RENDER_TARGET);
     const float vp[4] = { u->vp[0], u->vp[1], u->vp[2], u->vp[3] };
-    fx_draw(target_view(lit, 0, 0), lit->w, lit->h, g_fx.by_fmt[g_el.fmt].elight, onto ? ovp : vp, u, c_in, 11, 0, 0);
+    fx_draw(target_view(lit, 0, 0), lit->w, lit->h, g_fx.by_fmt[g_el.fmt].elight, onto ? ovp : vp, u, c_in, 12, 0, 0);
     u->elight3[2] = 0.0f;
     if (!onto)
         color->scene = 0; /* its chain is behind (scene_mips) */
@@ -16701,8 +16702,8 @@ void gfx_scene_done(GfxTex* color, const GfxScene* s)
                     }
                 }
                 tex_state(color, D3D12_RESOURCE_STATE_RENDER_TARGET);
-                int32_t refl_in[9] = { depth->srv, g_fx.src.srv, ssr ? g_fx.rl.srv : -1, gi ? gi_out->srv : -1, g_fx.lz[rl_lv].srv, -1, -1,
-                    -1, rt_blur_pass(&u, ssr, rl_lv) }; /* (8: the traced layer blurred, refl_rt_blur) */
+                int32_t refl_in[11] = { depth->srv, g_fx.src.srv, ssr ? g_fx.rl.srv : -1, gi ? gi_out->srv : -1, g_fx.lz[rl_lv].srv, -1, -1,
+                    -1, rt_blur_pass(&u, ssr, rl_lv), -1, cmask_for_snow(use_cm, &u) }; /* (8: the traced layer blurred, refl_rt_blur; 10: the mask for snow_bare) */
                 int refl_n = 5;
 #ifdef VANACORE
                 /* the characters' mask (cmask_pass, this frame's) as input 7: the bounce light is the world's, not on them, and the
@@ -16722,7 +16723,7 @@ void gfx_scene_done(GfxTex* color, const GfxScene* s)
                 mfx_refl_in(ssr, refl_in, &refl_n, &u, s);
 #endif
                 gpu_part(GP_REFL);
-                fx_draw(target_view(color, 0, 0), color->w, color->h, g_fx.by_fmt[fmt].refl, vp, &u, refl_in, 9, 0, 0);
+                fx_draw(target_view(color, 0, 0), color->w, color->h, g_fx.by_fmt[fmt].refl, vp, &u, refl_in, 11, 0, 0);
 #ifdef VANACORE
                 if (ssr)
                     mfx_begin(color, s);

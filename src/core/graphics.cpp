@@ -678,6 +678,7 @@ int read_fsr_framegen(bool report)
     return 0;
 }
 
+#include "graphics_rings.h" // read_rings: how far the zone and its objects are drawn, in yalms
 #include "graphics_rides.h" // ship_zone, airship_zone: the boats' and the airships' zones, and g_ship_zone
 
 // Startup, the device made, vanacore.ini changed on disk, or reload() (the /vana window: no log).
@@ -798,9 +799,8 @@ void apply_live(When when)
     g_crowd.fps = static_cast<int>(number(L"crowd.fps", 0.0f, 0.0f, 1000.0f));
     // drawdistance.enabled=0 puts both back to 1x; the values are 5 when not set
     const bool distance_on = flag(L"drawdistance.enabled", true);
-    g_distance.scenery = distance_on ? number(L"drawdistance", 5.0f, 0.0f, 100.0f) : 1.0f;
+    read_rings(distance_on); // drawdistance, drawdistance.objects: in yalms
     g_distance.mobs = distance_on ? number(L"drawdistance.mobs", 5.0f, 0.0f, 100.0f) : 1.0f;
-    g_distance.objects = distance_on ? number(L"drawdistance.objects", 0.0f, 0.0f, 100.0f) : 0.0f; // 0: the game's
     g_distance.effects = distance_on ? number(L"drawdistance.effects", 0.0f, 0.0f, 100.0f) : 0.0f; // 0 (1): the game's
     g_distance.lamps = distance_on ? number(L"drawdistance.lamps", 0.0f, 0.0f, 1000.0f) : 0.0f;    // yalms, 0 the game's
     // Ashita's drawdistance addon writes the same multipliers, which distance::apply puts back every frame
@@ -810,9 +810,9 @@ void apply_live(When when)
     // zone moves past the boat with no view lists, so the game draws all of it in view out to the distance. Read again as
     // the player boards or leaves one (apply_live from the zone's watch)
     if (g_ship_zone && !g_airship && distance_on)
-        g_distance.scenery = number(L"drawdistance.ship", 1.0f, 0.0f, 100.0f);
+        zone_at(number(L"drawdistance.ship", 1.0f, 0.0f, 100.0f));
     if (g_throne_room)
-        g_distance.scenery = 1.0f;
+        zone_at(1.0f);
     // drawdistance.full=1: past the game's view lists too (every piece in view, the far ground filled in); off by default,
     // it costs a lot of frames (distance.cpp skip_view_lists)
     g_distance.full = distance_on && flag(L"drawdistance.full", false);
@@ -2311,12 +2311,12 @@ void track_focus()
         s_rt_wanted = rt_wanted;
         grass_floors::update_collision(floors_zone, false); // let it go, so the next call reads it again (or lets the tree go)
     }
-    grass_floors::update_collision(floors_zone, g_collision_show || g_rain_shelter || g_weather_shelter || rt_wanted); // (the rain's shelter reads it too)
+    grass_floors::update_collision(floors_zone, g_collision_show || rt_wanted);
     game::Entity self;
     const bool known = index != 0 && game::entity(index, self) && self.id == id;
     const float feet[3] = {known ? self.x : 0.0f, known ? self.z : 0.0f, known ? self.y : 0.0f};
     // (none on a boat: they lie where the DAT has them, and the zone moves; shadows, reflections and the rain's roofs were of hills not there)
-    zone_casters::update(g_ship_zone ? 0 : static_cast<int>(model), g_effects || g_rain_shelter || g_weather_shelter, static_cast<int>(zone), known ? feet : nullptr); // the zone's own meshes for the sun's shadows (sun_zone_mesh), and the rain's roofs
+    zone_casters::update(static_cast<int>(model), g_effects || g_rain_shelter || g_weather_shelter, static_cast<int>(zone), known ? feet : nullptr, g_ship_zone); // the zone's own meshes for the sun's shadows (sun_zone_mesh), and the rain's roofs
     vanacore_gfx_set_focus(known ? self.x : 0.0f, known ? self.z : 0.0f, known ? self.y : 0.0f, known ? 1 : 0);
     // ... and for the sun's shadows from what the camera doesn't see (casters.cpp)
     casters::update(known ? self.x : 0.0f, known ? self.z : 0.0f, known ? self.y : 0.0f, known);

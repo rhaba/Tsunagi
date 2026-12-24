@@ -20,7 +20,8 @@ In game (//vana works the same):
   /vana preset <name>     loads the preset of that name, all it holds (a scripts\boot.txt line can); alone, Presets
   /vana hudpreset <name>  loads the Game Options and HUD Layout of the preset of that name; alone, Presets
   /hud [element]          the HUD Manager (hud.lua): every game window's box, and the one picked's settings
-  /hud addons             the HUD Manager in its Addon View: the addons' windows' boxes; /hud <addon> at that one
+  /hud addons             the HUD Manager in its Addon View: the addons' windows' boxes; /hud <addon> at its first,
+                          /hud <addon> <window> at that one
   /vana hud manager       the HUD Manager opened or closed, as /hud (the game's Config > HUD runs it)
   /vana commands          the Client page's Commands: VanaCore's commands, each switched on or off ([commands])
   /vana boot              the Client page's Boot.txt: scripts\boot.txt in a box to edit and save
@@ -720,7 +721,8 @@ local QUALITY = {
         [FX .. '.refl_quality'] = { '', '', '', '3' },
         [FX .. '.filter'] = { '0', '', '', '' },
         [FX .. '.aniso'] = { '2', '8', '', '' },
-        ['graphics.drawdistance'] = { '1', '3', '', '8' },
+        ['graphics.drawdistance'] = { '0y', '750y', '', '2000y' },
+        ['graphics.drawdistance.objects'] = { '0y', '750y', '', '2000y' },
         ['graphics.drawdistance.mobs'] = { '1', '3', '', '8' },
         ['graphics.antialias'] = { '', '', '', 'fxaa' },
         ['graphics.glow.quality'] = { '0', '', '', '3' },
@@ -1178,6 +1180,9 @@ end
 -- what a setting left unset runs with, as vanacore.ini's text; nil where its row can't say (kept elsewhere than the ini,
 -- or a colour: unset is "none picked" there, which its default colour isn't)
 local function default_text(row)
+    if row ~= nil and row.kept_default ~= nil then
+        return row.kept_default
+    end
     if row == nil or row.get ~= nil or row.default == nil or row.kind == 'colour' then
         return nil
     end
@@ -1783,8 +1788,8 @@ local ROW_H = 31
 local CONTROLS_H = 70 -- a controls row's panel (the HUD's Settings: what the mouse does to the boxes)
 local FILTER_GAP = 8 -- above the Addons and Plugins pages' search row
 local PAD = 18     -- the sidebar's margin, and the page's title line's
-local LEFT = 12    -- the page's margin on the left: the names and the body
-local RIGHT = 9    -- the page's margin on the right
+local LEFT = 12    -- the page's margin on the left: the names, and every box, field, tab bar and button at the left, start on it
+local RIGHT = 9    -- the page's margin on the right: every box, control, icon and button at the right ends on it
 local PAD_ROW = 40 -- a gamepad's line: its name, its id under it
 local LAYOUT_TITLE_W = 96 -- the Layout page's window names, before their X, Y and Scale
 -- Graphics > Toggles: a chip a layer, three to a line (LAYER_GAP between them)
@@ -2602,7 +2607,7 @@ local function draw_control(page, sec, row, id, right, cy, enabled, alpha, label
         -- two lines typed in on one row, an arrow between (a menu button's name -> its command; data.lua's own_buttons), and
         -- a bin after them: row.parts their rows (text_box), row.delete { run, tip }, asked twice as a saved row's bin is
         local first, second = S(130), S(M.SLIDER_W - M.RESET_W)
-        local bin_x = right - S(10)
+        local bin_x = right - S(6)
         local at = right - S(26) - second
         -- (the name's box first: Tab goes from box to box in the order they're drawn)
         text_box(row.parts[1], id .. '.1', at - S(22) - first, first, cy, enabled, alpha)
@@ -2995,14 +3000,15 @@ local function kind_width()
     return kind_column.w
 end
 
--- An addon or plugin, in columns that line up down the list: its name (a click shows its panel), ? for its panel, Reload
+-- An addon or plugin, in columns that line up down the list: its name (a click shows its panel), an addon's star (a
+-- favourite's always, the others' while the mouse is on the row: addons.lua's favourites), ? for its panel, Reload
 -- while it's loaded, the kind it is, and the switch that loads or unloads it (on and locked for those CatsEyeXI
 -- requires). The row whose help is open is tinted.
 local function draw_extension(row, id, x, w, lx, right, cy, alpha)
     local dl = imgui.GetWindowDrawList()
     local reading = M.help_showing(row)
     if reading then
-        M.fill(dl, x + S(4), cy - S(ROW_H) / 2, w - S(8), S(ROW_H), P.accent_bg, S(3), 0, 0.9)
+        M.fill(dl, x + S(4), cy - S(ROW_H) / 2, w - S(8), S(ROW_H), P.accent_bg, S(M.ROW_ROUND), 0, 0.9)
     end
     local sx = right - S(M.SW_W)
     local on, flipped = M.switch(id, sx, cy, row.on, not row.fixed, alpha)
@@ -3031,7 +3037,25 @@ local function draw_extension(row, id, x, w, lx, right, cy, alpha)
     if help_hovered then
         M.tooltip('Read me and details')
     end
-    local room = hx - S(16) - lx
+    local fx = hx
+    if row.what == 'addon' then
+        fx = hx - S(24)
+        local r, top = S(10), cy - S(ROW_H) / 2
+        -- (always there to click, drawn or not: held, it would otherwise go, as the row isn't `over` while a button is)
+        local star_hovered, star_clicked, star_held = M.hit(id .. '.fav', fx - r, cy - r, r * 2, r * 2)
+        if star_clicked then
+            M.favourites.toggle(row)
+        end
+        local favourite = M.favourites.has(row)
+        if favourite or star_hovered or star_held or M.over(x, top, w, S(ROW_H)) then
+            M.icon_centred(dl, fx, cy, 'star', (favourite or star_hovered) and P.amber or P.faint, 10,
+                           star_hovered and not favourite and 0.6 or 1)
+        end
+        if star_hovered then
+            M.tooltip(favourite and 'Remove from Favourites' or 'Favourite')
+        end
+    end
+    local room = fx - S(16) - lx
     local name = M.fit(row.label, room, fonts.text, BODY)
     local name_hovered, name_clicked = M.hit(id .. '.name', lx, cy - S(10), M.measure(name, fonts.text, BODY), S(20))
     local color = reading and P.accent or name_hovered and P.accent2 or row.on and P.text or P.dim
@@ -3044,7 +3068,7 @@ local function draw_extension(row, id, x, w, lx, right, cy, alpha)
         end
     end
     if M.apresets ~= nil then
-        M.apresets.row_menu(row, id, x, cy - S(ROW_H) / 2, w, S(ROW_H)) -- a right-click: the presets, Keep visible during cutscene
+        M.apresets.row_menu(row, id, x, cy - S(ROW_H) / 2, w, S(ROW_H)) -- a right-click: Favourite, the presets, Keep visible during cutscene
     end
 end
 
@@ -3201,6 +3225,7 @@ local function draw_layers(row, id, lx, right, y)
     for k, item in ipairs(items) do
         local col, line = (k - 1) % LAYER_COLS, math.floor((k - 1) / LAYER_COLS)
         local x0, y0 = lx + col * (cw + gap), top + line * (ch + gap)
+        local cw = col == LAYER_COLS - 1 and right - x0 or cw -- (the last to the page's edge: the widths are rounded down)
         local locked, was = why[k] ~= nil, kept[item.id] == true and not on[k]
         local hovered, clicked = M.hit(id .. '.' .. item.id, x0, y0, cw, ch)
         local t = M.ease(id .. '.' .. item.id .. '.on', on[k] and 1 or 0, 16)
@@ -3266,7 +3291,7 @@ local function draw_pad(row, lx, right, y)
     local dead = state == 'gone' or state == 'off' or state == 'disabled'
     local tile = S(28)
     if in_use then
-        M.fill(dl, lx - S(8), y + S(3), right - lx + S(16), S(PAD_ROW) - S(6), P.teal, S(6), 0, 0.07)
+        M.fill(dl, lx - S(8), y + S(3), right - lx + S(13), S(PAD_ROW) - S(6), P.teal, S(6), 0, 0.07)
     end
     -- in use: the tile and its icon green
     M.fill(dl, lx, cy - tile / 2, tile, tile, in_use and M.mix(P.well, P.teal, 0.18) or P.well, S(7))
@@ -3434,7 +3459,7 @@ function textfile.draw(row, id, lx, right, y)
         status, colour = lines .. (lines == 1 and ' line' or ' lines'), P.faint
     end
     local room = right - sw - S(8) - rw - S(12) - lx
-    M.text_mid(dl, lx + S(2), cy, M.fit(status, room, fonts.text, SMALL), colour, fonts.text, SMALL)
+    M.text_mid(dl, lx, cy, M.fit(status, room, fonts.text, SMALL), colour, fonts.text, SMALL)
 end
 
 -- A row: its name on the left (a dot in the margin when it takes effect at the next start), its control on the right;
@@ -3496,7 +3521,7 @@ local function draw_row(page, sec, row, x, y, w, ctx)
         return h
     elseif row.kind == 'tabs' then
         -- a tab bar: the tab clicked picked (its rows shown in place of the others: row_height), kept in settings.lua
-        local picked, changed = M.tabs(id, lx - S(M.TAB_PAD), y + S(2), right, row.labels, st.tabs[row.id] or 1, alpha)
+        local picked, changed = M.tabs(id, lx - S(M.TAB_PAD) + S(4), y + S(2), right, row.labels, st.tabs[row.id] or 1, alpha)
         if changed then
             st.tabs[row.id] = picked
             st.picker = nil
@@ -3509,7 +3534,7 @@ local function draw_row(page, sec, row, x, y, w, ctx)
     -- no hover band on a sub-panel's heading, nor on the Addons and Plugins pages' search row (controls, not a setting)
     if hovered and row.kind ~= 'subheader' and row.kind ~= 'extension_filter' and row.kind ~= 'controls' and row.kind ~= 'columns'
         and not M.BANNER_KINDS[row.kind] and not row.big and not (M.apresets ~= nil and M.apresets.KINDS[row.kind]) then
-        M.fill(dl, x + S(4), y, w - S(8), h, P.hover, S(3), 0, 0.8)
+        M.fill(dl, x + S(4), y, w - S(8), h, P.hover, S(M.ROW_ROUND), 0, 0.8)
         if row.window ~= nil and vana.layout ~= nil then
             vana.layout.highlight(row.window) -- a Layout window's row: it's outlined in the game
         end
@@ -3710,7 +3735,7 @@ local function draw_row(page, sec, row, x, y, w, ctx)
             local now = clock()
             local confirm = st.confirm
             local asking = confirm ~= nil and confirm.name == 'delete:' .. row.label and now - confirm.at < 3
-            local clicked, hov = M.icon_button(id .. '.delete', right - S(10), cy, 'trash', 13, P.rose, asking and P.rose or P.faint)
+            local clicked, hov = M.icon_button(id .. '.delete', right - S(6), cy, 'trash', 13, P.rose, asking and P.rose or P.faint)
             if hov then
                 M.tooltip(asking and 'Click again to delete it' or row.delete.tip)
             end
@@ -4079,7 +4104,7 @@ local function draw_row(page, sec, row, x, y, w, ctx)
     if sec.title == 'Gamepads' and row.key == 'gamepad.guid' then
         -- the rescan beside the choice (the Rescan gamepads action's), locked while gamepads are disabled
         local pads_off = (tonumber(vana.config.get('input', 'gamepad.disable') or '') or 0) ~= 0
-        local clicked, hov = M.icon_button(id .. '.rescan', right - S(10), cy, 'reload', 11, P.text, P.dim, not pads_off)
+        local clicked, hov = M.icon_button(id .. '.rescan', right - S(5), cy, 'reload', 11, P.text, P.dim, not pads_off)
         if hov and not pads_off then
             M.tooltip('Looks for gamepads again, as plugging one in does')
         end
@@ -4354,12 +4379,22 @@ M.draw_group = function (page, sec, list, a, b, x, y, w, ctx)
     if view_top == nil or (by + bh >= view_top and by <= view_bottom) then
         local dl = imgui.GetWindowDrawList()
         -- (darker than the status rows' box: P.side_l, the list of pages' left edge, solid; asked for in game, 2026-11-09)
-        M.fill(dl, bx, by, bw, bh, P.side_l, S(5), 0, 1)
+        local status = list[a].kind == 'status'
+        M.fill(dl, bx, by, bw, bh, status and P.well or P.side_l, S(5), 0, status and 0.7 or 1)
         M.outline(dl, bx, by, bw, bh, P.line, S(5))
     end
     local ry = y + S(8)
+    local drawn = false
     for k = a, b do
-        ry = ry + draw_row(page, sec, list[k], x + inset, ry, w - inset - inset_right, ctx)
+        local rh = draw_row(page, sec, list[k], x + inset, ry, w - inset - inset_right, ctx)
+        -- (list[a].box_lines, the Addons list: a faint line between one row and the next, as a panel's rows have)
+        if list[a].box_lines and rh > 0 then
+            if drawn and (view_top == nil or (ry >= view_top and ry <= view_bottom)) then
+                M.hline(imgui.GetWindowDrawList(), x + inset + S(LEFT), x + w - inset_right - S(RIGHT), ry, M.hy.LINE, 0.07)
+            end
+            drawn = true
+        end
+        ry = ry + rh
     end
     return math.max(ry, by + bh) + S(6)
 end
@@ -4404,23 +4439,11 @@ local function draw_section(page, sec, x, y, w, over_title, rows, hy)
                 j = j + 1
             end
             if total > 0 then
-                local bx, bw = x + S(LEFT) - S(8), w - S(LEFT) - S(RIGHT) + S(16)
-                local by, bh = ry + S(2), total + S(4)
-                local view_top, view_bottom = st.view_top, st.view_bottom
-                if view_top == nil or (by + bh >= view_top and by <= view_bottom) then
-                    local dl = imgui.GetWindowDrawList()
-                    M.fill(dl, bx, by, bw, bh, P.well, S(5), 0, 0.7)
-                    M.outline(dl, bx, by, bw, bh, P.line, S(5))
-                end
-                ry = ry + S(4)
-                for k = i, j - 1 do
-                    ry = ry + draw_row(page, sec, list[k], x, ry, w, ctx)
-                end
-                ry = ry + S(4)
+                ry = M.draw_group(page, sec, list, i, j - 1, x, ry, w, ctx)
             end
             i = j
         elseif row.box_span and st.search[1] == '' then
-            -- this row and the ones after it (box_span in all) in a box of their own (the main menu's Font line and its shadow)
+            -- this row and the ones after it (box_span in all) in a box of their own (the main menu's Font line and its shadow, the Addons list)
             local last = math.min(#list, i + row.box_span - 1)
             local shown = 0 -- (another tab's box, its rows with no height: nothing to draw)
             for k = i, last do
@@ -4492,7 +4515,7 @@ function presets.draw_bundled(x, y, w)
     local function line(name, words, ticked, enabled, tip)
         local cy = at + S(ROW_H) / 2
         if M.over(x, at, w, S(ROW_H)) then
-            M.fill(dl, x + S(4), at, w - S(8), S(ROW_H), P.hover, S(3), 0, 0.8)
+            M.fill(dl, x + S(4), at, w - S(8), S(ROW_H), P.hover, S(M.ROW_ROUND), 0, 0.8)
         end
         local name_w = M.measure(name, fonts.text, BODY)
         local over, clicked = M.hit('##bundled.' .. name .. '.name', lx - S(4), at, name_w + S(8), S(ROW_H))
@@ -4511,7 +4534,7 @@ function presets.draw_bundled(x, y, w)
         M.text_mid(dl, lx + name_w + S(8), cy, words, P.faint, fonts.text, SMALL)
         local flash = st.flash
         local loaded = flash ~= nil and flash.name == name and flash.what == 'loaded' and now - flash.at < 2.5
-        M.text_right_mid(dl, right - S(4), cy, loaded and 'loaded' or 'GFX', loaded and P.teal or P.faint, fonts.text, SMALL)
+        M.text_right_mid(dl, right, cy, loaded and 'loaded' or 'GFX', loaded and P.teal or P.faint, fonts.text, SMALL)
         at = at + S(ROW_H)
         return clicked and enabled
     end
@@ -4607,7 +4630,7 @@ function presets.draw_save(id, lx, right, y)
     end
     -- what goes in it, each a checkbox
     local ty = y + fh + S(4) + S(presets.TICKS_H) / 2
-    local tx = lx + S(2)
+    local tx = lx
     M.text_mid(dl, tx, ty, 'Include', P.dim, fonts.text, SMALL + 0.5)
     tx = tx + M.measure('Include', fonts.text, SMALL + 0.5) + S(14)
     for _, part in ipairs(presets.PARTS) do
@@ -4665,7 +4688,7 @@ function presets.draw_entry(id, entry, lx, right, y)
     local asking = confirm ~= nil and confirm.name == entry.name and now - confirm.at < 3
     local step, size = S(28), 13
     local by = y + S(presets.ENTRY_H) / 2
-    local cx = right - S(10)
+    local cx = right - S(6)
     local del, del_over = M.icon_button(id .. '.delete', cx, by, 'trash', size, '#FF8A9A', asking and '#FF8A9A' or P.rose)
     if del_over then
         M.tooltip(asking and 'Click again to delete ' .. entry.name or 'Delete ' .. entry.name)
@@ -4722,7 +4745,7 @@ function presets.draw_list(x, y, w)
     end
     for _, entry in ipairs(presets.list) do -- (a delete or an update puts a new list in its place: this frame draws the old one)
         if M.over(x, at, w, S(presets.ENTRY_H)) then
-            M.fill(dl, x + S(4), at, w - S(8), S(presets.ENTRY_H), P.hover, S(3), 0, 0.8)
+            M.fill(dl, x + S(4), at, w - S(8), S(presets.ENTRY_H), P.hover, S(M.ROW_ROUND), 0, 0.8)
         end
         presets.draw_entry('##preset.' .. entry.name, entry, lx, right, at)
         at = at + S(presets.ENTRY_H)
@@ -5430,7 +5453,6 @@ end
 local function draw_page(x, y, w, h)
     local dl = imgui.GetWindowDrawList()
     local page = st.page
-    local pad = S(PAD)
     local query = st.search[1]
     local searching = query ~= ''
     local results = searching and search_results(query) or nil
@@ -5453,7 +5475,8 @@ local function draw_page(x, y, w, h)
     end
     local title_h = #hy_buttons > 0 and S(34) or 0
     if #hy_buttons > 0 then
-        local by, bx = y + title_h / 2, x + w - pad
+        -- (they end where the page's controls do: `content`, the page's width less its scrollbar, as it was last drawn)
+        local by, bx = y + title_h / 2, x + (st.content or w) - S(15) - S(RIGHT)
         for i = #hy_buttons, 1, -1 do
             local b = hy_buttons[i]
             local icon = b[3] == 'refresh' and 'reload' or b[3] == 'show_chart' and 'chart' or b[3] == 'account_tree' and 'stats' or b[3] == 'eye' and 'eye' or b[3] == 'hud' and 'hud' or nil
@@ -5486,6 +5509,7 @@ local function draw_page(x, y, w, h)
     if imgui.BeginChild('##page.' .. child, { w, bottom - y - title_h - 1 }, 0, M.NO_NAV) then
         local cx, cy0 = imgui.GetCursorScreenPos()
         local cw = (imgui.GetContentRegionAvail())
+        st.content = cw
         local at = cy0 + S(8)
         -- (the sections are panels: M.hy.card)
         local function section(pg, sec, over, rws)
@@ -5496,7 +5520,7 @@ local function draw_page(x, y, w, h)
                 at = at + section(r.page, r.section, r.page.name .. ' ›', r.rows)
             end
         elseif shown ~= nil and shown.draw ~= nil then -- (the Presets page's two)
-            at = at + presets[shown.draw](cx, at, cw)
+            at = at + presets[shown.draw](cx + S(12), at, cw - S(27)) -- (the margins M.hy.card gives a section)
         else
             for _, sec in ipairs(sections_of(page, rows)) do
                 if shown == nil or shown.all or sec.head == nil or sec.title == shown.title then
@@ -6425,8 +6449,8 @@ function hud.game_boxes(snap)
 end
 
 -- The HUD Manager's Addon View ([vana] hud.addons, its title line's puzzle piece): yellow boxes over the addons' and
--- plugins' windows and their text and shapes (vana.layout.box) in place of the game windows' blue ones, and its list the
--- addons. Their windows are Addons > Layout's (data.lua's M.layout), moved the same way (config\layout.json). Needs a
+-- plugins' windows and their text and shapes (vana.layout.box) in place of the game windows' blue ones, and its list
+-- those windows. They are Addons > Layout's (data.lua's M.layout), moved the same way (config\layout.json). Needs a
 -- VanaCore.Core.dll with vana.layout.box.
 function hud.addon_view()
     return vana.layout ~= nil and vana.layout.box ~= nil and hud.on('hud.addons')
@@ -6480,21 +6504,42 @@ function hud.xiuiplus_editor()
     vana.chat.run('/xiuiplus edit')
 end
 
+-- `addon`'s windows as the Addon View names them, { window, addon, title, label } each: its title is its own name
+-- (hud.window_title) without the addon's before it ("xihq_hud_minimap" is xihq's "hud_minimap"), its label the addon's and
+-- that ("xihq - Character"), or the addon's name alone where that's all it has
+function hud.pieces_of(addon)
+    local lead = addon.name:lower()
+    local pieces, count = {}, {}
+    for _, w in ipairs(addon.windows) do
+        local whole = hud.window_title(w)
+        local title = whole:lower():sub(1, #lead) == lead and whole:sub(#lead + 1):match('^[%s_%-:.]+(.+)$') or whole
+        count[title] = (count[title] or 0) + 1
+        pieces[#pieces + 1] = { window = w, addon = addon, title = title, full = whole }
+    end
+    for _, piece in ipairs(pieces) do
+        if count[piece.title] > 1 then -- two of its windows go by one name
+            local _, id = M.layout.title(piece.window.name)
+            piece.title = id ~= nil and piece.title .. ' (' .. id .. ')' or piece.full
+        end
+        piece.label = (#pieces == 1 or piece.title:lower() == lead) and addon.name or addon.name .. ' - ' .. piece.title
+    end
+    return pieces
+end
+
 -- The Addon View's addons: each owner of a window Addons > Layout has (not this window's), as { owner, name, kind
--- ('ashita', 'plugin', 'vanacore', 'windower'), shown (something on the screen now), windows (those on the screen first,
--- then by name) }, by name; and the same by owner
+-- ('ashita', 'plugin', 'vanacore', 'windower'), windows (those on the screen first, then by name), pieces (hud.pieces_of) },
+-- by name; and every piece by its window's name
 function hud.addons()
     local list, by = {}, {}
     for _, w in ipairs((M.layout.windows())) do
         if w.owner ~= '' then
             local addon = by[w.owner]
             if addon == nil then
-                addon = { owner = w.owner, name = hud.addon_name(w.owner), kind = w.owner:match('^(%w+)/') or '', shown = false, windows = {} }
+                addon = { owner = w.owner, name = hud.addon_name(w.owner), kind = w.owner:match('^(%w+)/') or '', windows = {} }
                 by[w.owner] = addon
                 list[#list + 1] = addon
             end
             addon.windows[#addon.windows + 1] = w
-            addon.shown = addon.shown or w.shown
         end
     end
     table.sort(list, function (a, b)
@@ -6503,10 +6548,15 @@ function hud.addons()
         end
         return a.owner < b.owner
     end)
+    local by_window = {}
     for _, addon in ipairs(list) do
         table.sort(addon.windows, M.layout.before)
+        addon.pieces = hud.pieces_of(addon)
+        for _, piece in ipairs(addon.pieces) do
+            by_window[piece.window.name] = piece
+        end
     end
-    return list, by
+    return list, by_window
 end
 
 -- where window `name` is now (vana.layout.windows()'s x and y), or nil
@@ -6516,23 +6566,18 @@ function hud.layout_at(name)
     return w ~= nil and { x = w.x, y = w.y } or nil
 end
 
--- each frame of the Addon View: a box over every addon window and text and shapes on the screen, its addon's name over its
--- corner (with Show element names; an addon with more than one, the window's name after it), Shift + drag moving it (to
--- the grid hud.grid gives, `snap`) and the picked addon's (hudman.addon) the arrow keys'. A move let go is a step for Ctrl+Z,
--- and a box clicked picks its addon in the HUD Manager
+-- each frame of the Addon View: a box over every addon window and text and shapes on the screen, its name in the drop-down
+-- over its corner (with Show element names), Shift + drag moving it (to the grid hud.grid gives, `snap`) and the picked one
+-- (hudman.piece) the arrow keys'. A move let go is a step for Ctrl+Z, and a box clicked is picked in the HUD Manager
 function hud.addon_boxes(snap)
     local names = hud.on('hud.names')
     local step = {}
     for _, addon in ipairs((hud.addons())) do
-        local shown = 0 -- (all of an addon that is in parts has no box: its parts do, each with its name)
-        for _, w in ipairs(addon.windows) do
-            shown = shown + (w.shown and 1 or 0)
-        end
-        local picked = addon.owner == M.hudman.addon
-        for _, w in ipairs(addon.windows) do
-            if w.shown and not w.whole then
-                local label = names and (shown > 1 and addon.name .. ': ' .. hud.window_title(w) or addon.name) or nil
-                local ok, _, x, _, from_x, from_y = pcall(vana.layout.box, w.name, label, snap, picked)
+        for _, piece in ipairs(addon.pieces) do
+            local w = piece.window
+            if w.shown and not w.whole then -- (all of an addon that is in parts has no box: its parts do)
+                local ok, _, x, _, from_x, from_y = pcall(vana.layout.box, w.name, names and piece.label or nil, snap,
+                                                          w.name == M.hudman.piece)
                 if ok and x ~= nil then
                     step[#step + 1] = { layout = w.name, x = from_x, y = from_y }
                 end
@@ -6545,68 +6590,53 @@ function hud.addon_boxes(snap)
         local _, by_name = M.layout.windows()
         local w = by_name[clicked]
         if w ~= nil and w.owner ~= '' then
-            M.hud_pick_addon(w.owner)
+            M.hud_pick_piece(clicked)
         end
     end
 end
 
--- The Addon View's settings for an addon (hud.lua): each of its windows by name (and "Text" for its text and shapes), its X,
--- Y and Scale under it, as Addons > Layout has them; built again when its windows change. As a HUD page section,
--- { title, owner, rows }.
-hud.addon_built = { owner = nil, signature = nil, sec = nil }
-function hud.addon_section(addon)
+-- The Addon View's settings for a window (hud.lua; one of hud.pieces_of's): its X, Y and Scale under its name, as Addons >
+-- Layout has them; built again when it changes. As a HUD page section, { title, owner, rows }.
+hud.addon_built = { signature = nil, sec = nil }
+function hud.addon_section(piece)
     local built = hud.addon_built
-    local signature = M.layout.signature_of(addon.windows)
-    if built.owner == addon.owner and built.signature == signature then
+    local w, addon = piece.window, piece.addon
+    local signature = M.layout.signature_of({ w }) .. '\1' .. piece.label
+    if built.signature == signature then
         return built.sec
     end
     local sw, sh = vana.ui.screen()
-    local titles = {}
-    for _, w in ipairs(addon.windows) do
-        local title = hud.window_title(w)
-        titles[title] = (titles[title] or 0) + 1
+    local sliders = { M.layout.slider('X', w, 'x', 0, math.max(1, sw or 1920), 1, '%d'),
+                      M.layout.slider('Y', w, 'y', 0, math.max(1, sh or 1080), 1, '%d'),
+                      M.layout.slider('Scale', w, 'scale', 0.5, 2, 0.05, '%.2fx') }
+    -- (ImGui's ids end at a NUL: Addons > Layout's keys have one between the window and the X, Y or Scale)
+    for _, sub in ipairs(sliders) do
+        sub.key = w.name:gsub('[%z#]', '_') .. '|' .. sub.label:lower()
     end
     local rows = {}
-    for _, w in ipairs(addon.windows) do
-        local title = hud.window_title(w)
-        local _, id = M.layout.title(w.name)
-        if titles[title] > 1 and id ~= nil then
-            title = title .. ' (' .. id .. ')' -- two of its windows go by one name
-        end
-        local sliders = { M.layout.slider('X', w, 'x', 0, math.max(1, sw or 1920), 1, '%d'),
-                          M.layout.slider('Y', w, 'y', 0, math.max(1, sh or 1080), 1, '%d'),
-                          M.layout.slider('Scale', w, 'scale', 0.5, 2, 0.05, '%.2fx') }
-        -- (ImGui's ids end at a NUL: Addons > Layout's keys have one between the window and the X, Y or Scale)
-        for _, sub in ipairs(sliders) do
-            sub.key = w.name:gsub('[%z#]', '_') .. '|' .. sub.label:lower()
-        end
-        rows[#rows + 1] = { kind = 'layout', label = title .. (w.shown and '' or ' (not shown)'), window = w.name, sliders = sliders,
-                            flags = M.layout.flags_of(w), -- (its Lock and No Pointer Events, at its name's end)
-                            tip = w.whole and 'All of ' .. addon.name .. ' together: each part\'s own place and scale are on top'
-                                  or not w.shown and 'Not on the screen now: its place is kept for when it is' or w.pinned
-                                  and 'Placed by its addon: moved, it keeps that far from where the addon puts it' or nil,
-                            reset = function () vana.layout.reset(w.name) end }
-    end
+    rows[1] = { kind = 'layout', label = piece.title .. (w.shown and '' or ' (not shown)'), window = w.name, sliders = sliders,
+                flags = M.layout.flags_of(w), -- (its Lock and No Pointer Events, at its name's end)
+                tip = w.whole and 'All of ' .. addon.name .. ' together: each part\'s own place and scale are on top'
+                      or not w.shown and 'Not on the screen now: its place is kept for when it is' or w.pinned
+                      and 'Placed by its addon: moved, it keeps that far from where the addon puts it' or nil,
+                reset = function () vana.layout.reset(w.name) end }
     if addon.owner:lower() == 'plugin/xiuiplus' then
         table.insert(rows, 1, { kind = 'button', label = 'Open XIUI+ Editor', run = hud.xiuiplus_editor,
                                 tip = 'XIUI+\'s own editor (/xiuiplus edit): every element\'s place, size and settings, kept by XIUI+' })
     end
-    built.owner, built.signature = addon.owner, signature
+    built.signature = signature
     built.sec = { title = addon.name, owner = addon.owner, rows = rows }
     return built.sec
 end
 
--- the Addon View's reset: every window of the addon forgotten (Addons > Layout's reset: its scale 1 again, one its addon
--- places back there), where each was a step for Ctrl+Z
-function hud.addon_reset(addon)
-    local step = {}
-    for _, w in ipairs(addon.windows) do
-        if w.saved then
-            step[#step + 1] = { layout = w.name, x = w.x, y = w.y }
-            vana.layout.reset(w.name)
-        end
+-- the Addon View's reset: what's set for the window forgotten (Addons > Layout's reset: its scale 1 again, one its addon
+-- places back there), where it was a step for Ctrl+Z
+function hud.addon_reset(piece)
+    local w = piece.window
+    if w.saved then
+        vana.layout.reset(w.name)
+        hud.undo_push({ { layout = w.name, x = w.x, y = w.y } })
     end
-    hud.undo_push(step)
 end
 
 local debug_failed_at = 0
@@ -6642,6 +6672,7 @@ local function present()
             print('Tsunagi: debug: ' .. tostring(err))
         end
     end
+    pcall(M.draw_ring_circles) -- the draw distance's rings in the world, while its Debug tab shows them (debug.lua)
     pcall(M.draw_sun_balls) -- the Debug view's Characters in the sun maps, over the picture (debug.lua)
     if M.gptest.recording then -- the Gamepad Test's recording runs with its window shut too
         local ok, err = pcall(M.gamepadtest_tick, now)
@@ -7131,14 +7162,18 @@ vana.events.on('command', function (e)
                     return true
                 end
             end
-            -- an addon by its name (or the start of it): the Addon View at that one
+            -- an addon by its name (or the start of it), and one of its windows after it (/hud xihq character): the Addon View
+            -- at that one, or at the addon's first
             if vana.layout.box ~= nil then
                 for _, addon in ipairs((hud.addons())) do
-                    if addon.name:lower():sub(1, #want) == want then
-                        vana.config.set('vana', 'hud.addons', '1')
-                        hud.open_manager()
-                        M.hud_pick_addon(addon.owner)
-                        return true
+                    for _, piece in ipairs(addon.pieces) do
+                        local label = piece.label:lower()
+                        if label:sub(1, #want) == want or (addon.name .. ' ' .. piece.title):lower():sub(1, #want) == want then
+                            vana.config.set('vana', 'hud.addons', '1')
+                            hud.open_manager()
+                            M.hud_pick_piece(piece.window.name)
+                            return true
+                        end
                     end
                 end
             end

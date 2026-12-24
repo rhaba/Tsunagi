@@ -104,6 +104,8 @@ void vanacore_gfx_set_character_ids(const unsigned* ids, unsigned count);
 /* The entity (its id, as vanacore_gfx_set_character_ids has them; any other number for a model that is nobody's) whose model the
  * game is about to draw, and 0 after it: with [graphics] snow.sink the whole of it is lowered alike. Asked for while _wanted. */
 void vanacore_gfx_set_model(unsigned id);
+/* ... and no settling snow lies on it, whatever else says (a Christmas decoration), until the next vanacore_gfx_set_model */
+void vanacore_gfx_set_model_bare(void);
 int vanacore_gfx_models_wanted(void);
 /* The zone's own lights and effects (core/zonelights.cpp, its DAT), for the lamp lights ([graphics.effects] elight_lamp): `count`
  * lights of 9 floats - where it is in the world as the game draws it, how far the game has it reach, its colour, its power now
@@ -328,11 +330,21 @@ typedef struct VanaZoneMesh
     float canopy_lo[2], canopy_cell;
 } VanaZoneMesh;
 void vanacore_gfx_set_zone_mesh(const VanaZoneMesh* mesh);
-/* The sub-area the player is in: a town's house or shop, whose rooms the game draws from a DAT of their own in place of the
- * building's closed shell (core/zone_casters.cpp). Its meshes' solid parts in the world, 3 floats a vertex, a triangle each three,
- * as VanaZoneMesh's pos: roofs for the rain's and the snow's shelter (gfx: d3d8_rain.h). zone 0 or no triangles: none */
-void vanacore_gfx_set_sub_area_mesh(int zone, const float* pos, unsigned npos);
-/* ... and where each of its own effects is (3 floats each: its lamps' flames and glows; none: 0), as vanacore_gfx_set_zone_lights'
+/* The roofs that keep the rain, the falling snow and the settling snow out (core/shelter.cpp; gfx: d3d8_roofs.h): the zone's, or
+ * (rooms 1) those of the sub-area the player is in - a town's house or shop, whose rooms the game draws from a DAT of their own in
+ * place of the building's closed shell (core/zone_casters.cpp). Over a grid of nx by nz cells of `cell` yalms from the corner lo
+ * (x, z), the height from which on down everything is sheltered: the world's y in 1/32 yalms, INT16_MAX open sky, as is all past
+ * the grid; an odd one is where the zone's water lies, for the settling snow alone. Copied. open: the zone is known to have none (a boat, whose zone moves). zone 0: not known, and until it is no snow
+ * lies on the world */
+typedef struct VanaRoofs
+{
+    int zone, open;
+    const short* y;
+    unsigned nx, nz;
+    float lo[2], cell;
+} VanaRoofs;
+void vanacore_gfx_set_roofs(int rooms, const VanaRoofs* roofs);
+/* Where each of the sub-area's own effects is (3 floats each: its lamps' flames and glows; none: 0), as vanacore_gfx_set_zone_lights'
  * places are the zone's: an effect at one of them is the room's, whoever stands by it (gfx: d3d8.c character_effect). Copied. */
 void vanacore_gfx_set_sub_area_places(const float* places, unsigned nplaces);
 /* ... and whether the player is in its rooms (1), each frame - not only by its door, where the game shows it already: the lamp
@@ -529,6 +541,7 @@ typedef struct VanaWeather
     int snow_force;                    /* 1: snow falls whatever the weather, outdoors (weather.snow.force) */
     float relief_soft, relief_detail;  /* relief's stretches: how gradually one blends into the next (weather.snow.relief.soft), how much fine noise breaks up their line (weather.snow.relief.detail), each 0 to 3, 1 as made */
     int snow_now;                      /* the settled snow (weather.snow.now, /vana's Demo Showcase): 1 whole at once while it lies, gone at once when it stops; -1 from bare ground as it's set, building as it falls; 0 as the settings have it */
+    float patches;                     /* the settled snow: how thin it lies in patches on open ground, 0 an even sheet to 1 nearly bare in them (weather.snow.patches) */
 } VanaWeather;
 void vanacore_gfx_set_weather_fx(const VanaWeather* settings);
 /* [logging] extra: the settling snow's comings and goings in the log, and the rule behind each (d3d8_snowfall.h); off at first */
@@ -588,8 +601,8 @@ void vanacore_gfx_set_water_zone_depths(const uint16_t* zones, const float* dept
  * data\water_zones.json's "river" */
 void vanacore_gfx_set_water_zone_rivers(const uint16_t* zones, const float* levels, unsigned n);
 /* The game's water models (from XI on Anything): 1 while the calling thread loads a map model or effect mesh that is water
- * (named, or under one of a zone DAT's water directories), 2 while it loads one that isn't, 0 when it's done; the vertex
- * buffers the thread makes or writes meanwhile are that water's (1) or not (2). Any thread (it sets the caller's own flag).
+ * (named, or under one of a zone DAT's water directories), 2 while it loads one that isn't, 3 one that is water to the settling
+ * snow alone, 0 when it's done; the vertex buffers the thread makes or writes meanwhile are flagged so. Any thread (it sets the caller's own flag).
  * Returns what it was, to put back after. */
 int vanacore_gfx_water_loading(int on);
 /* How many vertex buffers have been flagged while a water model loaded, so far (for the log). */
