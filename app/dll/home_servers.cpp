@@ -941,7 +941,7 @@ void Home::close_form(bool save)
         }
         // what another launcher's install brought: its Pivot overlays on, its addons copied over (after, in the background)
         if (fresh && import_ != nullptr) {
-            if (!import_->pivot_root.empty()) {
+            if (!import_->pivot_root.empty() && (s.own || !import_->installs.empty())) { // (its client's alone: not on the retail install)
                 const std::wstring on = L"1";
                 set_in(ini, L"pivot", L"enabled", &on);
                 set_in(ini, L"pivot", L"rootfolder", &import_->pivot_root);
@@ -1284,6 +1284,45 @@ bool Home::launch_signed_in(const Server& s, const std::string& user, const std:
 
 // --- another launcher's install ----------------------------------------------------------------------------------------
 
+// The Pivot overlays an Ashita install at `root` has on: the ones its Pivot plugin's settings list (config\pivot\pivot.ini), in
+// their order, else every folder in its polplugins\DATs. `dats` stays empty when there are none
+static void find_overlays(const std::wstring& root, std::wstring& dats, std::vector<std::wstring>& overlays)
+{
+    const auto folder = [](const std::wstring& path) {
+        const DWORD attributes = GetFileAttributesW(path.c_str());
+        return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    };
+    const std::wstring ini = root + L"\\config\\pivot\\pivot.ini";
+    std::wstring at = root + L"\\polplugins\\DATs";
+    if (exists(ini)) {
+        const std::wstring own = trimmed(read_ini(ini, L"settings", L"root_path"));
+        at = own.size() > 2 && own[1] == L':' && folder(own) ? own : at;
+        std::vector<std::pair<int, std::wstring>> order;
+        for (const std::wstring& key : keys_of(ini, L"overlays")) {
+            const std::wstring name = trimmed(read_ini(ini, L"overlays", key.c_str()));
+            if (std::iswdigit(key[0]) && !name.empty() && folder(at + L"\\" + name))
+                order.push_back({_wtoi(key.c_str()), name});
+        }
+        std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (const auto& [index, name] : order)
+            overlays.push_back(name);
+    } else {
+        WIN32_FIND_DATAW f{};
+        const HANDLE find = FindFirstFileW((at + L"\\*").c_str(), &f);
+        if (find == INVALID_HANDLE_VALUE)
+            return;
+        do {
+            const std::wstring name = f.cFileName;
+            if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && name != L"." && name != L"..")
+                overlays.push_back(name);
+        } while (FindNextFileW(find, &f));
+        FindClose(find);
+        std::sort(overlays.begin(), overlays.end(), [](const std::wstring& x, const std::wstring& y) { return _wcsicmp(x.c_str(), y.c_str()) < 0; });
+    }
+    if (!overlays.empty())
+        dats = at;
+}
+
 // What's in `root`: its game files (FFXiMain.dll's folder), its XI Loader (xiloader.exe's version), its server (Ashita's boot
 // configs' --server), its Pivot overlays (Ashita's polplugins\DATs), its Ashita and Windower (migrate.h: their addons)
 void Home::scan_install(const std::wstring& root)
@@ -1325,20 +1364,7 @@ void Home::scan_install(const std::wstring& root)
                 } while (FindNextFileW(find, &f));
                 FindClose(find);
             }
-            // its Pivot overlays: the folders in polplugins\DATs
-            const std::wstring dats = found->root + L"\\polplugins\\DATs";
-            const HANDLE overlays = FindFirstFileW((dats + L"\\*").c_str(), &f);
-            if (overlays != INVALID_HANDLE_VALUE) {
-                do {
-                    const std::wstring name = f.cFileName;
-                    if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && name != L"." && name != L"..")
-                        scan->overlays.push_back(name);
-                } while (FindNextFileW(overlays, &f));
-                FindClose(overlays);
-                std::sort(scan->overlays.begin(), scan->overlays.end(), [](const std::wstring& x, const std::wstring& y) { return _wcsicmp(x.c_str(), y.c_str()) < 0; });
-                if (!scan->overlays.empty())
-                    scan->pivot_root = dats;
-            }
+            find_overlays(found->root, scan->pivot_root, scan->overlays);
         }
         if (!found->addons.empty() || !found->plugins.empty() || !found->lines.empty())
             scan->installs.push_back(found);
@@ -1361,6 +1387,24 @@ void Home::choose_client()
     }
     form_.folder = parent(main);
     form_.own = true;
+    if (editing_ >= 0) // (a server that's there: its Pivot is the Pivot tab's)
+        return;
+    // the Pivot overlays of the install it's in, up to three folders above FINAL FANTASY XI; an install picked on From an install
+    // keeps its addons
+    auto scan = import_ != nullptr ? std::make_shared<Scan>(*import_) : std::make_shared<Scan>();
+    scan->pivot_root.clear();
+    scan->overlays.clear();
+    std::wstring above = form_.folder;
+    for (int k = 0; k < 3 && scan->pivot_root.empty(); ++k) {
+        above = parent(above);
+        if (above.empty())
+            break;
+        find_overlays(above, scan->pivot_root, scan->overlays);
+    }
+    if (scan->pivot_root.empty() && scan->installs.empty())
+        import_.reset();
+    else
+        import_ = scan;
 }
 
 // The form's icon: a picture file (PNG, JPEG, BMP, ICO), copied into the server's folder when it's saved
@@ -1789,7 +1833,8 @@ void Home::page_server_form(const D2D1_RECT_F& r)
     if (!ready)
         note = trimmed(form_.name).empty() || trimmed(form_.host).empty() ? L"A name and a host to save it" : L"Choose its client's folder";
     else if (!source_.empty())
-        note = L"From " + source_ + (import_ ? L": its Pivot and addons come too" : L""), tone = ui::pal::teal;
+        note = L"From " + source_ + (!import_ ? L"" : !import_->installs.empty() ? L": its Pivot and addons come too" : form_.own ? L": its Pivot overlays come too" : L""),
+        tone = ui::pal::teal;
     else if (!note_.empty())
         note = note_, tone = ui::pal::teal; // (Config: Saved)
     canvas_.text(canvas_.fit(note, ui::Font::Small, c.left - 12 - nx, false), ui::Font::Small, nx, by, ui::rgb(tone));
