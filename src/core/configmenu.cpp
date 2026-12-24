@@ -198,7 +198,7 @@ constexpr std::size_t kPartSize = 61;
 using menufont::Glyph;
 constexpr int kLabelStart = 5, kGap = 6;
 
-constexpr char kHelpText[] = "Open VanaCore's settings.";
+constexpr char kHelpText[] = "Open Tsunagi's settings.";
 
 // VanaCore's other items, after its own and before the addons': a label of kGlyphs (as an addon's), its help line and the
 // command it runs at the next frame, as if typed
@@ -512,7 +512,7 @@ void remove_sheet()
 
 void fail(const wchar_t* what)
 {
-    log::write(L"Config menu: the game's Config list isn't the one VanaCore knows (%ls): it's left as it is, without VanaCore's item",
+    log::write(L"Config menu: the game's Config list isn't the one Tsunagi knows (%ls): it's left as it is, without Tsunagi's item",
                what);
     g_failed = true;
 }
@@ -678,7 +678,7 @@ void add_item(const Look& found)
     g_wanted = gameui::config_items();
     g_items.clear();
     for (const Builtin& builtin : kBuiltins)
-        g_items.push_back({"", "VanaCore", builtin.label});
+        g_items.push_back({"", "Tsunagi", builtin.label});
     g_items.insert(g_items.end(), g_wanted.begin(), g_wanted.end());
     while (!g_items.empty() &&
            (static_cast<int>(g_items.size()) > kExtraItemsMost || shape.size + (1 + g_items.size()) * kOurBlock > kPayloadMax))
@@ -698,7 +698,7 @@ void add_item(const Look& found)
     const std::uint8_t* window = g_layout + shape.block[0];
     make_sheet(s16(window + kBlockWidth), s16(window + kBlockHeight));
     if (!add_sheet()) {
-        fail(L"VanaCore's sheet wasn't taken");
+        fail(L"Tsunagi's sheet wasn't taken");
         return;
     }
     remove_layout(); // the game's: the first of the name
@@ -718,7 +718,7 @@ void add_item(const Look& found)
     g_added = true;
     g_added_at = now.ours;
     g_waiting_said = false;
-    log::write(L"Config menu: VanaCore added to the game's Config list ([client] configmenu), with its %d others and %d addons' items",
+    log::write(L"Config menu: Tsunagi added to the game's Config list ([client] configmenu), with its %d others and %d addons' items",
                static_cast<int>(g_items.size()) - addons_in, addons_in);
 }
 
@@ -738,7 +738,7 @@ void take_out(const Look& found, const wchar_t* why)
     remove_sheet();
     g_added = false;
     g_added_at = nullptr;
-    log::write(L"Config menu: VanaCore taken out of the game's Config list (%ls)", why);
+    log::write(L"Config menu: Tsunagi taken out of the game's Config list (%ls)", why);
 }
 
 // The handler on our table or the game's
@@ -794,7 +794,7 @@ void __fastcall config_input(char* handler, void*, int event, int item)
     const short chosen = static_cast<short>(item);
     if (static_cast<short>(event) == kSelect && chosen >= kItem && ours_open(at<char*>(handler, kHandlerWindow))) {
         if (chosen == kItem) {
-            log::write(L"Config menu: VanaCore chosen: /vana open");
+            log::write(L"Config menu: Tsunagi chosen: /vana open");
             chat::run(1, "/vana open");
             return;
         }
@@ -887,7 +887,7 @@ bool found()
         }
     }
     if (missing != nullptr) {
-        log::write(L"Config menu: %ls isn't as VanaCore knows it in FFXiMain.dll: the game's Config list is left as it is", missing);
+        log::write(L"Config menu: %ls isn't as Tsunagi knows it in FFXiMain.dll: the game's Config list is left as it is", missing);
         return false;
     }
     g_layout_add = reinterpret_cast<Payload>(layout_add);
@@ -954,7 +954,7 @@ void on_frame()
     if (g_added && lists.ours == nullptr) {
         // the game let its menus go (logging out, a reload), ours with them: put in again when they're back
         g_added = false;
-        log::write(L"Config menu: the game's menus were let go; VanaCore's item goes back in when they're loaded");
+        log::write(L"Config menu: the game's menus were let go; Tsunagi's item goes back in when they're loaded");
     }
     // the sheet goes with the layout (its sprites keep the game's textures, which go with the menus); not while a window
     // made from our layout is still up

@@ -11,7 +11,7 @@ void d3d8_chat_font_report(char* text, unsigned size)
         fonts |= g_cf.font[f].on << f;
     snprintf(text, size,
         "target %s (k %.3f x %.3f), the game says %s, screen %ux%u, scale %.3f x %.3f, fonts on %02x, chat drawn %u frames ago, "
-        "unlaid %u, assumed %d, lost %u frames; draws %u (VanaCore's own %u, no target %u, the scene's %u, not the game's target %u, "
+        "unlaid %u, assumed %d, lost %u frames; draws %u (Tsunagi's own %u, no target %u, the scene's %u, not the game's target %u, "
         "the chat's elsewhere %u, another %u), the chat's %u, letters %u (no font %u), labels %u, icons %u, kept %u, held off %u; "
         "found from the chat %u, the game %u, letters %u; covered: drawn as the game's %u, flushed to the screen %u; "
         "laid: candidates %u, followed %u, unreadable %u, elsewhere %u, assumed %u, flushed %u, lost %u; the printer's letters %u, "

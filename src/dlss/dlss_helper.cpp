@@ -465,7 +465,7 @@ void crash_test(int kind)
         if (thread != nullptr)
             WaitForSingleObject(thread, INFINITE); // the helper ends with that thread's crash
     } else if (kind == VANA_CRASH_TEST_CPP) {
-        throw std::runtime_error("VanaCore's DLSS crash test");
+        throw std::runtime_error("Tsunagi's DLSS crash test");
     } else if (kind == VANA_CRASH_TEST_FASTFAIL) {
         __fastfail(FAST_FAIL_FATAL_APP_EXIT);
     } else if (kind == VANA_CRASH_TEST_HANG) {
@@ -582,7 +582,7 @@ bool make_device(const LUID* luid, std::string& why)
     g_device_id = desc.DeviceId;
     LARGE_INTEGER driver = {}; // 32.0.16.1692: NVIDIA's 616.92 is its last five digits
     adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &driver);
-    say("%s: on %s (device %04X, driver %u.%u.%u.%u), VanaCore %s", g_who, g_card, desc.DeviceId, HIWORD(driver.HighPart),
+    say("%s: on %s (device %04X, driver %u.%u.%u.%u), Tsunagi %s", g_who, g_card, desc.DeviceId, HIWORD(driver.HighPart),
         LOWORD(driver.HighPart), HIWORD(driver.LowPart), LOWORD(driver.LowPart), VANACORE_VERSION_TEXT);
     HRESULT hr = D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g.dev));
     adapter->Release();

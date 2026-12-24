@@ -77,7 +77,7 @@ bool takes(const Alias& given, const Alias& other)
 
 void say(const std::string& text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + text, "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + text, "Tsunagi");
 }
 
 void say_error(const std::string& text)

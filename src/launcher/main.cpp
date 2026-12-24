@@ -125,7 +125,7 @@ LONG WINAPI on_crash(EXCEPTION_POINTERS* info)
 {
     const EXCEPTION_RECORD& record = *info->ExceptionRecord;
     const wchar_t* name = vanacore::describe_status(record.ExceptionCode);
-    note(L"CRASH: VanaCore.exe crashed: " + std::wstring(name != nullptr ? name : L"unhandled exception") + L" (0x" +
+    note(L"CRASH: Tsunagi.exe crashed: " + std::wstring(name != nullptr ? name : L"unhandled exception") + L" (0x" +
          [&] { wchar_t hex[16]; swprintf_s(hex, L"%08lX", record.ExceptionCode); return std::wstring(hex); }() +
          L") at " + vanacore::describe_address(record.ExceptionAddress));
     return EXCEPTION_CONTINUE_SEARCH;
@@ -145,7 +145,7 @@ std::wstring describe_exit(DWORD code)
 
 int fail(const std::wstring& message)
 {
-    say(stderr, L"VanaCore: " + message, kRed);
+    say(stderr, L"Tsunagi: " + message, kRed);
     return 1;
 }
 
@@ -155,10 +155,10 @@ int fail(const std::wstring& message)
 // sees a window appear and go with no reason given.
 int refuse(const std::wstring& message, int code)
 {
-    say(stderr, L"VanaCore: couldn't log in: " + message, kRed);
+    say(stderr, L"Tsunagi: couldn't log in: " + message, kRed);
     g_refused = true;
-    const std::wstring text = message + L"\n\nPlease try again from the CatsEyeXI launcher.";
-    MessageBoxW(nullptr, text.c_str(), L"CatsEyeXI", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
+    const std::wstring text = message + L"\n\nPlease try again.";
+    MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
     return code;
 }
 
@@ -168,7 +168,7 @@ int refuse(const std::wstring& message, int code)
 // user instead and stands in for what it then can't write.
 int run_elevated()
 {
-    say(stdout, L"PlayOnline asks for administrator rights: Windows will ask for them for VanaCore.", kGrey);
+    say(stdout, L"PlayOnline asks for administrator rights: Windows will ask for them for Tsunagi.", kGrey);
     const std::wstring path = exe_path();
     const std::wstring directory = exe_dir();
     const std::wstring arguments = arguments_text() + vanacore::steam_env::arguments(); // (not inherited by this start)
@@ -191,7 +191,7 @@ int run_elevated()
     GetExitCodeProcess(info.hProcess, &code);
     CloseHandle(info.hProcess);
     g_detached = true; // the elevated copy's window is the one that waits for a key
-    note(L"the elevated VanaCore.exe exited with code " + std::to_wstring(code));
+    note(L"the elevated Tsunagi.exe exited with code " + std::to_wstring(code));
     return static_cast<int>(code);
 }
 
@@ -307,7 +307,7 @@ bool apply_json_member(const std::string& name, const vanacore::login::Field& va
     const bool number = value.kind == Kind::Number;
     const bool flag = value.kind == Kind::Bool;
     const auto wrong = [&] {
-        say(stderr, L"VanaCore: --json " + json + L": \"" + std::wstring(name.begin(), name.end()) + L"\" has the wrong type.",
+        say(stderr, L"Tsunagi: --json " + json + L": \"" + std::wstring(name.begin(), name.end()) + L"\" has the wrong type.",
             kRed);
         return false;
     };
@@ -364,13 +364,13 @@ bool apply_json(int argc, wchar_t** argv, vanacore::Settings& settings)
     std::vector<std::pair<std::string, vanacore::login::Field>> members;
     std::wstring path = name;
     if (!read_file(path, text) && !read_file(path = exe_dir() + L"\\" + name, text)) {
-        say(stderr, L"VanaCore: --json " + name + L" isn't there (or can't be read).", kRed);
+        say(stderr, L"Tsunagi: --json " + name + L" isn't there (or can't be read).", kRed);
         return false;
     }
     const bool parsed = vanacore::login::parse_object(text, members);
     SecureZeroMemory(text.data(), text.size()); // the password
     if (!parsed) {
-        say(stderr, L"VanaCore: --json " + name + L" isn't a JSON object.", kRed);
+        say(stderr, L"Tsunagi: --json " + name + L" isn't a JSON object.", kRed);
         return false;
     }
     bool ok = true;
@@ -439,7 +439,7 @@ std::uint16_t port_of(const wchar_t* text, const wchar_t* name, std::uint16_t fa
     const long value = std::wcstol(text, nullptr, 10);
     if (value >= 1 && value <= 65535)
         return static_cast<std::uint16_t>(value);
-    say(stderr, L"VanaCore: " + std::wstring(name) + L" " + text + L" isn't a port (1-65535): " + std::to_wstring(fallback) +
+    say(stderr, L"Tsunagi: " + std::wstring(name) + L" " + text + L" isn't a port (1-65535): " + std::to_wstring(fallback) +
                     L".", kRed);
     return fallback;
 }
@@ -487,7 +487,7 @@ void read_login_arguments(int argc, wchar_t** argv, LoginArguments& login)
             login.profile_port = port_of(argv[++i], L"--profileport", login.profile_port);
         else if (argument.starts_with(L"--") && _wcsicmp(argument.c_str(), L"--plain") != 0 &&
                  _wcsicmp(argument.c_str(), L"--hide") != 0 && _wcsicmp(argument.c_str(), L"--diagnose") != 0)
-            note(L"ignoring " + argument + L": VanaCore's login doesn't use it");
+            note(L"ignoring " + argument + L": Tsunagi's login doesn't use it");
     }
 }
 
@@ -527,8 +527,8 @@ LoginArguments login_arguments(int argc, wchar_t** argv, const vanacore::Setting
             options.negotiate = false;
             say(stdout, L"Reporting login version " + settings.login_version + L" ([server] loginversion).", kGrey);
         } else {
-            say(stderr, L"VanaCore: [server] loginversion=" + settings.login_version +
-                            L" isn't a version (2.0.1); reporting VanaCore's own.", kRed);
+            say(stderr, L"Tsunagi: [server] loginversion=" + settings.login_version +
+                            L" isn't a version (2.0.1); reporting Tsunagi's own.", kRed);
         }
     }
     return login;
@@ -541,7 +541,7 @@ int prepare_login(int argc, wchar_t** argv, const vanacore::Settings& settings, 
     vanacore::account::Options& options = login.options;
     if ((options.user.empty() || (options.password.empty() && options.login_token.empty())) &&
         !vanacore::prompt::interactive())
-        return fail(L"no username or password to log in with. Start VanaCore from the CatsEyeXI launcher, or set "
+        return fail(L"no username or password to log in with. Start the game from the Tsunagi App, or set "
                     L"[server] user= and password= in vanacore.ini.");
     std::wstring error;
     if (!vanacore::login::resolve(options.server.host, options.server.address, error))
@@ -624,7 +624,7 @@ int run_game()
     const auto run = core != nullptr ? reinterpret_cast<RunGame>(GetProcAddress(core, vanacore::kRunGameExport)) : nullptr;
     if (run == nullptr) {
         vanacore::write_console_line(GetStdHandle(STD_ERROR_HANDLE),
-                                     L"VanaCore: this is VanaCore's game process. Start VanaCore.exe on its own.", kRed);
+                                     L"Tsunagi: this is Tsunagi's game process. Start Tsunagi.exe on its own.", kRed);
         return vanacore::kExitGameStartFailed;
     }
     return run();
@@ -683,7 +683,7 @@ int bootloader_target(const vanacore::Settings& settings, const std::wstring& se
 {
     if (GetFileAttributesW(settings.bootloader.c_str()) == INVALID_FILE_ATTRIBUTES)
         return fail(L"bootloader not found: " + settings.bootloader + L"\nSet [client] bootloader= in " + settings_ini +
-                    L" (relative paths are from VanaCore.exe's folder).");
+                    L" (relative paths are from Tsunagi.exe's folder).");
     target.executable = settings.bootloader;
     target.command_line = quote(settings.bootloader);
     // vanacore.ini's [server] fills in whatever the command line leaves out.
@@ -723,11 +723,11 @@ int missing_settings(int argc, wchar_t** argv, const std::wstring& dir, const st
 {
     if (GetFileAttributesW(settings_ini.c_str()) != INVALID_FILE_ATTRIBUTES || ini_argument(argc, argv, dir).empty())
         return 0;
-    say(stderr, L"VanaCore: the settings file " + settings_ini + L" (--ini) isn't there.", kRed);
+    say(stderr, L"Tsunagi: the settings file " + settings_ini + L" (--ini) isn't there.", kRed);
     g_refused = true;
-    const std::wstring text = L"VanaCore's settings file for this account isn't there:\n" + settings_ini +
-                              L"\n\nPlease start the game again from the CatsEyeXI launcher, which makes it.";
-    MessageBoxW(nullptr, text.c_str(), L"CatsEyeXI", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
+    const std::wstring text = L"Tsunagi's settings file for this account isn't there:\n" + settings_ini +
+                              L"\n\nPlease start the game again from the Tsunagi App, which makes it.";
+    MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
     return vanacore::kExitGameStartFailed;
 }
 
@@ -737,7 +737,7 @@ int launch_failed(std::wstring error, const std::wstring& executable)
     if (error == vanacore::kElevationRequired) {
         if (!is_elevated())
             return run_elevated();
-        error = executable + L" asks for administrator rights, and Windows wouldn't give them to VanaCore.exe.";
+        error = executable + L" asks for administrator rights, and Windows wouldn't give them to Tsunagi.exe.";
     }
     return fail(error);
 }
@@ -745,7 +745,7 @@ int launch_failed(std::wstring error, const std::wstring& executable)
 // PlayOnline has its own windows from here, and the game is up much later (its login, then Play): nothing to wait for.
 int leave_running(void* process)
 {
-    say(stdout, L"PlayOnline is starting with VanaCore. This window is done (attached=0).", kGrey);
+    say(stdout, L"PlayOnline is starting with Tsunagi. This window is done (attached=0).", kGrey);
     CloseHandle(process);
     g_detached = true;
     return 0;
@@ -807,7 +807,7 @@ int run(int argc, wchar_t** argv, const std::wstring& settings_ini)
                                           settings_ini, settings.attached, logged_in ? &login : nullptr, settings.retail,
                                           server_host(argc, argv, settings), target.retail && !settings.retail_admin};
     if (options.as_invoker)
-        note(L"PlayOnline starts with VanaCore.exe's own rights, without asking for administrator rights ([client] retail.admin=0)");
+        note(L"PlayOnline starts with Tsunagi.exe's own rights, without asking for administrator rights ([client] retail.admin=0)");
     void* process = nullptr;
     std::wstring error;
     if (!vanacore::launch_and_inject(options, process, error))
@@ -830,10 +830,10 @@ int run(int argc, wchar_t** argv, const std::wstring& settings_ini)
         if (job != nullptr &&
             SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits)) &&
             AssignProcessToJobObject(job, process))
-            say(stdout, L"Attached: this window shows VanaCore's log, and closing it closes the game.", kGrey);
+            say(stdout, L"Attached: this window shows Tsunagi's log, and closing it closes the game.", kGrey);
         else
-            say(stderr, L"VanaCore: couldn't attach to the game (error " + std::to_wstring(GetLastError()) +
-                            L"); closing VanaCore won't close it.", kRed);
+            say(stderr, L"Tsunagi: couldn't attach to the game (error " + std::to_wstring(GetLastError()) +
+                            L"); closing Tsunagi won't close it.", kRed);
     } else {
         // Detach once the game is up; until then stay, so login errors stay readable.
         wchar_t name[64];
@@ -848,7 +848,7 @@ int run(int argc, wchar_t** argv, const std::wstring& settings_ini)
     if (woke == WAIT_OBJECT_0 + 1) {
         // Logged only: a console write blocks while the window is in selection mode (a click on it), and VanaCore.exe
         // must exit now whatever the window is doing.
-        note(L"The game is running. VanaCore is detaching (attached=0).");
+        note(L"The game is running. Tsunagi is detaching (attached=0).");
         CloseHandle(process);
         g_detached = true;
         return 0;
@@ -859,14 +859,14 @@ int run(int argc, wchar_t** argv, const std::wstring& settings_ini)
     // Codes from 0xC0000000 up are Windows' crash codes (access violation, ...). VanaCore then
     // exits with 1, not the crash code, so it doesn't look like VanaCore itself crashed.
     if (code >= 0xC0000000) {
-        say(stderr, L"VanaCore: the game crashed, exit code " + describe_exit(code) + L". See logs\\vanacore.log.",
+        say(stderr, L"Tsunagi: the game crashed, exit code " + describe_exit(code) + L". See logs\\vanacore.log.",
             kRed);
         return 1;
     }
     if (logged_in && code == static_cast<DWORD>(vanacore::kExitGameStartFailed))
-        say(stderr, L"VanaCore: the game couldn't start. See logs\\vanacore.log.", kRed);
+        say(stderr, L"Tsunagi: the game couldn't start. See logs\\vanacore.log.", kRed);
     else if (code == static_cast<DWORD>(vanacore::kExitGraphicsCardLost))
-        say(stderr, L"VanaCore: the graphics card stopped (a driver timeout), so the game closed. See logs\\vanacore.log.",
+        say(stderr, L"Tsunagi: the graphics card stopped (a driver timeout), so the game closed. See logs\\vanacore.log.",
             kRed);
     else if (settings.attached)
         say(stdout, L"The game has closed (exit code " + describe_exit(code) + L").", kGrey);
@@ -880,7 +880,7 @@ void usage()
 {
     wchar_t text[2048];
     swprintf_s(text,
-        L"usage: VanaCore.exe [--server S] [--user U --password P] [--otp CODE] [--trust]\n"
+        L"usage: Tsunagi.exe [--server S] [--user U --password P] [--otp CODE] [--trust]\n"
         L"                    [--lang JP|US|EU] [--loginversion 2.1.2] [--fingerprint SHA256:...]\n"
         L"                    [--authport N] [--dataport N] [--viewport N] [--profileport N]\n"
         L"                    [--hairpin] [--hide] [--json FILE]\n"
@@ -889,16 +889,16 @@ void usage()
         L"                                                 Without a username or password: xiloader's menu\n"
         L"                                                 (accounts, passwords, one-time passwords). A\n"
         L"                                                 one-time password is asked for when it's needed\n"
-        L"       VanaCore.exe --diagnose [--server S]      the server's key, login version, lobby and\n"
+        L"       Tsunagi.exe --diagnose [--server S]      the server's key, login version, lobby and\n"
         L"                                                 PlayOnline ports, without logging in\n"
-        L"       VanaCore.exe --retail                     (or [client] retail=1) PlayOnline as installed: the\n"
-        L"                                                 registry's pol.exe, no login of VanaCore's own\n"
-        L"       VanaCore.exe [bootloader arguments...]    the same through [client] bootloader=\n"
-        L"       VanaCore.exe <executable> [arguments...]  any other program, with VanaCore.Core loaded\n"
+        L"       Tsunagi.exe --retail                     (or [client] retail=1) PlayOnline as installed: the\n"
+        L"                                                 registry's pol.exe, no login of Tsunagi's own\n"
+        L"       Tsunagi.exe [bootloader arguments...]    the same through [client] bootloader=\n"
+        L"       Tsunagi.exe <executable> [arguments...]  any other program, with VanaCore.Core loaded\n"
         L"       any of them with --ini <file>             that settings file in place of vanacore.ini (from\n"
-        L"                                                 VanaCore's folder unless a full path; it must be there)\n"
+        L"                                                 Tsunagi's folder unless a full path; it must be there)\n"
         L"       any of them with --pid-file <file>        the game's process ID written there once it starts\n"
-        L"                                                 (from VanaCore's folder unless a full path)",
+        L"                                                 (from Tsunagi's folder unless a full path)",
                vanacore::kDefaultServer);
     vanacore::out::show(stderr, text, kGrey);
     vanacore::prompt::reveal();
@@ -932,12 +932,12 @@ int wmain(int argc, wchar_t** argv)
     if (GetPrivateProfileIntW(L"logging", L"enabled", 1, settings_ini.c_str()) != 0)
         vanacore::out::log().open(exe_dir());
     SetUnhandledExceptionFilter(&on_crash);
-    note(L"VanaCore v" + std::wstring(vanacore::kVersion) + L" started (process " +
+    note(L"Tsunagi v" + std::wstring(vanacore::kVersion) + L" started (process " +
          std::to_wstring(GetCurrentProcessId()) + L")");
     // A click in the console window starts a text selection ("Select" in its title), which freezes every write to the
     // console until a key is pressed: VanaCore.exe would then never print or exit. Selection by click is off.
     vanacore::prompt::no_selection();
-    say(stdout, L"Welcome to CatsEyeXI VanaCore!", kMagenta);
+    say(stdout, L"Welcome to Tsunagi!", kMagenta);
     const int result = run(argc, argv, settings_ini);
     note(L"exiting with code " + describe_exit(static_cast<DWORD>(result)));
     // A window VanaCore owns would close now and take any error with it: wait for a key first.

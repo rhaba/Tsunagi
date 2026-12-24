@@ -632,7 +632,7 @@ public:
         static bool filled = false;
         if (!filled) {
             filled = true;
-            copy(settings.ProfileName, sizeof(settings.ProfileName), "VanaCore");
+            copy(settings.ProfileName, sizeof(settings.ProfileName), "Tsunagi");
             copy(settings.Branch, sizeof(settings.Branch), "live");
             copy(settings.LauncherVersion, sizeof(settings.LauncherVersion), "4.3.0.0");
             copy(settings.HookVersion, sizeof(settings.HookVersion), "4.7.3.0");

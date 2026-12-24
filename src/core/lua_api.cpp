@@ -2872,7 +2872,7 @@ int gameui_push(lua_State* L, const char* what, const char* element, gameui::Res
         lua_pushfstring(L, "held by %s", holder);
         return 2;
     case gameui::Result::Unknown:
-        return luaL_error(L, "vana.gameui.%s('%s'): VanaCore can't %s that (vana.gameui.elements() lists what it can)", what,
+        return luaL_error(L, "vana.gameui.%s('%s'): Tsunagi can't %s that (vana.gameui.elements() lists what it can)", what,
                           element, what);
     case gameui::Result::Label:
         return luaL_error(L, "vana.gameui.%s('%s'): the label must be letters, digits and spaces that fit the button (label_fits)",

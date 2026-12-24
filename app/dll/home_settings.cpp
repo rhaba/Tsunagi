@@ -30,7 +30,7 @@ constexpr Row kRows[] = {
     {Row::kHeading, nullptr, nullptr, nullptr, L"About", nullptr},
     {Row::kAbout, nullptr, nullptr, nullptr, nullptr, nullptr},
     // [app] vanacore.version (the App's own vanacore.ini): what home_update.cpp installs
-    {Row::kDropDown, L"app", L"vanacore.version", L"", L"VanaCore version", L"Auto: always the newest VanaCore. A version picked is installed, and kept until Auto is picked again", -1, 8},
+    {Row::kDropDown, L"app", L"vanacore.version", L"", L"Tsunagi version", L"Auto: always the newest Tsunagi. A version picked is installed, and kept until Auto is picked again", -1, 8},
     {Row::kHeading, nullptr, nullptr, nullptr, L"Addons", nullptr},
     // /vana's Client > ImGui: read once as the game starts, so it's set here
     {Row::kDropDown, L"client", L"imgui.font", L"", L"Addon windows font", L"The font addons' and plugins' windows use, from the game's next start", -1, 6},
@@ -95,7 +95,7 @@ std::vector<Home::Choice> Home::font_choices() const
         const std::wstring own = _wdupenv_s(&local, &local_n, L"LOCALAPPDATA") == 0 && local != nullptr ? std::wstring(local) + L"\\Microsoft\\Windows\\Fonts" : L"";
         std::free(local);
         const std::pair<const wchar_t*, std::vector<std::wstring>> groups[] = {
-            {L"VanaCore's fonts", {dir_ + L"\\fonts\\imgui", dir_ + L"\\fonts"}},
+            {L"Tsunagi's fonts", {dir_ + L"\\fonts\\imgui", dir_ + L"\\fonts"}},
             {L"Windows fonts", {own, std::wstring(windows) + L"\\Fonts"}},
         };
         for (const auto& [name, folders] : groups) {
@@ -210,7 +210,7 @@ void Home::page_settings(const D2D1_RECT_F& r)
                 if (!c.sep && !c.header && _wcsicmp(c.value.c_str(), shown.c_str()) == 0)
                     shown = c.label;
             if (!usable)
-                shown = L"Only with VanaCore's installer";
+                shown = L"Only with Tsunagi's installer";
             draw_field(row.drop, D2D1::RectF(fx, cy - 15, r.right, cy + 15), shown, false);
             if (usable)
                 add_hit(kDrop + row.drop, D2D1::RectF(fx, cy - 15, r.right, cy + 15));
@@ -220,8 +220,8 @@ void Home::page_settings(const D2D1_RECT_F& r)
         case Row::kAbout: { // VanaCore's version, the App's, FINAL FANTASY XI's date and region; GitHub at the right
             const char* const app_version = VCAPP_DLL_VERSION_STR;
             const std::pair<std::wstring, std::wstring> facts[kFacts] = {
-                {L"VanaCore", vanacore_.empty() ? L"not found" : L"v" + vanacore_},
-                {L"VanaCore App", L"v" + std::wstring(app_version, app_version + std::strlen(app_version))},
+                {L"Tsunagi", vanacore_.empty() ? L"not found" : L"v" + vanacore_},
+                {L"Tsunagi App", L"v" + std::wstring(app_version, app_version + std::strlen(app_version))},
                 {L"FINAL FANTASY XI", install_.ffxi.empty() ? L"not found" : install_.partial ? L"no FFXiMain.dll" : ffxi_date_.empty() ? L"installed" : L"updated " + ffxi_date_},
                 {L"Region", install_.ffxi.empty() ? L"-" : install_.region == L"jp" ? L"Japan" : install_.region == L"eu" ? L"Europe" : L"North America"},
             };

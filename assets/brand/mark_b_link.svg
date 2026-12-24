@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <title>Tsunagi mark B — Link</title>
+  <desc>Two interlocked rings in a rising chain, with a pyrefly at the join.</desc>
+  <g id="mark-b-link" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="100.00" cy="148.00" r="54.00" stroke="#cf733e" stroke-width="13.5"/>
+    <circle cx="156.00" cy="108.00" r="54.00" stroke="#e6b479" stroke-width="13.5"/>
+    <path d="M 151.61,132.10 A 54.00 54.00 0 0 1 136.91,187.41" stroke="#cf733e" stroke-width="13.5"/>
+    <path d="M 105.26,89.53 A 54.00 54.00 0 0 1 183.00,61.23" stroke="#fff0dc" stroke-width="3.2" opacity="0.30"/>
+    <path d="M 49.26,129.53 A 54.00 54.00 0 0 1 127.00,101.23" stroke="#fff0dc" stroke-width="3.2" opacity="0.22"/>
+  </g>
+  <g id="pf-b" transform="translate(117.11,112.76)">
+    <circle r="5.90" fill="#fff0dc" opacity="0.55"/>
+    <circle r="3.81" fill="#fffaf3"/>
+    <path d="M0,-6.27 L0.62,-1.33 L0,-0.57 L-0.62,-1.33 Z" fill="#ffffff" opacity="0.9"/>
+  </g>
+</svg>

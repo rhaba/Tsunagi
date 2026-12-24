@@ -111,8 +111,8 @@ bool ours(const Shortcut& shortcut, const std::wstring& dir)
 {
     std::wstring exe = net::wide(shortcut.exe);
     exe.erase(std::remove(exe.begin(), exe.end(), L'"'), exe.end());
-    return shortcut.id != 0 && (_wcsicmp(exe.c_str(), (dir + L"\\VanaCoreApp.exe").c_str()) == 0 ||
-                                _wcsicmp(exe.c_str(), (dir + L"\\VanaCore.exe").c_str()) == 0);
+    return shortcut.id != 0 && (_wcsicmp(exe.c_str(), (dir + L"\\TsunagiApp.exe").c_str()) == 0 ||
+                                _wcsicmp(exe.c_str(), (dir + L"\\Tsunagi.exe").c_str()) == 0);
 }
 
 // The pictures in `grid` for the shortcut `id` that aren't there, in any format Steam takes. False when one couldn't be written.

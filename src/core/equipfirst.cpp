@@ -185,7 +185,7 @@ void apply()
     std::uint8_t* p = first - kHeader;
     std::size_t block[kBlocks + 1] = {};
     if (const wchar_t* what = read_box(p, block)) {
-        log::write(L"Equip first: the equip sets' options box isn't the one VanaCore knows (%ls): it's left as it is", what);
+        log::write(L"Equip first: the equip sets' options box isn't the one Tsunagi knows (%ls): it's left as it is", what);
         g_failed = true;
         return;
     }
@@ -228,7 +228,7 @@ bool found()
     const std::uintptr_t set_cursor = scan::find(game, kSetCursor);
     const std::uintptr_t manager = help != 0 ? scan::operand(help, kHelpManagerAt) : 0;
     if (set_cursor == 0 || manager < base || manager >= base + nt->OptionalHeader.SizeOfImage) {
-        log::write(L"Equip first: %ls isn't as VanaCore knows it in FFXiMain.dll: the equip sets' options box keeps the game's order",
+        log::write(L"Equip first: %ls isn't as Tsunagi knows it in FFXiMain.dll: the equip sets' options box keeps the game's order",
                    set_cursor == 0 ? L"SetCursol" : L"the menu manager");
         return false;
     }

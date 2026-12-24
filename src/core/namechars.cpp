@@ -55,7 +55,7 @@ void find(HMODULE game)
             continue;
         }
         if (byte != nullptr)
-            log::write(L"Extended names: %ls isn't as VanaCore knows it in FFXiMain.dll (%02X): left as the game has it", site.what,
+            log::write(L"Extended names: %ls isn't as Tsunagi knows it in FFXiMain.dll (%02X): left as the game has it", site.what,
                        *byte);
         else
             log::write(L"Extended names: %ls wasn't found in FFXiMain.dll: left as the game has it", site.what);

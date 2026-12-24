@@ -112,7 +112,7 @@ bool own_owner(const std::string& owner)
 bool own_window(const ImGuiWindow* window)
 {
     const std::string_view name = window->Name;
-    return name.rfind("VanaCore ", 0) == 0 || name.find("###vana_") != std::string_view::npos;
+    return name.rfind("Tsunagi ", 0) == 0 || name.find("###vana_") != std::string_view::npos;
 }
 
 // A scaled window's own pixels the display holds. ImGui keeps a window's drawing inside the display in the pixels it is
@@ -125,7 +125,7 @@ bool g_clip_widened = false;
 bool own_window_name(const char* name)
 {
     const std::string_view text = name;
-    return text.rfind("VanaCore ", 0) == 0 || text.find("###vana_") != std::string_view::npos;
+    return text.rfind("Tsunagi ", 0) == 0 || text.find("###vana_") != std::string_view::npos;
 }
 
 constexpr float kSmallestScreen = 320.0f; // under it the game's window is minimized, or on its way

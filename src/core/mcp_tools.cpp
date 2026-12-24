@@ -2241,7 +2241,7 @@ json::Value screenshot_tool(const json::Value& args)
     caption["type"] = "text";
     caption["text"] = strf("%s: %ux%u, shown at %ux%u%s", ui ? "The game's screen" : "The 3D scene before the game's interface",
                              shot->width, shot->height, out_width, out_height,
-                             !ui ? "" : overlays ? ", with VanaCore's drawing" : ", without VanaCore's drawing");
+                             !ui ? "" : overlays ? ", with Tsunagi's drawing" : ", without Tsunagi's drawing");
     result["isError"] = false;
     return result;
 }
@@ -2386,39 +2386,39 @@ const std::vector<Tool>& all_tools()
           {"last", "address", "the last packet with this id, in full"}},
          &packets_tool, true},
         {"inject_packet", "Inject a packet",
-         "Adds a packet to the next buffer the game sends to the server (out) or receives from it (in). VanaCore writes its 4-byte "
+         "Adds a packet to the next buffer the game sends to the server (out) or receives from it (in). Tsunagi writes its 4-byte "
          "header (id, size, sequence); give the bytes after it.",
          {{"direction", "string", "which way", true, "in|out"},
           {"id", "address", "the packet id, e.g. 0x0B5", true},
           {"body", "string", "the bytes after the header, in hex"}},
          &inject_packet, false},
         {"chat_log", "Chat log",
-         "Lines that reached the chat log (the game's messages, chat, battle text, VanaCore's own), newest last, with their chat mode. "
+         "Lines that reached the chat log (the game's messages, chat, battle text, Tsunagi's own), newest last, with their chat mode. "
          "Pass since for only newer lines.",
          {{"since", "integer", "only lines after this sequence number"},
           {"contains", "string", "only lines containing this (any case)"},
           {"limit", "integer", "most lines (default 50)"}},
          &chat_log, true},
         {"run_command", "Run a command",
-         "Runs a line as if it were typed into the chat box: game commands (/target, /ma, /equip), VanaCore's (/vana, /addon) and "
+         "Runs a line as if it were typed into the chat box: game commands (/target, /ma, /equip), Tsunagi's (/vana, /addon) and "
          "addons' commands. Waits a moment and returns the chat lines that followed.",
          {{"command", "string", "the line, e.g. \"/echo hello\"", true},
           {"wait_ms", "integer", "how long to wait for chat lines after (default 500)"}},
          &run_command, false},
         {"lua", "Run Lua",
-         "Runs LuaJIT inside the game, on its thread, in VanaCore's addon API: vana.memory (read_uint32, read_string, find...), vana.game "
+         "Runs LuaJIT inside the game, on its thread, in Tsunagi's addon API: vana.memory (read_uint32, read_string, find...), vana.game "
          "(entity, party, player, target, container...), vana.packets, vana.chat, ffi (ffi.cast a function pointer to call the game's own "
          "functions: __thiscall, __stdcall, __cdecl). Code is tried as an expression first (\"vana.game.player()\"), then as statements "
          "(return what you want back). What it prints and returns comes back, tables shown to depth levels. Globals persist between "
          "calls in the mcp addon's state.",
          {{"code", "string", "Lua", true},
-          {"addon", "string", "a loaded addon to run it in (default mcp, VanaCore's own state for this)"},
+          {"addon", "string", "a loaded addon to run it in (default mcp, Tsunagi's own state for this)"},
           {"depth", "integer", "how deep to show returned tables (default 2)"}},
          &lua, false},
         {"screenshot", "Screenshot", "The game's screen, as a picture. ui false: the 3D scene alone, as the frame shows it (effects, upscaler, "
          "colour grade) just before the game draws its interface, so no chat log, menu or name covers it (renderer d3d12 or d3d11).",
-         {{"ui", "boolean", "with the game's interface, default true; false leaves VanaCore's drawing out too, and fails with no 3D scene"},
-          {"overlays", "boolean", "with VanaCore's own drawing (addons' text, windows), default true"},
+         {{"ui", "boolean", "with the game's interface, default true; false leaves Tsunagi's drawing out too, and fails with no 3D scene"},
+          {"overlays", "boolean", "with Tsunagi's own drawing (addons' text, windows), default true"},
           {"max_width", "integer", "scaled to at most this wide (default 1280)"},
           {"format", "string", "default jpeg", false, "jpeg|png"}},
          &screenshot_tool, true},

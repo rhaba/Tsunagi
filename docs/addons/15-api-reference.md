@@ -7,7 +7,7 @@ Every function and field in `vana`, one line each, grouped by table. The page ea
 
 | | |
 |---|---|
-| `vana.version` | VanaCore's version as text (`'0.8.47'`) |
+| `vana.version` | Tsunagi's version as text (`'0.8.47'`) |
 | `vana.log(...)` | A line in `logs\vanacore.log` as `<addon>: ...` |
 | `print(...)` | A line in the chat log (and the log); global |
 
@@ -77,7 +77,7 @@ Events: `load`, `unload`, `present`, `command`, `unhandled`, `text_in`, `text_ou
 | `vana.game.set_target(index) → bool` | Target that entity |
 | `vana.game.world() → table` | `server_time`, `weather`, `chat_open` |
 | `vana.game.zoning() → bool` | Between zones |
-| `vana.game.server() → table` | `name` (the server's own name, from its lobby's world list: `'CatsEyeXI'`; `nil` until it has come), `host` (the address VanaCore was given for it, lower case; `nil` for PlayOnline as installed), `retail` (`true` for PlayOnline as installed) |
+| `vana.game.server() → table` | `name` (the server's own name, from its lobby's world list: `'CatsEyeXI'`; `nil` until it has come), `host` (the address Tsunagi was given for it, lower case; `nil` for PlayOnline as installed), `retail` (`true` for PlayOnline as installed) |
 | `vana.game.loading() → table?` | A zone (or the login's first zone) loading: `phase` (`server`, `zone`, `people`), `login`, `zone`, `previous`, `elapsed`, `ready`, `zone_files`, `zone_expected`, `people_files`, `people_expected`, `file`, `step` (`leaving`, `connecting`, `waiting`), `wait`, `answer`, `out_type`; nil when none is |
 | `vana.game.player_zone(listed) → zone` | The zone-in's zone until the party list has it |
 | `vana.game.zone_weathers(zone) → ids \| nil` | The weathers (0x057's ids, lowest first) the zone's model DAT has a sky and light for, the DAT the game loads (pivot's overlays too); nil if it can't be read |
@@ -97,7 +97,7 @@ Events: `load`, `unload`, `present`, `command`, `unhandled`, `text_in`, `text_ou
 | `vana.chat.write(text[, mode])` | A line in the chat log (mode 1 white, 2 green, 68 red, 104 yellow, 106 cream) |
 | `vana.chat.run(line[, mode[, from_addon]])` | Run as typed, next frame; `from_addon`: a line the addon hands the game on its own account (an alias whose command runs its own trigger doesn't run again for it) |
 | `vana.chat.game_command(name) → bool` | Whether the game has the command (`'assist'`, `'/p'`), from its own list of them |
-| `vana.chat.preview(key, value)` | VanaCore's own: a chat window's place previewed as /vana's slider drags |
+| `vana.chat.preview(key, value)` | Tsunagi's own: a chat window's place previewed as /vana's slider drags |
 | `vana.encoding.to_shift_jis(utf8) → sjis` | |
 | `vana.encoding.from_shift_jis(sjis) → utf8` | |
 | `vana.ashita.parse_auto_translate(text, brackets) → text` | Phrases spelled out |
@@ -116,13 +116,13 @@ Events: `load`, `unload`, `present`, `command`, `unhandled`, `text_in`, `text_ou
 | `box.<property>`, `box:set(props)` | Read and write properties |
 | `box:show()`, `box:hide()`, `box:destroy()` | |
 | `box.destroyed` | True once destroyed |
-| `vana.ui.screen() → width, height, game_width, game_height` | VanaCore's interface size, then the game's own frame's (its back buffer); 0s before the first frame |
+| `vana.ui.screen() → width, height, game_width, game_height` | Tsunagi's interface size, then the game's own frame's (its back buffer); 0s before the first frame |
 | `vana.ui.icon(name) → glyph, font` | A Material Symbols icon by name; `nil` if none |
-| `vana.ui.add_image([path]) → path` | Copies a .png, .jpg, .bmp or .gif into VanaCore's images folder (over a file of that name) once it's known to decode; its path from VanaCore's folder (`images\<name>`), as `[client] window.image` takes it. With no path, Windows' Open dialog asks for one. `nil, why` if it can't be used; `nil` if the dialog is cancelled |
+| `vana.ui.add_image([path]) → path` | Copies a .png, .jpg, .bmp or .gif into Tsunagi's images folder (over a file of that name) once it's known to decode; its path from Tsunagi's folder (`images\<name>`), as `[client] window.image` takes it. With no path, Windows' Open dialog asks for one. `nil, why` if it can't be used; `nil` if the dialog is cancelled |
 | `vana.ui.open_file(title, pattern) → path` | Windows' Open dialog for one file matching `pattern` (`*.exe`): its full path; `nil` if the dialog is cancelled. The game waits while it's open |
-| `vana.ui.add_font([path]) → family` | Copies a .ttf, .otf, .ttc, .woff or .woff2 into VanaCore's fonts folder (it loads at every start) and loads it now; with no path, Windows' Open dialog asks for one. `nil, why` if it can't be used; `nil` if the dialog is cancelled |
-| `vana.ui.fonts() → { family, ... }` | The fonts in VanaCore's fonts folder (icon fonts left out) |
-| `vana.ui.remove_font(family) → true` | Takes a font added to VanaCore's fonts folder out: unloaded now, its file moved to the Recycle Bin. `nil, why` for an icon font or one not added |
+| `vana.ui.add_font([path]) → family` | Copies a .ttf, .otf, .ttc, .woff or .woff2 into Tsunagi's fonts folder (it loads at every start) and loads it now; with no path, Windows' Open dialog asks for one. `nil, why` if it can't be used; `nil` if the dialog is cancelled |
+| `vana.ui.fonts() → { family, ... }` | The fonts in Tsunagi's fonts folder (icon fonts left out) |
+| `vana.ui.remove_font(family) → true` | Takes a font added to Tsunagi's fonts folder out: unloaded now, its file moved to the Recycle Bin. `nil, why` for an icon font or one not added |
 | `vana.ui.game_on_top([on])` | The game's windows are drawn over this addon's ImGui windows where they meet (on unless `false`; dropped on unload) |
 | `vana.ui.backdrop(x, y, w, h [, radius [, strength]])` | Frosted glass: the picture behind that rectangle (the ImGui window's drawing pixels) blurred under the window's fill, asked for every frame; `strength` 0 to 1 (default 0.5, 1 about twice as blurred). `true` when the renderer draws it (DirectX 12; not in the first frame) |
 | `vana.ui.interface_hidden() → bool` | True while the game's interface is hidden (F11, `[ui] hide.key`) |
@@ -146,14 +146,14 @@ numbers out). `vana.imgui.types.<Struct>.new()` makes ImGui structures.
 | `vana.layout.flags(name, locked, no_pointer)` | Lock one (the mouse can't drag or resize it) and/or let the mouse through it (`nil` leaves a part) |
 | `vana.layout.reset(name)` | Forget what's set for it |
 | `vana.layout.highlight(name)` | Outline it this frame and the next |
-| `vana.layout.scale_all([scale]) → scale` | VanaCore's own (the HUD Manager's Addon Scale): every addon's scale for now, on top of each window's own |
-| `vana.layout.outline(what[, snap[, label[, anchor]]]) → drawn, x, y` | VanaCore's own (the HUD Manager): a game window's box |
-| `vana.layout.grid(pixels[, color, alpha, background, background_alpha, centre_alpha])` | VanaCore's own: a grid this frame |
-| `vana.layout.up(what) → up` | VanaCore's own (the HUD Manager's Open only): that box's window is open now; `nil` if it can't tell |
-| `vana.layout.clicked() → id` | VanaCore's own |
-| `vana.layout.box(name[, label[, snap[, picked]]]) → drawn, x, y, from_x, from_y` | VanaCore's own (the HUD Manager's Addon View): an addon window's yellow box, Shift + drag moving it |
-| `vana.layout.box_clicked() → name` | VanaCore's own |
-| `vana.layout.select(what)`, `vana.layout.selected() → ids` | VanaCore's own |
+| `vana.layout.scale_all([scale]) → scale` | Tsunagi's own (the HUD Manager's Addon Scale): every addon's scale for now, on top of each window's own |
+| `vana.layout.outline(what[, snap[, label[, anchor]]]) → drawn, x, y` | Tsunagi's own (the HUD Manager): a game window's box |
+| `vana.layout.grid(pixels[, color, alpha, background, background_alpha, centre_alpha])` | Tsunagi's own: a grid this frame |
+| `vana.layout.up(what) → up` | Tsunagi's own (the HUD Manager's Open only): that box's window is open now; `nil` if it can't tell |
+| `vana.layout.clicked() → id` | Tsunagi's own |
+| `vana.layout.box(name[, label[, snap[, picked]]]) → drawn, x, y, from_x, from_y` | Tsunagi's own (the HUD Manager's Addon View): an addon window's yellow box, Shift + drag moving it |
+| `vana.layout.box_clicked() → name` | Tsunagi's own |
+| `vana.layout.select(what)`, `vana.layout.selected() → ids` | Tsunagi's own |
 
 ## `vana.gameui` ([The game's interface](07-game-interface.md))
 
@@ -350,15 +350,15 @@ frame, on the game's thread.
 | `vana.clients.copy() → count \| nil, why` | |
 | `vana.clients.front(pid) → bool` | |
 | `vana.clients.place(pid[, x, y[, width, height]]) → table \| nil, or bool` | That game's window: `x`, `y`, `width`, `height`, `minimized`, `covering`, `sizable`, `restored` (maximized: where it comes back to); with `x` and `y`, puts it there and keeps it for its character |
-| `vana.clients.locked(fn) → bool` | VanaCore's own: the /vana window's character list |
+| `vana.clients.locked(fn) → bool` | Tsunagi's own: the /vana window's character list |
 | `vana.ipc.send(text) → bool` | To the same-named addon in other instances |
 | `vana.graphics.info() → table` | `renderer`, `running`, `active`, `effects`, `gpu`, the driver, upscalers, sizes |
 | `vana.graphics.hardware() → table` | `gpu`, `gpu_busy`, `gpu_temp`, `gpu_watts`, `gpu_limit_watts`, `vram_used_mb`, `vram_total_mb`, `vram_game_mb`, `vram_budget_mb`, `throttled`, the CPU (`cpu_busy`, `cpu_game`), the memory (`ram_used_mb`, `ram_total_mb`, `ram_game_mb`), power; the card's load from NVML (NVIDIA), this game's memory from DXGI (any card); held 5 s a call |
 | `vana.graphics.reload()`, `.retry()`, `.recompile() → bool` | |
 | `vana.graphics.sky_clouds() → string \| nil` | True Sky's clouds as they're drawn now, as text for `[graphics] sky.clouds.held` (VanaCam's weather presets); nil when they're off |
-| `vana.graphics.damage_test(kind) → bool` | `'hit'` (one), `'round'` (three hits of a weapon skill at once) or `'barrage'` (nine hits over two seconds): numbers VanaCore draws itself over the player, placed by `[graphics] damage.spawn`, `damage.offset.*`, with the colours, multi-hit icon and skill name set; what the /vana Damage Numbers test buttons run. False for another kind |
-| `vana.graphics.dlss_indicator([on]) → bool`, `.dlss_crash_test(kind)`, `.sun_balls()`, `.grass_assets()`, `.grass_capture([name])`, `.grass_capture_status()`, `.grass_reload()` | VanaCore's own |
-| `vana.camera.preview(key, value)` | VanaCore's own |
+| `vana.graphics.damage_test(kind) → bool` | `'hit'` (one), `'round'` (three hits of a weapon skill at once) or `'barrage'` (nine hits over two seconds): numbers Tsunagi draws itself over the player, placed by `[graphics] damage.spawn`, `damage.offset.*`, with the colours, multi-hit icon and skill name set; what the /vana Damage Numbers test buttons run. False for another kind |
+| `vana.graphics.dlss_indicator([on]) → bool`, `.dlss_crash_test(kind)`, `.sun_balls()`, `.grass_assets()`, `.grass_capture([name])`, `.grass_capture_status()`, `.grass_reload()` | Tsunagi's own |
+| `vana.camera.preview(key, value)` | Tsunagi's own |
 | `vana.camera.free([on]) → on \| false, why` | The `/freecam` camera on or off (the other way with nothing). `why`: the game's camera view wasn't found, or no character is in the world |
 | `vana.camera.float([on]) → on` | `/freecam float`: the floaty free camera, written to `[camera] freecam.float` |
 | `vana.camera.state() → table` | `on`, `have` (on and holding the pose taken from the game's view), `hold`, `float`, `lag`, `speed` |
@@ -371,7 +371,7 @@ frame, on the game's thread.
 | `vana.plugins.loaded() → list`, `vana.plugins.raise(name, data)` | `{ name, source, memory }` |
 | `vana.addons.loaded() → list` | `{ name, source, version, author, desc, link, file, state, memory }` |
 | `vana.addons.run(name, code[, depth]) → ok, output, error` | Runs `code` in the loaded addon `name`'s own Lua state (an expression first, else statements), as the MCP server's `lua` tool does, and gives back what it printed and returned as text (tables to `depth` levels, default 2; at most 8) or the error. For trying a Windower or Ashita call, which exist only in such an addon's state. Not the calling addon's own state (`ok` false, with the reason). |
-| `vana.addons.send(name, topic[, data]) → true \| false, why` | To another addon of this VanaCore, at the next frame: its `addon_message` (`e.from`, `e.topic`, `e.data`, a copy). `data`: nil, booleans, numbers, strings and tables of them. False when no addon of that name is loaded or `data` can't go. [Between addons](12-system.md#between-addons) |
+| `vana.addons.send(name, topic[, data]) → true \| false, why` | To another addon of this Tsunagi, at the next frame: its `addon_message` (`e.from`, `e.topic`, `e.data`, a copy). `data`: nil, booleans, numbers, strings and tables of them. False when no addon of that name is loaded or `data` can't go. [Between addons](12-system.md#between-addons) |
 | `vana.addons.package_info(path[, options]) → info \| nil, why` | A `.vcaddon` package read and checked, nothing written: `{ path, name, title, version, author, description, homepage, from, files, bytes, installed_version, loaded, problem, plugin, dir }`. `problem` is why it can't be installed here (nil when it can); `plugin` is nil for an addon, `'ashita'` or `'windower'` for a plugin; `dir` is the addons folder it goes in. `options`: `{ framework, name, root, sha256 }`, for an Ashita or Windower addon and a plain zip. [Packages](../reference.md#addon-and-plugin-packages-vcaddon) |
 | `vana.addons.package_install(path[, options]) → true \| nil, why` | Installs it: an addon into `addons\<vanacore\|ashita\|windower>\<name>\`, a plugin into `plugins\<kind>\`. Refused while what it holds is loaded: unload it first |
 | `vana.addons.package_frameworks` | The frameworks whose addons the package calls install: `{ vanacore = true, ['ashita-addon'] = true, windower = true }`; `package_sha256` is true (the options take a SHA-256) |
@@ -393,6 +393,6 @@ frame, on the game's thread.
 
 | | |
 |---|---|
-| `addon.name` | Lower case, set by VanaCore |
-| `addon.path` | The addon's folder, set by VanaCore |
+| `addon.name` | Lower case, set by Tsunagi |
+| `addon.path` | The addon's folder, set by Tsunagi |
 | `addon.author`, `addon.version`, `addon.desc`, `addon.link` | Yours to set |

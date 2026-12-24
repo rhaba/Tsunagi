@@ -1,11 +1,11 @@
 name: Build Installer
 run-name: Build Installer (${{ inputs.tag || 'latest' }})
 
-# VanaCore's setup exe (installer/vanacore.iss, Inno Setup), made from a VanaCore release's own zip (the files released,
-# signed as they were, VanaCore App in them), signed, and put on that release as VanaCoreInstaller.exe: the same name on
-# every release, so https://github.com/<repo>/releases/latest/download/VanaCoreInstaller.exe is always the newest.
+# Tsunagi's setup exe (installer/vanacore.iss, Inno Setup), made from a Tsunagi release's own zip (the files released,
+# signed as they were, Tsunagi App in them), signed, and put on that release as TsunagiInstaller.exe: the same name on
+# every release, so https://github.com/<repo>/releases/latest/download/TsunagiInstaller.exe is always the newest.
 #
-# The setup has the whole package in it, so it's made again for each VanaCore, never carried from one release to the
+# The setup has the whole package in it, so it's made again for each Tsunagi, never carried from one release to the
 # next (it would install the old one):
 #   release.yaml   on its pre-release, once it's made, and again once it's published (publish puts the newest App into
 #                  the zip, so it's made again from that)
@@ -44,7 +44,7 @@ jobs:
             app/res/VanaCore.ico
           sparse-checkout-cone-mode: false
 
-      # The release (a draft or pre-release too), and its VanaCore-<version>.zip unzipped
+      # The release (a draft or pre-release too), and its Tsunagi-<version>.zip unzipped
       - name: Get the release's zip
         id: release
         shell: pwsh
@@ -56,26 +56,26 @@ jobs:
           $release = if ($tag) { $releases | Where-Object tag_name -eq $tag | Select-Object -First 1 }
                      else { gh api "repos/${{ github.repository }}/releases/latest" | ConvertFrom-Json }
           if (-not $release) { throw "No release $tag" }
-          $asset = @($release.assets | Where-Object name -like 'VanaCore-*.zip')[0]
-          if (-not $asset) { throw "$($release.name) has no VanaCore-*.zip" }
+          $asset = @($release.assets | Where-Object name -like 'Tsunagi-*.zip')[0]
+          if (-not $asset) { throw "$($release.name) has no Tsunagi-*.zip" }
           $version = $release.tag_name -replace '^v', ''
           $zip = Join-Path $env:RUNNER_TEMP $asset.name
           Invoke-WebRequest -UseBasicParsing -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' } `
             -Uri "https://api.github.com/repos/${{ github.repository }}/releases/assets/$($asset.id)" -OutFile $zip
           $package = Join-Path $env:RUNNER_TEMP package
           Expand-Archive -Path $zip -DestinationPath $package
-          foreach ($file in 'VanaCore.exe', 'VanaCore.Core.dll', 'VanaCoreApp.exe', 'VanaCoreApp.dll', 'scripts/boot.txt') {
-            if (-not (Test-Path (Join-Path $package "VanaCore/$file"))) { throw "$($asset.name) has no $file" }
+          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll', 'TsunagiApp.exe', 'TsunagiApp.dll', 'scripts/boot.txt') {
+            if (-not (Test-Path (Join-Path $package "Tsunagi/$file"))) { throw "$($asset.name) has no $file" }
           }
           "tag=$($release.tag_name)" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
-          "package=$(Join-Path $package VanaCore)" >> $env:GITHUB_OUTPUT
+          "package=$(Join-Path $package Tsunagi)" >> $env:GITHUB_OUTPUT
           $hashes = [ordered]@{}
-          foreach ($file in 'VanaCore.exe', 'VanaCore.Core.dll') {
-            $hashes[$file] = (Get-FileHash -LiteralPath (Join-Path $package "VanaCore/$file") -Algorithm SHA256).Hash
+          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll') {
+            $hashes[$file] = (Get-FileHash -LiteralPath (Join-Path $package "Tsunagi/$file") -Algorithm SHA256).Hash
           }
-          $hashes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'VanaCore-core-sha256.json') -Encoding utf8NoBOM
-          "## VanaCore $version's installer$(if ($release.draft) { ' (draft release)' } elseif ($release.prerelease) { ' (pre-release)' })" >> $env:GITHUB_STEP_SUMMARY
+          $hashes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'Tsunagi-core-sha256.json') -Encoding utf8NoBOM
+          "## Tsunagi $version's installer$(if ($release.draft) { ' (draft release)' } elseif ($release.prerelease) { ' (pre-release)' })" >> $env:GITHUB_STEP_SUMMARY
 
       # Inno Setup 6.6 or newer (the dark style and background image): the runner's may be older, or none
       - name: Inno Setup
@@ -106,9 +106,9 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           $out = Join-Path $env:RUNNER_TEMP out
           & $iscc /Q "/Sazure=$sign" /DSign "/DVersion=${{ steps.release.outputs.version }}" `
-            "/DSource=${{ steps.release.outputs.package }}" "/O$out" /FVanaCoreInstaller installer/vanacore.iss
+            "/DSource=${{ steps.release.outputs.package }}" "/O$out" /FTsunagiInstaller installer/vanacore.iss
           if ($LASTEXITCODE) { throw 'Inno Setup failed' }
-          $setup = Join-Path $out VanaCoreInstaller.exe
+          $setup = Join-Path $out TsunagiInstaller.exe
           $status = (Get-AuthenticodeSignature -LiteralPath $setup).Status
           if ($status -ne 'Valid') { throw "The setup's signature isn't valid ($status)" }
           "setup=$setup" >> $env:GITHUB_OUTPUT
@@ -119,7 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload '${{ steps.release.outputs.tag }}' '${{ steps.build.outputs.setup }}' (Join-Path $env:RUNNER_TEMP 'VanaCore-core-sha256.json') --clobber --repo '${{ github.repository }}'
+          gh release upload '${{ steps.release.outputs.tag }}' '${{ steps.build.outputs.setup }}' (Join-Path $env:RUNNER_TEMP 'Tsunagi-core-sha256.json') --clobber --repo '${{ github.repository }}'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $size = [math]::Round((Get-Item '${{ steps.build.outputs.setup }}').Length / 1MB, 1)
-          "VanaCoreInstaller.exe ($size MB, signed) is on ${{ steps.release.outputs.tag }}." >> $env:GITHUB_STEP_SUMMARY
+          "TsunagiInstaller.exe ($size MB, signed) is on ${{ steps.release.outputs.tag }}." >> $env:GITHUB_STEP_SUMMARY

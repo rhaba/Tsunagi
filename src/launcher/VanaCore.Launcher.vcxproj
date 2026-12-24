@@ -37,7 +37,7 @@
     <Import Project="..\..\VanaCore.props" />
   </ImportGroup>
   <PropertyGroup>
-    <TargetName>VanaCore</TargetName>
+    <TargetName>Tsunagi</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <Link>

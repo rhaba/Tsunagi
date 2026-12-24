@@ -62,7 +62,7 @@ void hook_is_xinput()
     BYTE* game = reinterpret_cast<BYTE*>(GetModuleHandleW(L"FFXiMain.dll"));
     BYTE* const check = game != nullptr ? find_is_xinput(game) : nullptr;
     if (check == nullptr) {
-        log::write(L"Input: this client's XInput check isn't the one VanaCore knows; each controller search still asks WMI");
+        log::write(L"Input: this client's XInput check isn't the one Tsunagi knows; each controller search still asks WMI");
         return;
     }
     if (!imports::detour(reinterpret_cast<IsXInputFn>(check), kIsXInputPrologue, &is_xinput_device,

@@ -200,9 +200,9 @@ void ashita_line(const std::string& line, const Found& f, Found& out)
     if (command == "/load" && parts.size() >= 2) {
         const std::string name = lower(parts[1]);
         if (name == "addons")
-            out.lines.push_back("# " + line + "   (Ashita's addon host: VanaCore runs Ashita addons itself)");
+            out.lines.push_back("# " + line + "   (Ashita's addon host: Tsunagi runs Ashita addons itself)");
         else if (name == "sequencer")
-            out.lines.push_back("# " + line + "   (Sequencer patches Ashita's own code, which VanaCore doesn't have)");
+            out.lines.push_back("# " + line + "   (Sequencer patches Ashita's own code, which Tsunagi doesn't have)");
         else
             out.lines.push_back("/plugin load " + parts[1] + (listed(f.plugins, parts[1]) ? " ashita" : "")), ++out.loads;
         return;
@@ -508,8 +508,8 @@ bool find(Kind kind, const std::wstring& picked, const std::wstring& vanacore, F
     out.kind = kind;
     const std::wstring at = no_slash(picked);
     const wchar_t* name = name_of(kind);
-    if (same(at, no_slash(vanacore)) || exists(at + L"\\VanaCore.exe")) {
-        why = std::wstring(L"That's VanaCore's own folder. Pick the ") + name + L" folder you played with.";
+    if (same(at, no_slash(vanacore)) || exists(at + L"\\Tsunagi.exe")) {
+        why = std::wstring(L"That's Tsunagi's own folder. Pick the ") + name + L" folder you played with.";
         return false;
     }
     out.root = locate(kind, at);

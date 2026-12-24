@@ -291,9 +291,9 @@ void read_zones(const std::wstring& dir)
     json::Value v;
     std::string error;
     if (!there || !f || !(text << f.rdbuf()))
-        log::write(L"Water: no %ls: VanaCore's water in every zone", path.c_str());
+        log::write(L"Water: no %ls: Tsunagi's water in every zone", path.c_str());
     else if (!json::parse(text.str(), v, error) || !v.is_object())
-        log::write(L"Water: %ls isn't a JSON object (%hs): VanaCore's water in every zone", path.c_str(), error.c_str());
+        log::write(L"Water: %ls isn't a JSON object (%hs): Tsunagi's water in every zone", path.c_str(), error.c_str());
     else if (const json::Value* zones = v.find("zones"); zones != nullptr && zones->is_object())
         for (const auto& [key, z] : zones->object) {
             const int id = std::atoi(key.c_str());
@@ -315,7 +315,7 @@ void read_zones(const std::wstring& dir)
     vanacore_gfx_set_water_zone_rivers(rivers.empty() ? nullptr : rivers.data(), levels.empty() ? nullptr : levels.data(),
                                        static_cast<unsigned>(rivers.size()));
     if (there)
-        log::write(L"Water: VanaCore's water off in %u zones, the game's own there, seen into to a depth of their own in %u, "
+        log::write(L"Water: Tsunagi's water off in %u zones, the game's own there, seen into to a depth of their own in %u, "
                    L"a river laid by its level in %u (data\\water_zones.json)",
                    static_cast<unsigned>(off.size()), static_cast<unsigned>(deep.size()), static_cast<unsigned>(rivers.size()));
 }

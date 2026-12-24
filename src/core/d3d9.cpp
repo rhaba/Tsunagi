@@ -544,7 +544,7 @@ void from_params9(const D3DPRESENT_PARAMETERS& in, D3DPRESENT_PARAMETERS8& out)
 // A window for a device made with none (VanaCore.GfxTest's offscreen device): Direct3D 9 needs one.
 HWND hidden_window()
 {
-    static const HWND window = CreateWindowExW(0, L"STATIC", L"VanaCore Direct3D 9", WS_POPUP, 0, 0, 64, 64, nullptr, nullptr,
+    static const HWND window = CreateWindowExW(0, L"STATIC", L"Tsunagi Direct3D 9", WS_POPUP, 0, 0, 64, 64, nullptr, nullptr,
                                                nullptr, nullptr);
     return window;
 }

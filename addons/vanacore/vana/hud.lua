@@ -248,7 +248,7 @@ end
 
 -- The Addon View's drop-down: the addons (vana.lua's hud.addons) under their kind's heading, by name; with Open only, those
 -- drawing now (the one shown stays)
-local KIND_ORDER = { { 'ashita', 'Ashita addons' }, { 'windower', 'Windower addons' }, { 'vanacore', 'VanaCore addons' },
+local KIND_ORDER = { { 'ashita', 'Ashita addons' }, { 'windower', 'Windower addons' }, { 'vanacore', 'Tsunagi addons' },
                      { 'plugin', 'Plugins' } }
 local function addon_options(addons)
     local open_only = M.hud.open_only()
@@ -940,7 +940,7 @@ function M.draw_hud(now)
         local close_x = x + pw - S(PAD) - S(4)
         local close_clicked, over_close = M.icon_button('##hudm.close', close_x, ty, 'close', 12, P.rose)
         if over_close then
-            M.tooltip(hm.back ~= nil and 'Close, back to the VanaCore window' or 'Close (/hud)')
+            M.tooltip(hm.back ~= nil and 'Close, back to the Tsunagi window' or 'Close (/hud)')
         end
         closing = close_clicked
         local switches_x = draw_switches(dl, close_x - S(TOGGLE_W) * 2, ty) -- (the settings' gear takes the place next to close)

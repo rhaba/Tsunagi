@@ -418,7 +418,7 @@ void remove_sheet(const char* name = kSheet, bool& in = g_sheet_in)
 
 void fail(const wchar_t* what)
 {
-    log::write(L"Single main menu: the game's main menu isn't the one VanaCore knows (%ls): it's left as two pages", what);
+    log::write(L"Single main menu: the game's main menu isn't the one Tsunagi knows (%ls): it's left as two pages", what);
     g_failed = true;
 }
 
@@ -734,11 +734,11 @@ void add_list(const Look& found)
         return;
     }
     if (!make_sheet(g_sheet, sizeof g_sheet, kSheet, static_cast<int>(g_shown.size()), g_made)) {
-        fail(L"VanaCore's sheet is too big");
+        fail(L"Tsunagi's sheet is too big");
         return;
     }
     if (!add_sheet()) {
-        fail(L"VanaCore's sheet wasn't taken");
+        fail(L"Tsunagi's sheet wasn't taken");
         return;
     }
     g_added_at = replace(kMenuName, g_layout, g_original);
@@ -898,7 +898,7 @@ void __fastcall single_input(char* handler, void*, int event, int item)
 
 void page2_fail(const wchar_t* what)
 {
-    log::write(L"Single main menu: the main menu's page 2 isn't the one VanaCore knows (%ls): it's left without Addons or buttons", what);
+    log::write(L"Single main menu: the main menu's page 2 isn't the one Tsunagi knows (%ls): it's left without Addons or buttons", what);
     g_page2.failed = true;
 }
 
@@ -975,7 +975,7 @@ void page2_in(const Look& found)
         return;
     }
     if (!add_sheet(kPage2Sheet, g_page2_sheet, g_page2.sheet_in)) {
-        page2_fail(L"VanaCore's sheet wasn't taken");
+        page2_fail(L"Tsunagi's sheet wasn't taken");
         return;
     }
     g_page2.added_at = replace(kSocialName, g_page2_layout, g_page2_original);
@@ -1137,7 +1137,7 @@ bool found()
         }
     }
     if (missing != nullptr) {
-        log::write(L"Single main menu: %ls isn't as VanaCore knows it in FFXiMain.dll: the main menu is left as two pages", missing);
+        log::write(L"Single main menu: %ls isn't as Tsunagi knows it in FFXiMain.dll: the main menu is left as two pages", missing);
         return false;
     }
     g_layout_add = reinterpret_cast<Payload>(layout_add);

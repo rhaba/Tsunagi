@@ -168,7 +168,7 @@ local TOPS = {
     { 'Client', 'chip' }, { 'Graphics', 'display' }, { 'HUD', 'hud' }, { 'Game Options', 'sliders' },
 }
 local NAV = {
-    Client = { 'VanaCore', 'Game', 'Characters', 'Gamepads', 'Commands', 'Boot.txt', 'Developer' },
+    Client = { 'Tsunagi', 'Game', 'Characters', 'Gamepads', 'Commands', 'Boot.txt', 'Developer' },
     Graphics = { 'Presets', 'Toggles', 'DLSS / FSR', 'Draw distance', 'Shadows', 'Lighting', 'Ambient occlusion', 'Reflections', 'Bounce light', 'Height fog' },
     HUD = { 'Settings', 'Action Menu', 'Chat', 'Combat', 'Maps', 'Party', 'Windows', 'Misc' },
     ['Game Options'] = { 'Windows', 'Buttons', 'Chat', 'Menus', 'Party / Alliance', 'Macro Bar', 'Maps', 'Inventory', 'Equipment', 'Item Tooltips', 'Nameplates', 'Target', 'Status Window', 'Network' },
@@ -671,7 +671,7 @@ end
 local function draw_foot(x, y)
     local dl = imgui.GetWindowDrawList()
     M.circle(dl, x + S(3), y + S(8), S(3), G.faint)
-    M.text_mid(dl, x + S(14), y + S(8), 'Advanced settings are hidden. Turn them on in Client › VanaCore › Shaders.', G.faint, fonts.text, 12)
+    M.text_mid(dl, x + S(14), y + S(8), 'Advanced settings are hidden. Turn them on in Client › Tsunagi › Shaders.', G.faint, fonts.text, 12)
     return S(20)
 end
 
@@ -1006,7 +1006,7 @@ function M.draw_vana2(now)
     imgui.PushStyleVar(VAR.ScrollbarRounding, S(3))
 
     local err
-    if imgui.Begin('VanaCore 2###vana_v2', nil, M.WINDOW_FLAGS) then
+    if imgui.Begin('Tsunagi 2###vana_v2', nil, M.WINDOW_FLAGS) then
         local wx, wy = imgui.GetWindowPos()
         local ok, e = pcall(draw_panel, wx + m, wy + m, pw, ph, screen_w, screen_h)
         if not ok then
@@ -1035,7 +1035,7 @@ vana.events.on('present', function ()
     local ok, err = pcall(M.draw_vana2, now)
     if not ok and now - failed_at > 2 then
         failed_at = now
-        print('VanaCore: vana2: ' .. tostring(err))
+        print('Tsunagi: vana2: ' .. tostring(err))
     end
 end, 'vana2')
 

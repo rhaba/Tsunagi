@@ -76,7 +76,7 @@ std::string json_value(const std::string& body, const char* key, std::size_t fro
 // The release between `from` and `to` has VanaCore's installer among its files
 bool has_installer(const std::string& body, std::size_t from, std::size_t to)
 {
-    static const std::string kKey = "\"browser_download_url\"", kFile = "/VanaCoreInstaller.exe";
+    static const std::string kKey = "\"browser_download_url\"", kFile = "/TsunagiInstaller.exe";
     for (std::size_t at = body.find(kKey, from); at != std::string::npos && at < to; at = body.find(kKey, at + 1)) {
         const std::string url = json_value(body, "browser_download_url", at, to);
         if (url.size() > kFile.size() && url.compare(url.size() - kFile.size(), kFile.size(), kFile) == 0)
@@ -141,7 +141,7 @@ void Home::fetch_news()
     auto state = news_;
     const HWND window = window_;
     std::thread([state, window] {
-        net::Http http(L"VanaCoreApp/" VCAPP_DLL_VERSION_STR);
+        net::Http http(L"TsunagiApp/" VCAPP_DLL_VERSION_STR);
         std::string body;
         std::vector<Release> out;
         std::vector<std::wstring> versions;
@@ -161,9 +161,9 @@ void Home::fetch_news()
                 versions.push_back(tag.substr(1));
             Release r;
             if (_wcsnicmp(tag.c_str(), L"app-v", 5) == 0 && app < kApp)
-                r.product = L"VanaCore App", r.version = tag.substr(5), ++app;
+                r.product = L"Tsunagi App", r.version = tag.substr(5), ++app;
             else if (core_tag && core < kVanaCore)
-                r.product = L"VanaCore", r.version = tag.substr(1), ++core;
+                r.product = L"Tsunagi", r.version = tag.substr(1), ++core;
             else
                 continue;
             const std::string when = json_value(body, "published_at", from, to);
@@ -175,7 +175,7 @@ void Home::fetch_news()
                 end = end == std::wstring::npos ? notes.size() : end;
                 const std::wstring line = trimmed(notes.substr(start, end - start));
                 start = end + 1;
-                if (line.empty() || line.rfind(L"## ", 0) == 0 || line.rfind(L"Includes VanaCore App", 0) == 0) // (the tab's own header; the zip's note)
+                if (line.empty() || line.rfind(L"## ", 0) == 0 || line.rfind(L"Includes Tsunagi App", 0) == 0) // (the tab's own header; the zip's note)
                     continue;
                 NewsLine n;
                 if (line.rfind(L"### ", 0) == 0) {
@@ -192,8 +192,8 @@ void Home::fetch_news()
                         }
                     }
                     n.text = plain(text);
-                    const std::wstring own = L"VanaCore App: ";
-                    if (r.product == L"VanaCore App" && n.text.rfind(own, 0) == 0) { // (the App's own name before its commit's subject)
+                    const std::wstring own = L"Tsunagi App: ";
+                    if (r.product == L"Tsunagi App" && n.text.rfind(own, 0) == 0) { // (the App's own name before its commit's subject)
                         n.text = n.text.substr(own.size());
                         if (!n.text.empty())
                             n.text[0] = static_cast<wchar_t>(std::towupper(n.text[0]));
@@ -206,7 +206,7 @@ void Home::fetch_news()
             }
             out.push_back(r);
         }
-        std::stable_partition(out.begin(), out.end(), [](const Release& r) { return r.product == L"VanaCore"; }); // (VanaCore's first)
+        std::stable_partition(out.begin(), out.end(), [](const Release& r) { return r.product == L"Tsunagi"; }); // (VanaCore's first)
         std::stable_sort(versions.begin(), versions.end(), [](const std::wstring& a, const std::wstring& b) { return version_newer(a, b); });
         {
             std::lock_guard<std::mutex> lock(state->mutex);
@@ -249,7 +249,7 @@ void Home::page_updates(const D2D1_RECT_F& r)
     const float aw = canvas_.button_width(all, ui::icon::open);
     const D2D1_RECT_F a = D2D1::RectF(r.right - aw, y - ui::kButtonH / 2, r.right, y + ui::kButtonH / 2);
     canvas_.text(L"UPDATES", ui::Font::Label, r.left, y, ui::rgb(ui::pal::dim));
-    canvas_.text(canvas_.fit(L"The latest from VanaCore and the VanaCore App", ui::Font::Small, a.left - 12 - (r.left + 76), false), ui::Font::Small, r.left + 76, y,
+    canvas_.text(canvas_.fit(L"The latest from Tsunagi and the Tsunagi App", ui::Font::Small, a.left - 12 - (r.left + 76), false), ui::Font::Small, r.left + 76, y,
                  ui::rgb(ui::pal::faint));
     canvas_.button(a, all, ui::Button::Secondary, t_of(kNewsAll), true, ui::icon::open);
     hits_.add(kNewsAll, a);
@@ -258,7 +258,7 @@ void Home::page_updates(const D2D1_RECT_F& r)
     const D2D1_RECT_F area = D2D1::RectF(r.left - 6, y + 2, r.right + 6, r.bottom);
     if (stage != News::kGot) {
         const bool failed = stage == News::kFailed;
-        const std::wstring line = failed ? L"The patch notes couldn't be read from GitHub." : L"Getting the latest updates\x2026";
+        const std::wstring line = failed ? L"No releases yet, or GitHub couldn't be reached." : L"Getting the latest updates\x2026";
         const float cy = (area.top + area.bottom) / 2;
         canvas_.text_centred(line, ui::Font::Body, (r.left + r.right) / 2, failed ? cy - 18 : cy, ui::rgb(failed ? ui::pal::amber : ui::pal::text2));
         if (failed) {

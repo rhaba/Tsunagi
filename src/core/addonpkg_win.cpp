@@ -44,8 +44,8 @@ namespace vanacore::addonpkg {
 namespace {
 
 constexpr wchar_t kExtension[] = L"Software\\Classes\\.vcaddon";
-constexpr wchar_t kProgId[] = L"VanaCore.AddonPackage";
-constexpr wchar_t kProgKey[] = L"Software\\Classes\\VanaCore.AddonPackage";
+constexpr wchar_t kProgId[] = L"Tsunagi.AddonPackage";
+constexpr wchar_t kProgKey[] = L"Software\\Classes\\Tsunagi.AddonPackage";
 constexpr wchar_t kScheme[] = L"Software\\Classes\\vanacore"; // vanacore:// links from a browser
 constexpr UINT kProgress = WM_APP + 1, kFetched = WM_APP + 2;
 
@@ -136,7 +136,7 @@ struct DialogScope {
 // Alt+Tab icons
 HICON vanacore_icon(const std::wstring& install_dir, int pixels)
 {
-    HMODULE exe = LoadLibraryExW((install_dir + L"\\VanaCore.exe").c_str(), nullptr,
+    HMODULE exe = LoadLibraryExW((install_dir + L"\\Tsunagi.exe").c_str(), nullptr,
                                  LOAD_LIBRARY_AS_IMAGE_RESOURCE | LOAD_LIBRARY_AS_DATAFILE);
     if (exe == nullptr)
         return nullptr;
@@ -1146,22 +1146,22 @@ void Card::fallback()
     if (!box_.empty())
         text += L"\n\n" + box_;
     if (!question_) {
-        MessageBoxW(nullptr, text.c_str(), L"VanaCore", MB_OK | (badge_ == Badge::Bang ? MB_ICONERROR : MB_ICONINFORMATION));
+        MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OK | (badge_ == Badge::Bang ? MB_ICONERROR : MB_ICONINFORMATION));
         return;
     }
-    if (MessageBoxW(nullptr, text.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
+    if (MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
         return;
     std::string error;
     const Package& p = *package_;
     if (!install(dir_, p, error)) {
-        MessageBoxW(nullptr, (display_name(p) + L" wasn't installed\n\n" + wide(error)).c_str(), L"VanaCore", MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr, (display_name(p) + L" wasn't installed\n\n" + wide(error)).c_str(), L"Tsunagi", MB_OK | MB_ICONERROR);
         return;
     }
     const bool at_start = load_at_start(dir_, p.name, "boot.txt", p.host);
     const std::wstring done = display_name(p) + L" is installed\n\n" +
                               (at_start ? L"It loads the next time you start the game."
                                         : p.plugin ? L"Switch it on in the game: /vana > Plugins." : L"Switch it on in the game: /vana > Addons.");
-    MessageBoxW(nullptr, done.c_str(), L"VanaCore", MB_OK | MB_ICONINFORMATION);
+    MessageBoxW(nullptr, done.c_str(), L"Tsunagi", MB_OK | MB_ICONINFORMATION);
 }
 
 void Card::show()
@@ -1175,7 +1175,7 @@ void Card::show()
         fallback();
         return;
     }
-    static const wchar_t kClass[] = L"VanaCore.AddonPackage.Window";
+    static const wchar_t kClass[] = L"Tsunagi.AddonPackage.Window";
     WNDCLASSEXW wc{sizeof wc};
     wc.lpfnWndProc = &Card::proc;
     wc.hInstance = self();
@@ -1185,7 +1185,7 @@ void Card::show()
 
     POINT cursor{};
     GetCursorPos(&cursor); // made on the mouse's screen, so it has that screen's DPI from the start
-    HWND made = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"VanaCore", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX,
+    HWND made = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"Tsunagi", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX,
                                 cursor.x, cursor.y, 1, 1, nullptr, nullptr, self(), this);
     if (made == nullptr) {
         fallback();
@@ -1271,7 +1271,7 @@ std::wstring pick_package()
     wchar_t picked[MAX_PATH * 2] = {};
     OPENFILENAMEW dialog{};
     dialog.lStructSize = sizeof dialog;
-    dialog.lpstrFilter = L"VanaCore addon and plugin packages (*.vcaddon)\0*.vcaddon\0Zip files (*.zip)\0*.zip\0All files (*.*)\0*.*\0";
+    dialog.lpstrFilter = L"Tsunagi addon and plugin packages (*.vcaddon)\0*.vcaddon\0Zip files (*.zip)\0*.zip\0All files (*.*)\0*.*\0";
     dialog.lpstrFile = picked;
     dialog.nMaxFile = static_cast<DWORD>(std::size(picked));
     dialog.lpstrTitle = L"Install an addon or plugin package";
@@ -1291,7 +1291,7 @@ bool hand_to_game(Card& card, const std::wstring& install_dir, const std::wstrin
     HWND window = game_window(module_path());
     if (window == nullptr) {
         card.note(p, Badge::Down, pal::accent, display_name(p) + L" is waiting in the game",
-                  L"Switch to Final Fantasy XI: VanaCore asks there");
+                  L"Switch to Final Fantasy XI: Tsunagi asks there");
         return true;
     }
     if (IsIconic(window))
@@ -1330,7 +1330,7 @@ void open_link(const std::wstring& install_dir, const std::wstring& link)
         Card card(install_dir);
         if (url.empty())
             card.missed(L"This link can't be opened", link,
-                        L"It doesn't name an addon package: VanaCore's links are vanacore://install/ and the package's https "
+                        L"It doesn't name an addon package: Tsunagi's links are vanacore://install/ and the package's https "
                         L"address");
         else
             card.fetch(url, path, [&](const std::wstring& why) {
@@ -1360,18 +1360,18 @@ void register_association(const std::wstring& install_dir)
         read_value(scheme_key.c_str()) == command)
         return;
     set_value(kExtension, nullptr, kProgId);
-    set_value(kProgKey, nullptr, L"VanaCore addon package");
-    set_value(kProgKey, L"FriendlyTypeName", L"VanaCore addon package");
-    set_value((std::wstring(kProgKey) + L"\\DefaultIcon").c_str(), nullptr, L"\"" + install_dir + L"\\VanaCore.exe\",0");
+    set_value(kProgKey, nullptr, L"Tsunagi addon package");
+    set_value(kProgKey, L"FriendlyTypeName", L"Tsunagi addon package");
+    set_value((std::wstring(kProgKey) + L"\\DefaultIcon").c_str(), nullptr, L"\"" + install_dir + L"\\Tsunagi.exe\",0");
     set_value(command_key.c_str(), nullptr, command);
     // vanacore://install/<https URL> from a browser: the same command, given the link
-    set_value(kScheme, nullptr, L"URL:VanaCore");
+    set_value(kScheme, nullptr, L"URL:Tsunagi");
     set_value(kScheme, L"URL Protocol", L"");
-    set_value((std::wstring(kScheme) + L"\\DefaultIcon").c_str(), nullptr, L"\"" + install_dir + L"\\VanaCore.exe\",0");
+    set_value((std::wstring(kScheme) + L"\\DefaultIcon").c_str(), nullptr, L"\"" + install_dir + L"\\Tsunagi.exe\",0");
     set_value(scheme_key.c_str(), nullptr, command);
     // what Windows and the browsers call it ("Open VanaCore?"), not rundll32's own name
     for (const std::wstring& key : {std::wstring(kProgKey), std::wstring(kScheme)})
-        set_value((key + L"\\shell\\open").c_str(), L"FriendlyAppName", L"VanaCore");
+        set_value((key + L"\\shell\\open").c_str(), L"FriendlyAppName", L"Tsunagi");
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
 }
 

@@ -2,14 +2,14 @@
 
 Two ways to put something on the screen:
 
-- **`vana.ui`**: text boxes, filled rectangles and pictures that VanaCore draws for you every frame. You make one, set
+- **`vana.ui`**: text boxes, filled rectangles and pictures that Tsunagi draws for you every frame. You make one, set
   its properties when they change, and it stays until you destroy it or the addon unloads. Cheap and simple: a HUD, a
   label, a status line.
 - **`vana.imgui`**: Dear ImGui, drawn from your `present` handler each frame. Windows with buttons, sliders, tables,
   text boxes: anything the player clicks on.
 
-Both work in VanaCore's interface pixels: `vana.ui.screen()` gives the size. That's the frame's drawn size on
-VanaCore's own renderers, and the game's back buffer otherwise; it isn't squeezed with the game's interface under
+Both work in Tsunagi's interface pixels: `vana.ui.screen()` gives the size. That's the frame's drawn size on
+Tsunagi's own renderers, and the game's back buffer otherwise; it isn't squeezed with the game's interface under
 `[ui] aspect`, so what you draw is where the mouse finds it. Its third and fourth values are the game's own frame (its
 back buffer), which the interface's size differs from when the frame is drawn at another size.
 
@@ -31,7 +31,7 @@ box:destroy()                 -- gone; box.destroyed is then true, and any other
 print(box.width, box.height)  -- a text box's drawn size (read-only for text; set for rect and image)
 ```
 
-VanaCore draws the boxes every frame in the order they were made (and by `layer`). You pay only when a property
+Tsunagi draws the boxes every frame in the order they were made (and by `layer`). You pay only when a property
 changes: a text box is rendered again when its text or style changes, so set them only when they differ (compare
 first in a `present` handler).
 
@@ -66,7 +66,7 @@ isn't one of the box's raises an error naming the ones that are.
 
 ### Icons
 
-VanaCore ships Google's Material Symbols Outlined, loaded into the game (nothing installed in Windows).
+Tsunagi ships Google's Material Symbols Outlined, loaded into the game (nothing installed in Windows).
 
 ```lua
 local glyph, font = vana.ui.icon('settings')   -- the character and the font to draw it with; nil if no such icon
@@ -77,7 +77,7 @@ Names are the ones on fonts.google.com/icons (`undo`, `close`, `search`, `warnin
 
 ### Fonts
 
-Any `.ttf`, `.otf`, `.ttc`, `.woff` or `.woff2` in `fonts\` next to `VanaCore.exe` is loaded at start and usable by
+Any `.ttf`, `.otf`, `.ttc`, `.woff` or `.woff2` in `fonts\` next to `Tsunagi.exe` is loaded at start and usable by
 family name in `font`. The log lists them. Fonts Windows has installed work too.
 
 ### Example: a two-line HUD that follows the party
@@ -105,8 +105,8 @@ end)
 
 ## ImGui windows: `vana.imgui`
 
-VanaCore has Dear ImGui 1.92 built in, bound for Lua the way Ashita binds it, so Ashita's addons and their `imgui`
-library work unchanged and VanaCore addons use the same calls. Draw from `present`:
+Tsunagi has Dear ImGui 1.92 built in, bound for Lua the way Ashita binds it, so Ashita's addons and their `imgui`
+library work unchanged and Tsunagi addons use the same calls. Draw from `present`:
 
 ```lua
 local imgui = vana.imgui
@@ -225,7 +225,7 @@ scales a window's text.
 
 ### The player can move and scale your windows
 
-Every top-level `Begin`/`End` goes through VanaCore's layout system (`/vana layout`: the Addons page's Layout; or the HUD
+Every top-level `Begin`/`End` goes through Tsunagi's layout system (`/vana layout`: the Addons page's Layout; or the HUD
 Manager's Addon View, `/hud addons`, a yellow box over each window to Shift + drag). The player can move any addon's
 window, and scale it, without the addon knowing: positions and scales are kept in `config\layout.json` (or the account's settings,
 `[addons] layout.account=1`) by window name. Addon
@@ -265,7 +265,7 @@ blurred, 0.5 (what you get without one) is the usual frosted glass, 1 is about t
 It returns `true` when the renderer drew the last frame's request: not in the first frame, and not with a renderer that
 can't (only DirectX 12 blurs yet), so a window can choose a fill that lets the blur show, or a plainer one. Up to 8 at a
 time; a window drawn scaled by Addons > Layout is followed. The blur is of the finished picture (after DLSS and frame
-generation) and of the VanaCore windows drawn below the lowest one that asks (other addons', `/vana`), so those are blurred
+generation) and of the Tsunagi windows drawn below the lowest one that asks (other addons', `/vana`), so those are blurred
 behind the glass too. Windows above it show sharp through a fill, and so does a glass window under another one. The
 game's own windows laid over yours (`vana.ui.game_on_top`) are not blurred behind. A screenshot taken with the interface in
 it has the window but not the blur.
@@ -292,11 +292,11 @@ every addon.
 What to expect:
 
 - The game window is pasted back as a rectangle, over *everything* in it, other addons' windows included, and its
-  corners show the game's picture behind, not your window. Give it only the windows that need it. VanaCore's own panels
+  corners show the game's picture behind, not your window. Give it only the windows that need it. Tsunagi's own panels
   (/vana, its minimized tile, the HUD Manager) stay over the game's windows.
 - The player's `[client] menus.ontop.feather` (Game Options > Menus > Fade addons near menus, 0-64 pixels, default 0)
   fades your windows into the game window over that many pixels in from its edge instead of cutting them there, with
-  VanaCore's renderer (`renderer=d3d12` or `d3d11`). The cut follows the player's `window.corners` (rounded or cut
+  Tsunagi's renderer (`renderer=d3d12` or `d3d11`). The cut follows the player's `window.corners` (rounded or cut
   corners) where the menus have them.
 - A window that covers the screen (a full-screen overlay) puts every game window over everything. Use it on the windows
   that sit where the game's go.

@@ -509,7 +509,7 @@ void install(const wchar_t* install_dir, const wchar_t* ini)
     log::write(L"Screenshots: Print Screen takes them (a key bind, /bind printscreen /screenshot); copied to the clipboard: %d",
                g_copy_to_clipboard ? 1 : 0);
     // Ashita's Screenshot plugin answers /screenshot, which VanaCore's commands take first (addons.cpp)
-    plugins::notice("screenshot", "VanaCore takes /screenshot and Print Screen itself (screenshots\\ beside VanaCore.exe), "
+    plugins::notice("screenshot", "Tsunagi takes /screenshot and Print Screen itself (screenshots\\ beside Tsunagi.exe), "
                                   "so this plugin's /screenshot doesn't run. You can unload Screenshot.");
 }
 
@@ -797,7 +797,7 @@ void on_frame()
         results.swap(g_results);
     }
     for (const std::string& result : results)
-        chat::write(chat::kDefaultMode, chat::header() + result, "VanaCore");
+        chat::write(chat::kDefaultMode, chat::header() + result, "Tsunagi");
 }
 
 } // namespace vanacore::screenshot

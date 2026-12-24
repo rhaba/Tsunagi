@@ -90,7 +90,7 @@ bool read_mesh(const std::uint8_t* d, std::size_t size, Bird& b, std::string& te
     const std::size_t pose_bytes = static_cast<std::size_t>(npos) * 12 + static_cast<std::size_t>(nnrm) * 4;
     if (poses < 1 || poses > kPoses || npos < 3 || npos > kMostPos || nverts < 3 || nverts > kMostVerts ||
         0x20 + pose_bytes * poses > size || colors + nverts * 4u > size || uvs + nverts * 8u > size || idx + nverts * 2u > size) {
-        why = "has a weighted mesh VanaCore can't read";
+        why = "has a weighted mesh Tsunagi can't read";
         return false;
     }
     b.nposes = poses, b.npos = npos, b.nverts = nverts;
@@ -156,7 +156,7 @@ bool read_bird(const Recipe& r, const std::wstring& ffxi, Bird& b, std::string& 
     dat_textures::Header h;
     std::vector<std::uint32_t> px;
     if (!dat_textures::find(dat, dat_textures::trimmed(texture), h) || !dat_textures::decode(dat, h, px)) {
-        why = "has no texture \"" + dat_textures::trimmed(texture) + "\" VanaCore can read";
+        why = "has no texture \"" + dat_textures::trimmed(texture) + "\" Tsunagi can read";
         return false;
     }
     // the texture's alpha has 0x80 for opaque, as the game's own textures do: 255 here (its colours are whole already)

@@ -20,7 +20,7 @@ namespace vanacore::client {
 namespace {
 
 constexpr wchar_t kViewer[] = L"PlayOnline Viewer"; // what PlayOnline calls its windows: "PlayOnline Viewer Ver.1.18.15e"
-constexpr wchar_t kMark[] = L" - VanaCore v";
+constexpr wchar_t kMark[] = L" - Tsunagi v";
 constexpr DWORD kTitleEvery = 1000; // ms between looks at the windows
 constexpr DWORD kAsk = 200;         // ms a window's own thread has to answer before it's left for the next look
 
@@ -98,7 +98,7 @@ void install(const wchar_t* ini, bool forced)
     if (!retail)
         return;
     log::write(L"Retail: PlayOnline and FFXI run as installed ([client] retail=1 or --retail): their registry keys and folders are "
-               L"the machine's own, and only the settings [ffxi] and [ffxi.registry] name are VanaCore's");
+               L"the machine's own, and only the settings [ffxi] and [ffxi.registry] name are Tsunagi's");
     polviewer::install(ini); // [client] retail.accounts, .fastlogin, .background: before PlayOnline's DLLs load
     // [client] retail.title=0 leaves PlayOnline's window titles as they are
     if (!has_ini || GetPrivateProfileIntW(L"client", L"retail.title", 1, ini) != 0) {

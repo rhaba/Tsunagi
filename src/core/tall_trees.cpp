@@ -403,7 +403,7 @@ void slot_drawn(std::uintptr_t renderer, std::uintptr_t lights, std::uintptr_t c
                    drawn, static_cast<unsigned>(g_trees.size()), copies);
     }
     if (g_faulted)
-        log::write(L"Graphics: the game's renderer faulted drawing a giant tree taller; that's off until VanaCore starts again "
+        log::write(L"Graphics: the game's renderer faulted drawing a giant tree taller; that's off until Tsunagi starts again "
                    L"(trees.extend)");
 }
 

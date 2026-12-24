@@ -170,7 +170,7 @@ void report(const wchar_t* format, ...)
     _vsnwprintf_s(message, _TRUNCATE, format, args);
     va_end(args);
     log::write(L"Game start: %ls", message);
-    write_console_line(GetStdHandle(STD_ERROR_HANDLE), std::wstring(L"VanaCore: ") + message, kConsoleRed);
+    write_console_line(GetStdHandle(STD_ERROR_HANDLE), std::wstring(L"Tsunagi: ") + message, kConsoleRed);
 }
 
 // --- winsock: the server's name and the lobby's packets -----------------------------------------
@@ -655,7 +655,7 @@ bool prepare_polcore(HMODULE polcore, Command* table, std::uint16_t profile_port
     const std::uintptr_t port_site3 =
         stand_in && port_site2 != 0 ? scan::find(port_site2 + 9, 0x4000, "66 C7 05 ?? ?? ?? ?? 14 C8") : 0;
     if (mutex_site == 0 || connection_site == 0 || port_site == 0 || port_site2 == 0) {
-        report(L"this PlayOnline (polcore) isn't one VanaCore knows (not found:%ls%ls%ls%ls)",
+        report(L"this PlayOnline (polcore) isn't one Tsunagi knows (not found:%ls%ls%ls%ls)",
                mutex_site == 0 ? L" lock" : L"", connection_site == 0 ? L" connection" : L"",
                port_site == 0 ? L" profile port" : L"", port_site2 == 0 ? L" profile port 2" : L"");
         return false;

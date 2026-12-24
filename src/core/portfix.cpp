@@ -21,7 +21,7 @@ namespace {
 
 constexpr const char* kName = "portfix";
 constexpr const char* kFile = "plugins\\mods\\portfix.dll"; // under VanaCore's folder
-constexpr const char* kHeld = "VanaCore has portfix built in: /vana > Mods > Portfix";
+constexpr const char* kHeld = "Tsunagi has portfix built in: /vana > Mods > Portfix";
 constexpr float kHaloMax = 0.018f; // yalms: portfix's own /portfix halomax on
 
 struct Fix {
@@ -120,7 +120,7 @@ void start(const Wanted& w)
         return;
     }
     if (ashita::is_loaded(kName)) {
-        log::write(L"Portfix: another portfix is loaded (an Ashita install's): VanaCore's isn't, Mods > Portfix does nothing");
+        log::write(L"Portfix: another portfix is loaded (an Ashita install's): Tsunagi's isn't, Mods > Portfix does nothing");
         return;
     }
     x87::pause(); // it looks for the game's code itself, and patches it
@@ -139,7 +139,7 @@ void start(const Wanted& w)
     g_failed = false;
     g_applied = w;
     log::write(L"Portfix: loaded %hs (%hs)%hs", path.c_str(), args.c_str(),
-               g_set != nullptr ? "" : "; it hasn't VanaCore's exports, so the settings apply at the next start");
+               g_set != nullptr ? "" : "; it hasn't Tsunagi's exports, so the settings apply at the next start");
 }
 
 void stop()

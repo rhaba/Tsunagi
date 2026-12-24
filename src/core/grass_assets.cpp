@@ -238,7 +238,7 @@ bool recipe_pixels(const Asset& a, const std::wstring& ffxi, std::map<std::wstri
         return false;
     }
     if (!dat_textures::decode(it->second, h, px.argb)) {
-        why = "has texture \"" + a.texture + "\" in a form VanaCore can't read";
+        why = "has texture \"" + a.texture + "\" in a form Tsunagi can't read";
         return false;
     }
     px.width = static_cast<int>(h.width), px.height = static_cast<int>(h.height);

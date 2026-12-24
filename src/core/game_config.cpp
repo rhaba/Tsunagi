@@ -121,7 +121,7 @@ void shadows(std::int32_t now)
     if (g_set == nullptr || now == kShadowsOff || !graphics::sun_shadows() || graphics::keep_game_shadows())
         return;
     if (g_set(kShadowsOption, kShadowsOff) > 0)
-        log::write(L"Game config: the game's own shadows off (they were %ls): VanaCore's sun shadows are on "
+        log::write(L"Game config: the game's own shadows off (they were %ls): Tsunagi's sun shadows are on "
                    L"([graphics] gameshadows=keep leaves them)",
                    shadows_name(now));
 }

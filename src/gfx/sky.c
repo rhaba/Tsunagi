@@ -534,12 +534,12 @@ static void say(int what)
         return;
     g.said = what, g.said_strips = g.taken, g.said_rings = g.nring;
     if (what == 1)
-        rt_log("[recomp] sky: VanaCore's sky drawn in place of the game's dome (%u strips, %u rings, %.0f to %.0f degrees up)\n",
+        rt_log("[recomp] sky: Tsunagi's sky drawn in place of the game's dome (%u strips, %u rings, %.0f to %.0f degrees up)\n",
             g.taken, g.nring, asinf(g.sky.ring[0]) * 57.2958f, asinf(g.sky.ring[g.nring - 1]) * 57.2958f);
     else if (what == 2)
-        rt_log("[recomp] sky: the game's dome is drawn: VanaCore's sky can't be (Direct3D 11, or its shader still building)\n");
+        rt_log("[recomp] sky: the game's dome is drawn: Tsunagi's sky can't be (Direct3D 11, or its shader still building)\n");
     else
-        rt_log("[recomp] sky: the dome's strips were taken but VanaCore's sky wasn't drawn (%u rings)\n", g.nring);
+        rt_log("[recomp] sky: the dome's strips were taken but Tsunagi's sky wasn't drawn (%u rings)\n", g.nring);
 }
 
 int sky_scene_draw(const GfxDraw* d, uint32_t prim, uint32_t nverts, uint32_t number, int round_camera, const SkyCamera* cam)

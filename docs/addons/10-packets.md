@@ -54,7 +54,7 @@ end)
 | `data_modified` | What the game will get (or send): assign a new string to change it |
 | `data_modified_raw` | A pointer to those bytes: write through it with the FFI |
 | `chunk_size`, `chunk_data`, `chunk_data_raw` | The whole buffer the packet came in |
-| `injected` | VanaCore or an addon added it |
+| `injected` | Tsunagi or an addon added it |
 | `blocked` | An earlier handler blocked it |
 
 Return `true`, or set `e.blocked = true`, to block the packet: the game doesn't get it (incoming) or it isn't sent
@@ -106,7 +106,7 @@ local sub = vana.packets.last(true, 0x044, true)     -- the sub job's
 vana.packets.inject(incoming, id, data)
 ```
 
-Adds `data` (the whole packet: VanaCore fills in the header's id, size and sequence) to the next buffer the game
+Adds `data` (the whole packet: Tsunagi fills in the header's id, size and sequence) to the next buffer the game
 receives (`incoming` true) or sends. Any thread. An injected packet goes through the other addons' `packet_in` or
 `packet_out` with `e.injected` true; an Ashita addon's own injected packet isn't shown back to it.
 
@@ -125,7 +125,7 @@ vana.packets.queue(id, length, align, p1, p2, function (pointer)
 end)   -- false when the game holds that id back
 ```
 
-Mind what you send. The server treats an injected packet as the player's. VanaCore doesn't check it, and CatsEyeXI's
+Mind what you send. The server treats an injected packet as the player's. Tsunagi doesn't check it, and CatsEyeXI's
 rules on automation apply.
 
 ## Zoning

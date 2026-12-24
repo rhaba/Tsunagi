@@ -1,12 +1,12 @@
 # 8. Settings and files
 
 How an addon keeps its settings and other files: `vana.settings` for settings tables (per character or shared),
-`vana.json` for JSON, `vana.fs` and `vana.paths` for files and folders, and `vana.config` for VanaCore's own settings
+`vana.json` for JSON, `vana.fs` and `vana.paths` for files and folders, and `vana.config` for Tsunagi's own settings
 file, `vanacore.ini`.
 
 ## Where files go
 
-Everything lives under `settings\` in VanaCore's folder (`vana.paths.install`), keyed on the addon's name as its
+Everything lives under `settings\` in Tsunagi's folder (`vana.paths.install`), keyed on the addon's name as its
 folder spells it (`Sidekick`, not `sidekick`):
 
 ```
@@ -17,7 +17,7 @@ settings\addons\<Addon>\<Character>\<any file>      vana.settings.write, per cha
 ```
 
 A character's folder is the character's name (letters, digits, `_` and `-` kept; the server id if nothing is left).
-The launcher treats `settings\` as the player's: a verify never replaces anything in it, and VanaCore backups include
+The launcher treats `settings\` as the player's: a verify never replaces anything in it, and Tsunagi backups include
 it.
 
 Ashita addons that use Ashita's own `settings` library keep writing to `config\addons\<addon>\<name>_<id>\`. That is
@@ -90,7 +90,7 @@ function in them, or the same name and scope registered twice (keep the store it
 **Registering.** The store's file is read now. If it isn't there it's written from the defaults, so the player can find
 and edit it. If it lacks some of the defaults (a setting added in a new version), they're filled in: tables key by key,
 but a list from the file is taken as it is, not merged with the default list. A file that then differs from what
-VanaCore would write is written again, so the file on disk always matches `store.data` after loading.
+Tsunagi would write is written again, so the file on disk always matches `store.data` after loading.
 
 **Before a character is in** (the title screen, the character select): a per-character store holds its defaults,
 `store.ready` is false, `store:path()` is nil, and `store:save()` returns `nil, 'no character is logged in'`. Global
@@ -172,7 +172,7 @@ end
 
 ## Coming from Ashita's `settings` library
 
-| Ashita (`require('settings')`) | VanaCore |
+| Ashita (`require('settings')`) | Tsunagi |
 |---|---|
 | `settings.load(defaults)` | `vana.settings.register({ scope = 'character', defaults = defaults })`, then `store.data` |
 | `settings.load(defaults, 'alias')` | `register({ name = 'alias', scope = 'character', defaults = ... })` |
@@ -213,16 +213,16 @@ Paths are in the ANSI code page, as Lua's `io` library uses. The folders you'll 
 
 | | |
 |---|---|
-| `vana.paths.install` | VanaCore's folder (where `VanaCore.exe` is) |
+| `vana.paths.install` | Tsunagi's folder (where `Tsunagi.exe` is) |
 | `vana.paths.addons` | `<install>\addons` |
 | `vana.paths.addon` | Your addon's folder |
 | `vana.paths.game` | The game's own folder (`FFXiMain.dll`, `FTABLE.DAT` and the ROMs), `''` before the game is loaded |
 
 None ends in a backslash.
 
-## VanaCore's own settings: `vana.config`
+## Tsunagi's own settings: `vana.config`
 
-`vanacore.ini` holds VanaCore's settings (renderer, effects, window, the game's own `[ffxi]` settings, and so on).
+`vanacore.ini` holds Tsunagi's settings (renderer, effects, window, the game's own `[ffxi]` settings, and so on).
 Addons can read and write it:
 
 ```lua
@@ -235,8 +235,8 @@ vana.config.hold(section, key, value)      -- sets it in the game's copy alone, 
 vana.config.release()                      -- every held key back as the file has it; how many there were
 ```
 
-Every key is optional: what the file hasn't is VanaCore's default, so `get` returns `nil` for a default. The `[client]`,
-`[graphics]` and other sections and keys are listed in the VanaCore README.
+Every key is optional: what the file hasn't is Tsunagi's default, so `get` returns `nil` for a default. The `[client]`,
+`[graphics]` and other sections and keys are listed in the Tsunagi README.
 
 **How a change reaches the running game.** The game works from a copy of the settings file made at start. A `set`
 goes to the copy at once and to the file three seconds later, and what reads the setting sees it at the next frame.
@@ -250,4 +250,4 @@ a `set` of that key goes to the copy alone too, until `release` puts every held 
 /vana window holds a zone's own lighting this way (Graphics > Lighting > Zone Lighting), so the file keeps the main settings.
 `hold` returns false, holding nothing, when the game reads the file itself (no copy).
 
-`vana.config` is for VanaCore's settings. Your own settings belong in `vana.settings`.
+`vana.config` is for Tsunagi's settings. Your own settings belong in `vana.settings`.

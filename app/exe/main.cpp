@@ -29,7 +29,7 @@ void fail(const std::wstring& text)
 {
     if (g_splash != nullptr)
         g_splash->close();
-    MessageBoxW(nullptr, text.c_str(), L"VanaCore", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
 }
 
 void __cdecl host_status(const wchar_t* text, float progress)
@@ -94,13 +94,13 @@ Loaded load_app(const std::wstring& path, std::wstring& why)
     Loaded loaded;
     loaded.dll = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
     if (loaded.dll == nullptr) {
-        why = L"VanaCoreApp.dll couldn't be loaded (error " + std::to_wstring(GetLastError()) + L").";
+        why = L"TsunagiApp.dll couldn't be loaded (error " + std::to_wstring(GetLastError()) + L").";
         return loaded;
     }
     const auto api = reinterpret_cast<VanaCoreAppApiFn>(GetProcAddress(loaded.dll, "VanaCoreAppApi"));
     loaded.run = reinterpret_cast<VanaCoreAppRunFn>(GetProcAddress(loaded.dll, "VanaCoreAppRun"));
     if (api == nullptr || loaded.run == nullptr || api() != VANACOREAPP_API) {
-        why = L"VanaCoreApp.dll is for another version of VanaCoreApp.exe (API " + std::to_wstring(api != nullptr ? api() : 0) +
+        why = L"TsunagiApp.dll is for another version of TsunagiApp.exe (API " + std::to_wstring(api != nullptr ? api() : 0) +
               L", this one takes " + std::to_wstring(VANACOREAPP_API) + L").";
         FreeLibrary(loaded.dll);
         loaded = Loaded{};
@@ -112,9 +112,9 @@ Loaded load_app(const std::wstring& path, std::wstring& why)
 // to the one it replaced.
 int run_app(const std::wstring& dir, HINSTANCE instance)
 {
-    const std::wstring path = dir + L"\\VanaCoreApp.dll";
+    const std::wstring path = dir + L"\\TsunagiApp.dll";
     if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES && !vcapp::restore_dll(dir)) {
-        fail(L"VanaCoreApp.dll isn't in " + dir + L".\n\nReinstall VanaCore App to put it back.");
+        fail(L"TsunagiApp.dll isn't in " + dir + L".\n\nReinstall Tsunagi App to put it back.");
         return 1;
     }
     g_splash->status(L"Loading\x2026", -1);
@@ -126,7 +126,7 @@ int run_app(const std::wstring& dir, HINSTANCE instance)
         loaded = load_app(path, why);
     }
     if (loaded.dll == nullptr) {
-        fail(why + L"\n\nReinstall VanaCore App.");
+        fail(why + L"\n\nReinstall Tsunagi App.");
         return 1;
     }
     const VanaCoreAppRunFn run = loaded.run;

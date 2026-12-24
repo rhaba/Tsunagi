@@ -94,7 +94,7 @@ const char* overlay_install_path()
 
     constexpr std::wstring_view tail = L"\\polplugins\\DATs";
     if (root.size() <= tail.size() || _wcsicmp(root.c_str() + root.size() - tail.size(), tail.data()) != 0) {
-        log::write(L"Ashita plugins: [pivot] rootfolder %ls doesn't end in polplugins\\DATs: cexidats and cexislots get VanaCore's folder",
+        log::write(L"Ashita plugins: [pivot] rootfolder %ls doesn't end in polplugins\\DATs: cexidats and cexislots get Tsunagi's folder",
                    root.c_str());
         return nullptr;
     }

@@ -49,17 +49,17 @@ its current mission, Zilart, Promathia and its chapter progress, the three add-o
 expansions the player declined. `vana.game.missions()` reads it; it's `nil` until the log has come (at login). Quests and
 completed missions are in other logs the game keeps as bitmaps and aren't exposed.
 
-**Linkshells and merits: VanaCore keeps the packets.** The game shows a linkshell's name in its windows and the merit
-list in its menu, but keeps neither anywhere an addon can read. So VanaCore keeps them itself from the packets as they
+**Linkshells and merits: Tsunagi keeps the packets.** The game shows a linkshell's name in its windows and the merit
+list in its menu, but keeps neither anywhere an addon can read. So Tsunagi keeps them itself from the packets as they
 arrive:
 
 - Each linkshell message packet (0x0CC) carries the slot it's for, the message, who set it and when, the permissions,
-  and the linkshell's name packed six bits a letter. VanaCore decodes the name and keeps one record per slot until
+  and the linkshell's name packed six bits a letter. Tsunagi decodes the name and keeps one record per slot until
   logout. The equipped pearl (a linkshell, pearlsack or linkpearl marked equipped in the inventory) carries the same
   packed name in its extra data, plus the linkshell's id and colour, so `vana.game.linkshell(slot)` finds the pearl by
   name and adds its `rank`, `color` and `id`. A slot with no message yet but a pearl still answers, from the pearl.
 - The merit list (0x08C) comes at login in several packets, each a run of `{ id, next cost, count }`, and again for
-  the merits that change. VanaCore keeps every entry by id; `vana.game.merits()` is that list. The points to spend and
+  the merits that change. Tsunagi keeps every entry by id; `vana.game.merits()` is that list. The points to spend and
   the cap are in `player()` (`merit_points`, `merit_points_max`).
 
 Both stores are cleared at logout, so they're right for the next character.
@@ -81,10 +81,10 @@ vana.gameui.off(id)
 both pages of the main menu, `menuwind` and `socialme`; `'party_menu'`, `prty1`; `'config_menu'`, `configwi`), `'*'` for
 every menu, or a list of those. `event` is
 `'select'`, `'cancel'`, `'up'`, `'down'`, `'left'`, `'right'`, `'menu'` (the menu key pressed while a menu is up), or `'*'`.
-`items` narrows the trigger to item ids, or names VanaCore knows (the main menu's two pages and the Party list are named
+`items` narrows the trigger to item ids, or names Tsunagi knows (the main menu's two pages and the Party list are named
 in [7. The game's interface](07-game-interface.md#triggers-on-catch-and-off)). The function is always last and gets
 `e`: `menu` (the window's own name, never the alias), `event` (the event's name, or the game's number for one without a
-name), `key` (the event's number), `item`, `name` (`''` when VanaCore has no name for it), `caught`.
+name), `key` (the event's number), `item`, `name` (`''` when Tsunagi has no name for it), `caught`.
 
 ```lua
 -- the player picks Equipment in the main menu: our window, not the game's
@@ -104,12 +104,12 @@ Every one of the game's menus is a window made from a layout, with a handler obj
 do. When the player presses a key, clicks an item or moves the stick, the window acts first (moves its cursor, marks
 the item, plays the sound, closes itself on cancel) and then hands the event and the cursor's item to its handler,
 through one function that every window shares. That hand-over is the whole of what a menu does when chosen, so it's
-where VanaCore sits:
+where Tsunagi sits:
 
-1. **The hook goes in at the first trigger.** VanaCore finds the hand-over in the game's code by its bytes and replaces
+1. **The hook goes in at the first trigger.** Tsunagi finds the hand-over in the game's code by its bytes and replaces
    the call into the handler with a call to its own stub. Nothing is patched until an addon sets a trigger, and the
    patch is five bytes.
-2. **Each hand-over asks the registry.** The stub gives VanaCore the window, the event and the item. VanaCore reads the
+2. **Each hand-over asks the registry.** The stub gives Tsunagi the window, the event and the item. Tsunagi reads the
    window's layout name (`menuwind`, `prty1`), then goes through every loaded addon's triggers: those whose menus, event
    and items match are hit.
 3. **Observers are queued, catches decide now.** Each hit addon gets a `gameui_trigger` event at the next frame, which
@@ -131,7 +131,7 @@ after the fact: a catch is declared, not decided in the handler.
 whatever you pick, and the `menu_open` event names each window as it opens. With the player's **Single main menu** on,
 page 2's items are `menuwind`'s 16 to 27 and keep page 2's names, so `'main_menu'` with an item name works either way.
 
-**Not covered.** The windows VanaCore draws itself (ImGui), the chat line, and anything the game does without a menu
+**Not covered.** The windows Tsunagi draws itself (ImGui), the chat line, and anything the game does without a menu
 (a macro, a typed command). An addon that wants those listens for `command` or `key`.
 
 ## 3. The game's tables
@@ -186,7 +186,7 @@ To regenerate after a DAT or server change, from the dats repository with xi-too
 install):
 
 ```
-<xi-tools>\.venv\Scripts\python.exe tools\gen_gamedata.py --out <VanaCore>\addons\vanacore\libs\gamedata [--only spells,items]
+<xi-tools>\.venv\Scripts\python.exe tools\gen_gamedata.py --out <Tsunagi>\addons\vanacore\libs\gamedata [--only spells,items]
 ```
 
 ## 4. The API Explorer
@@ -210,8 +210,8 @@ Every table and function of the API, with what it takes, what it returns and wha
   another Run) ends it. The `d3d_*` draw events, `load` and `unload` have no Listen.
 - The descriptions are this series' ([15. API reference](15-api-reference.md), [2. Events](02-events.md)), made into
   the addon's `reference.lua` by `tools\gen_apiexplorer_reference.py`. What's listed is read from the running
-  VanaCore's own `vana` table: an entry in red is one the docs name that this VanaCore hasn't (an older one); an entry in
-  purple is one this VanaCore has that the docs don't describe yet. `vana.imgui` lists every ImGui function by ImGui's
+  Tsunagi's own `vana` table: an entry in red is one the docs name that this Tsunagi hasn't (an older one); an entry in
+  purple is one this Tsunagi has that the docs don't describe yet. `vana.imgui` lists every ImGui function by ImGui's
   own names ([6. Drawing](06-drawing.md#whats-there)).
 
 ### Snippets

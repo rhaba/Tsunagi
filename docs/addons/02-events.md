@@ -1,6 +1,6 @@
 # 2. Events
 
-An addon runs code when VanaCore raises an event. This page lists every event, what it hands your handler, and what
+An addon runs code when Tsunagi raises an event. This page lists every event, what it hands your handler, and what
 returning `true` does.
 
 ## Listening
@@ -15,9 +15,9 @@ vana.on, vana.off                 -- the same, shorter
 - `key` names the handler so you can remove it, or replace it (a second `on` with the same key replaces the first).
   Without one, the function itself is the key: `vana.off('present', fn)`.
 - Handlers run in the order they were added. An error in one is reported and the rest still run.
-- You can listen for an event VanaCore doesn't raise. Nothing happens, and the log notes it once.
+- You can listen for an event Tsunagi doesn't raise. Nothing happens, and the log notes it once.
 
-**Cost.** VanaCore calls into your addon only for events it listens for. An addon with no `mouse` handler is never
+**Cost.** Tsunagi calls into your addon only for events it listens for. An addon with no `mouse` handler is never
 called for the mouse; one with no game-event handler never has the game's state compared frame to frame. Keep
 handlers for high-rate events (`present`, `packet_in`, `mouse`, `key_state`, the `d3d_*` draws) short.
 
@@ -36,7 +36,7 @@ call), a handler that returns `true` takes it: the game never sees it. Where the
 - **`load`** runs once your file has run. Code at the top level of your file runs before it, so either place works;
   `load` keeps set-up together.
 - **`unload`** runs on `/addon unload`, `/addon reload`, and as the game closes. Not on `/addon kill`, nor after a
-  crash. After your handlers, VanaCore saves your settings stores and removes everything you drew.
+  crash. After your handlers, Tsunagi saves your settings stores and removes everything you drew.
 - **`present`** runs once a frame, from the game's `Present`, after your tasks. Draw ImGui windows here, and read
   anything that changes frame to frame. Nothing is passed; `vana.tasks.frame()` counts the frames.
 
@@ -50,8 +50,8 @@ call), a handler that returns `true` takes it: the game never sees it. Where the
 | `text_out` | `mode`, `mode_modified`, `message`, `message_modified`, `injected`, `blocked` | The line doesn't go to the game |
 
 - **`command`**: every command line the game is about to run, typed or sent by an addon. `e.mode` is the chat mode
-  it was typed in (1 for the chat box); `e.injected` is true for a line VanaCore or an addon ran (`vana.chat.run`, a
-  script, a bind). VanaCore's own commands (`/addon`, `/vana`, `/bind`) are taken before addons see them. Plugins with a
+  it was typed in (1 for the chat box); `e.injected` is true for a line Tsunagi or an addon ran (`vana.chat.run`, a
+  script, a bind). Tsunagi's own commands (`/addon`, `/vana`, `/bind`) are taken before addons see them. Plugins with a
   negative priority see lines before addons; the rest after.
 - **`unhandled`**: a `//something` line no addon or plugin took. Return `true` to claim it, else it's dropped without a
   word, as in Windower.
@@ -65,7 +65,7 @@ call), a handler that returns `true` takes it: the game never sees it. Where the
 
 ## The game's state
 
-These are raised when something changed in the game since the last frame. VanaCore compares the game's state once a
+These are raised when something changed in the game since the last frame. Tsunagi compares the game's state once a
 frame, and only the parts some addon listens for. `e` is a table.
 
 | Event | When | `e` |
@@ -128,10 +128,10 @@ in. [Packets](10-packets.md) has the layout, examples and `vana.packets`.
 | `key_data` | `e.key`, `e.down`, `e.injected`, `e.blocked` | The game doesn't get the key |
 
 - **`key`**: the game window's key messages: `wparam` the virtual-key code, `lparam` Windows' (bit 31 set for a
-  release, bit 30 for a repeat). While the chat line is open, Ashita and Windower addons don't get presses; VanaCore
+  release, bit 30 for a repeat). While the chat line is open, Ashita and Windower addons don't get presses; Tsunagi
   addons do.
 - **`mouse`**: `type` is the Windows message less `0x200`: 0 move, 1 left down, 2 left up, 4 right down, 5 right up,
-  7 middle down, 8 middle up, 10 wheel. `x, y` in VanaCore's interface pixels (`vana.ui.screen()`'s), `delta` the wheel's
+  7 middle down, 8 middle up, 10 wheel. `x, y` in Tsunagi's interface pixels (`vana.ui.screen()`'s), `delta` the wheel's
   turn (120 a notch), `modifiers` the keys held: 1 Shift, 2 Ctrl, 4 Alt. A press or wheel over an ImGui window is
   ImGui's: you hear it with `blocked` true.
 - **`key_state`**: each read of the game's DirectInput keyboard: `e.data` the 256 key states (DirectInput key codes,
@@ -172,7 +172,7 @@ userdata for the FFI. Listening for any of them costs every frame; don't unless 
 | Event | `e` | When |
 |-------|-----|------|
 | `plugin_event` | `name`, `data`, `data_raw`, `size` | A plugin or addon raised an event (`vana.plugins.raise`), at the next frame |
-| `ipc` | `message` | The addon of your name in another VanaCore instance on this PC sent `vana.ipc.send(text)` |
+| `ipc` | `message` | The addon of your name in another Tsunagi instance on this PC sent `vana.ipc.send(text)` |
 | `addon_message` | `from`, `topic`, `data` | Another addon (or yours) sent you `vana.addons.send(name, topic, data)`; `data` is a copy, nil if none was sent |
 | `addon_loaded` | `name`, `source`, `version` | Another addon was loaded (`source`: `'vanacore'`, `'ashita'`, `'windower'`) |
 | `addon_unloaded` | `name`, `source`, `version` | Another addon was unloaded (or is reloading: `addon_loaded` follows) |
@@ -186,7 +186,7 @@ userdata for the FFI. Listening for any of them costs every frame; don't unless 
 
 ## Order of a frame
 
-Each frame, on the game's thread, VanaCore:
+Each frame, on the game's thread, Tsunagi:
 
 1. Runs any queued `plugin_event`, `gameui_*`, `ipc`, `addon_loaded`, `addon_unloaded` and `addon_message` events.
 2. Compares the game's state and raises the game events (`zone_change`, `menu_open`, ...).

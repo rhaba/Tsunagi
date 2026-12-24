@@ -12,7 +12,7 @@ LogFile& log()
 
 void note(const std::wstring& message)
 {
-    log().write(L"[VanaCore.exe] " + message);
+    log().write(L"[Tsunagi.exe] " + message);
 }
 
 namespace {

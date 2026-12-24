@@ -186,7 +186,7 @@ int package_update_self(lua_State* L)
         return update.restored;
     };
     if (error.empty() && !addons::replace_self(L, replace, restore))
-        error = name + " can't update itself now: it isn't a loaded VanaCore addon, or its update is on its way already";
+        error = name + " can't update itself now: it isn't a loaded Tsunagi addon, or its update is on its way already";
     if (!error.empty()) {
         lua_pushnil(L);
         lua_pushlstring(L, error.data(), error.size());
@@ -240,7 +240,7 @@ int package_pick(lua_State* L)
     OPENFILENAMEW dialog{};
     dialog.lStructSize = sizeof dialog;
     dialog.hwndOwner = GetForegroundWindow();
-    dialog.lpstrFilter = L"VanaCore addon and plugin packages (*.vcaddon)\0*.vcaddon\0Zip files (*.zip)\0*.zip\0All files (*.*)\0*.*\0";
+    dialog.lpstrFilter = L"Tsunagi addon and plugin packages (*.vcaddon)\0*.vcaddon\0Zip files (*.zip)\0*.zip\0All files (*.*)\0*.*\0";
     dialog.lpstrFile = picked;
     dialog.nMaxFile = static_cast<DWORD>(std::size(picked));
     dialog.lpstrTitle = L"Install an addon or plugin package";

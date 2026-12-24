@@ -72,7 +72,7 @@ static void read_sky(When when)
         hold_sky_clouds(sky);
     static int said = 0;
     if (sky.enabled != said && when != When::Quiet)
-        log::write(sky.enabled ? L"Graphics: VanaCore's sky on (sky)" : L"Graphics: VanaCore's sky off (sky)");
+        log::write(sky.enabled ? L"Graphics: Tsunagi's sky on (sky)" : L"Graphics: Tsunagi's sky off (sky)");
     said = sky.enabled;
     vanacore_gfx_set_sky(&sky);
 }

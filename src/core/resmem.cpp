@@ -100,11 +100,11 @@ bool as_known()
 bool grow(std::uint32_t wanted)
 {
     if (g_steps >= kMostSteps || wanted > kStep - 0x1000) {
-        refuse(L"it has all VanaCore gives it");
+        refuse(L"it has all Tsunagi gives it");
         return false;
     }
     if (!as_known()) {
-        refuse(L"it isn't as VanaCore knows it");
+        refuse(L"it isn't as Tsunagi knows it");
         return false;
     }
     MEMORYSTATUSEX memory{};

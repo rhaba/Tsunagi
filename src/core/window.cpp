@@ -236,7 +236,7 @@ void to_front()
     nothing.type = INPUT_MOUSE;
     SendInput(1, &nothing, sizeof nothing);
     if (!SetForegroundWindow(window) && !g_logged_to_front.exchange(true))
-        log::write(L"Window: couldn't bring the game to the front for a click on VanaCore's windows (Windows refused it)");
+        log::write(L"Window: couldn't bring the game to the front for a click on Tsunagi's windows (Windows refused it)");
 }
 
 unsigned button_of(WPARAM message, DWORD data)
@@ -324,7 +324,7 @@ LRESULT CALLBACK mouse_hook(int code, WPARAM message, LPARAM info)
     if (press && !in_front)
         PostThreadMessageW(GetCurrentThreadId(), kToFront, 0, 0); // once this returns: Windows waits on the hook
     const WPARAM what = (message & 0xFFFF) | (wheel ? (static_cast<WPARAM>(HIWORD(event->mouseData)) << 16) : 0);
-    mousediag::on_taken(static_cast<UINT>(message), "VanaCore's mouse hook (over one of its windows)", at.x, at.y);
+    mousediag::on_taken(static_cast<UINT>(message), "Tsunagi's mouse hook (over one of its windows)", at.x, at.y);
     PostMessageW(window, kUiMouse, what, MAKELPARAM(static_cast<WORD>(static_cast<short>(at.x)), static_cast<WORD>(static_cast<short>(at.y))));
     return 1; // Windows goes no further with it: no window, no key state, no DirectInput sees it
 }
@@ -344,7 +344,7 @@ DWORD WINAPI hook_thread(void*)
     g_mouse_hook = SetWindowsHookExW(WH_MOUSE_LL, &mouse_hook, self, 0);
     log::write(L"Window: Ctrl+V pastes and Ctrl+C copies in the chat line");
     if (g_mouse_hook == nullptr)
-        log::write(L"Window: couldn't hook the mouse (error %lu): clicks on VanaCore's windows may reach the game",
+        log::write(L"Window: couldn't hook the mouse (error %lu): clicks on Tsunagi's windows may reach the game",
                    GetLastError());
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
@@ -481,9 +481,9 @@ bool close_as_shutdown(HWND window)
         asking = true;
         const int answer = MessageBoxW(window,
                                        L"The game hasn't closed: /shutdown doesn't work while a menu is open.\n\n"
-                                       L"End the game now? VanaCore and addons save their settings first, but the game's own "
+                                       L"End the game now? Tsunagi and addons save their settings first, but the game's own "
                                        L"unsaved settings may be lost, and your character stays in the world for a while.",
-                                       L"VanaCore", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_TOPMOST | MB_SETFOREGROUND);
+                                       L"Tsunagi", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_TOPMOST | MB_SETFOREGROUND);
         asking = false;
         if (answer != IDYES) {
             g_close_asked = GetTickCount64(); // the next close asks again
@@ -700,7 +700,7 @@ void install(HWND window)
     if (HANDLE thread = CreateThread(nullptr, 0, &hook_thread, nullptr, 0, &g_hook_thread))
         CloseHandle(thread);
     else
-        log::write(L"Window: couldn't start the thread for VanaCore's mouse hook (error %lu)", GetLastError());
+        log::write(L"Window: couldn't start the thread for Tsunagi's mouse hook (error %lu)", GetLastError());
 }
 
 bool was_in_front()
@@ -857,7 +857,7 @@ std::wstring dpi_forced_by()
         RegCloseKey(key);
     }
     if (!found.empty())
-        return L"Windows' compatibility settings for it (" + found.substr(2) + L"): in VanaCore.exe's Properties > Compatibility "
+        return L"Windows' compatibility settings for it (" + found.substr(2) + L"): in Tsunagi.exe's Properties > Compatibility "
                L"> Change high DPI settings (and the launcher's, as they pass down), untick Override high DPI scaling behavior";
     wchar_t windows[MAX_PATH] = {}, own[MAX_PATH] = {};
     const size_t windows_len = GetWindowsDirectoryW(windows, MAX_PATH);
@@ -874,7 +874,7 @@ std::wstring dpi_forced_by()
                 dlls += (dlls.empty() ? L"" : L", ") + std::wstring(entry.szExePath);
         CloseHandle(snapshot);
     }
-    return L"not VanaCore.exe's compatibility settings (it has none); DLLs in the game from outside Windows' and VanaCore's "
+    return L"not Tsunagi.exe's compatibility settings (it has none); DLLs in the game from outside Windows' and Tsunagi's "
            L"folders: " + (dlls.empty() ? std::wstring(L"none") : dlls);
 }
 
@@ -1264,7 +1264,7 @@ std::string character()
 
 void say(const std::string& text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + text, "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + text, "Tsunagi");
 }
 
 #include "window_places.h" // remember, remember_size, restore_place, take_place, window_of: each character's place, the /vana window's map

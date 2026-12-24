@@ -24,7 +24,7 @@ local function filtered(message)
 end
 
 vana.on('text_in', function (e)
-    if e.injected then return end                    -- lines VanaCore and addons write: leave them
+    if e.injected then return end                    -- lines Tsunagi and addons write: leave them
     local mode = bit.band(e.mode, 0xFF)              -- the chat mode itself; the high bytes are flags
     if #config.data.filter > 0 and filtered(e.message) then
         return true                                  -- blocked: not shown
@@ -62,7 +62,7 @@ end)
   addons after this one see the change.
 - **Returning `true` blocks the line.** `e.blocked = true` does the same. The game keeps the line in its log either way;
   it just isn't shown.
-- **`e.injected`** marks lines VanaCore or an addon wrote (`print`, `vana.chat.write`). Leaving those alone keeps your
+- **`e.injected`** marks lines Tsunagi or an addon wrote (`print`, `vana.chat.write`). Leaving those alone keeps your
   own output and other addons' readable.
 - **`e.indent`** is set on the continuation lines of a long message, so the stamp goes on the first line only.
 - **The text is Shift-JIS with the game's codes in it.** `find` with plain matching on ASCII words works; for the line

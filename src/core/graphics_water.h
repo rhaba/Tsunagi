@@ -73,7 +73,7 @@ static void read_water(When when)
     static int said = 0; // 0 the game's water, 1 VanaCore's, 2 the game's reflecting
     const int look = !water.enabled ? 0 : water.style ? 1 : 2;
     if (look != said && when != When::Quiet)
-        log::write(look == 1   ? L"Graphics: VanaCore's water on (water)"
+        log::write(look == 1   ? L"Graphics: Tsunagi's water on (water)"
                    : look == 2 ? L"Graphics: the game's water with reflections (water, water.style=0)"
                               : L"Graphics: the game's water (water=0)");
     said = look;

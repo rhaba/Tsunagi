@@ -24,7 +24,7 @@ inline constexpr Folder kFolders[] = {
      "Load one in game with /addon load <name> (or /addon load <name> ashita when a Windower addon has the same\n"
      "name). To load it at every start, put that line in scripts\\boot.txt.\n"
      "\n"
-     "Ashita's libraries (common, settings, imgui, ...) come with VanaCore: Ashita's addons\\libs isn't needed here.\n"
+     "Ashita's libraries (common, settings, imgui, ...) come with Tsunagi: Ashita's addons\\libs isn't needed here.\n"
      "Ashita plugins (.dll) go in plugins\\ashita, not here.\n"},
     {L"addons\\windower",
      "Windower addons go here, one folder per addon, as in Windower's own addons folder:\n"
@@ -32,13 +32,13 @@ inline constexpr Folder kFolders[] = {
      "    addons\\windower\\<name>\\<name>.lua\n"
      "\n"
      "Load one in game with /addon load <name> (or /addon load <name> windower when an Ashita addon has the same\n"
-     "name). Commands take one slash in VanaCore: /gs, not //gs. To load it at every start, put that line in\n"
+     "name). Commands take one slash in Tsunagi: /gs, not //gs. To load it at every start, put that line in\n"
      "scripts\\boot.txt.\n"
      "\n"
      "This folder stands for Windower's own folder too: what Windower keeps in Windower\\res and Windower\\addons\\libs\n"
      "is addons\\windower\\res and addons\\windower\\libs here. Neither is needed: Windower's libraries and resources\n"
-     "come with VanaCore (addons\\vanacore\\libs\\windower), and a file an addon reads from libs\\ or res\\ that isn't\n"
-     "here is read from VanaCore's copy. A file you put in addons\\windower\\libs or res is used instead of VanaCore's.\n"
+     "come with Tsunagi (addons\\vanacore\\libs\\windower), and a file an addon reads from libs\\ or res\\ that isn't\n"
+     "here is read from Tsunagi's copy. A file you put in addons\\windower\\libs or res is used instead of Tsunagi's.\n"
      "\n"
      "Windower plugins (.dll) go in plugins\\windower, not here.\n"},
     {L"plugins\\ashita",

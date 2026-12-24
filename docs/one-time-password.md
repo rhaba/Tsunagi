@@ -2,7 +2,7 @@
 
 For Retail players whose PlayOnline login asks for a **One-Time Password** (the six digits from an authenticator app).
 
-Give VanaCore App the authenticator's **setup key** once, and it makes the six digits for you at every login. You never
+Give Tsunagi App the authenticator's **setup key** once, and it makes the six digits for you at every login. You never
 type a code again.
 
 No One-Time Password on your account? You don't need any of this: leave the box empty.
@@ -16,7 +16,7 @@ of letters and numbers, something like:
 JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP
 ```
 
-That line is the **setup key**. Your authenticator app makes its six digits from it, and VanaCore can do the same. It
+That line is the **setup key**. Your authenticator app makes its six digits from it, and Tsunagi can do the same. It
 is not the six-digit code, and it is not your password.
 
 ## Step 1: get your key
@@ -43,16 +43,16 @@ You need to take the authenticator off your account and add it again, this time 
 8. Type the six digits from your phone into the Square Enix page to finish.
 9. Write down the new **Emergency Removal Password** Square Enix gives you.
 
-## Step 2: give it to VanaCore App
+## Step 2: give it to Tsunagi App
 
-1. Open VanaCore App and pick **Retail**.
+1. Open Tsunagi App and pick **Retail**.
 2. Open **Profiles**, and edit your profile (or **Add Profile**).
 3. Pick your **PlayOnline Slot**: the member you log in with.
 4. Type that member's **Password**, if you haven't already.
 5. Paste the key into **One-Time Password Key**. Spaces and lower-case letters are fine.
 6. Click **Save**.
 
-That's it. Press **START**: VanaCore types the password, makes the six digits and logs you in.
+That's it. Press **START**: Tsunagi types the password, makes the six digits and logs you in.
 
 ## Good to know
 
@@ -67,6 +67,6 @@ That's it. Press **START**: VanaCore types the password, makes the six digits an
   makes wrong ones. Windows Settings > Time & language > Date & time > **Sync now**.
 - **The key isn't saved:** a key is only the letters A to Z and the digits 2 to 7. If yours has other characters, it
   was copied wrong.
-- **No key saved for an account that has a One-Time Password:** VanaCore still types the password, then leaves the
+- **No key saved for an account that has a One-Time Password:** Tsunagi still types the password, then leaves the
   six digits to you.
 - **Keep the key private.** Anyone with your password and this key can log in as you. Only save it on your own PC.

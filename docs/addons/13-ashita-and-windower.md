@@ -1,6 +1,6 @@
 # 13. Ashita and Windower addons
 
-VanaCore runs three kinds of Lua addon, all with the same commands: its own, Ashita v4's, and Windower 4's. An addon
+Tsunagi runs three kinds of Lua addon, all with the same commands: its own, Ashita v4's, and Windower 4's. An addon
 written for Ashita or Windower runs through a compatibility layer that puts that API's names over `vana.*`. This page
 says how that works, what it means for an addon you write, and how to port one.
 
@@ -8,24 +8,24 @@ says how that works, what it means for an addon you write, and how to port one.
 
 | Folder | For | Libraries (`require`) |
 |--------|-----|-----------------------|
-| `addons\vanacore\` | VanaCore's own addons | `addons\vanacore\libs` |
-| `addons\ashita\` | Ashita addons | VanaCore's copies of Ashita's (`common`, `sugar`, `switch`, `chat`, `settings`, `imgui`, `d3d8`, ...): `addons\vanacore\libs\ashita-4.30`, then `addons\vanacore\libs\ashita`, shared by both versions; then `addons\ashita\` itself (Ashita's addons root) |
+| `addons\vanacore\` | Tsunagi's own addons | `addons\vanacore\libs` |
+| `addons\ashita\` | Ashita addons | Tsunagi's copies of Ashita's (`common`, `sugar`, `switch`, `chat`, `settings`, `imgui`, `d3d8`, ...): `addons\vanacore\libs\ashita-4.30`, then `addons\vanacore\libs\ashita`, shared by both versions; then `addons\ashita\` itself (Ashita's addons root) |
 | `addons\windower\` | Windower addons, laid out as Windower's own addons folder | `addons\windower\libs` (Windower's libraries), `addons\windower\res` (its resources) |
 
-`/addon load <name>` looks in the folders in that order, so when two have an addon of the same name, VanaCore's comes
+`/addon load <name>` looks in the folders in that order, so when two have an addon of the same name, Tsunagi's comes
 first, then Ashita's, then Windower's; `/addon load <name> windower` names the kind. The chat log says which loaded:
 `(Ashita Addon) Loaded: aspect 1.0 by atom0s`.
 
 ### Which kind an addon is
 
-VanaCore reads the addon's main file:
+Tsunagi reads the addon's main file:
 
-1. If it uses `vana.` anywhere, it's a VanaCore addon.
+1. If it uses `vana.` anywhere, it's a Tsunagi addon.
 2. Else it counts `windower.` and `_addon.` against `ashita.`, `AshitaCore` and `addon.`: whichever it uses more.
 3. If it uses none, it's its folder's kind.
 
 So an Ashita addon that also calls `vana.gameui` once stays an Ashita addon only if it's in `addons\ashita\` and uses
-`ashita.` more than... no: rule 1 wins, so it becomes a VanaCore addon and loses Ashita's API. **An Ashita or Windower
+`ashita.` more than... no: rule 1 wins, so it becomes a Tsunagi addon and loses Ashita's API. **An Ashita or Windower
 addon that wants `vana` must reach it without the word `vana.` in its main file**, or move the `vana` calls into a
 second file it requires:
 
@@ -45,7 +45,7 @@ end
 
 ### What every kind has
 
-Each addon runs in its own LuaJIT state, with its kind's API, its libraries, and **`vana`**: the whole of VanaCore's
+Each addon runs in its own LuaJIT state, with its kind's API, its libraries, and **`vana`**: the whole of Tsunagi's
 API is a global in every addon, whatever it's written for. An Ashita addon can keep its settings with
 `vana.settings`, hide the party list with `vana.gameui`, or read `vana.game.party()`, and still run in real Ashita with
 an `if vana ~= nil` guard (mind the detection above).
@@ -61,10 +61,10 @@ manager), `ashita.events.register`, `ashita.memory`, `ashita.regex`, `ashita.fs`
 **Events**: `ashita.events.register(name, alias, fn)` for Ashita's names (`load`, `unload`, `command`, `d3d_present`,
 `d3d_beginscene`, `d3d_endscene`, `packet_in`, `packet_out`, `text_in`, `text_out`, `key`, `mouse`, `key_data`,
 `key_state`, `xinput_button`, `dinput_button`, `xinput_state`, `plugin_event`), each with the table Ashita's addons
-have. `d3d_present` is VanaCore's `present`.
+have. `d3d_present` is Tsunagi's `present`.
 
 **ImGui**: Ashita's `imgui` library (`require('imgui')`) finds ImGui as `AshitaCore:GetGuiManager()`, which is
-`vana.imgui`. ImGui itself is 1.92; an addon that loaded Ashita 4.16's `imgui.lua` passes 1.81's numbers and VanaCore
+`vana.imgui`. ImGui itself is 1.92; an addon that loaded Ashita 4.16's `imgui.lua` passes 1.81's numbers and Tsunagi
 converts them.
 
 **Interface version**: Ashita addons see interface 4.16 (CatsEyeXI's Ashita) unless `[addons] ashita.interface=4.30`
@@ -72,15 +72,15 @@ in `vanacore.ini`, which gives them what Ashita 4.30's Addons plugin does (`ashi
 methods, `ashita.memory.assembler`, `AddonManager`). The libraries are 4.30's either way (they have everything 4.16's
 had), unless `[addons] ashita.libs=4.16`.
 
-**Files**: `addon.path` ends in a backslash as Ashita's does. `GetInstallPath()` is VanaCore's folder, so an addon's
+**Files**: `addon.path` ends in a backslash as Ashita's does. `GetInstallPath()` is Tsunagi's folder, so an addon's
 `config\addons\<name>\` and `resources\` are where Ashita keeps them.
 
 **The login packet**: with `[addons] delay.login=1` an Ashita addon that `boot.txt` loads after the login gets the
 login's zone-in packet (`0x00A`) once as it loads, as it would have on Ashita.
 
 The layer covers what the addons tried so far use; a call to a part that isn't there fails with a clear error naming
-it (`... is not supported by VanaCore yet`) rather than misbehaving. Report those: an Ashita addon that works in Ashita
-and not here is a VanaCore bug, fixed in VanaCore, never in the addon.
+it (`... is not supported by Tsunagi yet`) rather than misbehaving. Report those: an Ashita addon that works in Ashita
+and not here is a Tsunagi bug, fixed in Tsunagi, never in the addon.
 
 ## Windower addons
 
@@ -102,14 +102,14 @@ addon's is `//assist` (`/assist` is the game's), Parse's `//p` (`/p` is party ch
 libraries and resources are the real ones, in `addons\windower\libs` and `res`, laid out as Windower's addons folder so
 their relative paths work.
 
-## Porting to a VanaCore addon
+## Porting to a Tsunagi addon
 
-Most addons needn't be ported: they run as they are. Porting is for an addon written for VanaCore from the start, or one
+Most addons needn't be ported: they run as they are. Porting is for an addon written for Tsunagi from the start, or one
 that wants `vana.settings`, `vana.gameui` and the rest without the layer. The names map one to one:
 
 ### From Ashita
 
-| Ashita | VanaCore |
+| Ashita | Tsunagi |
 |--------|----------|
 | `ashita.events.register('load', 'load_cb', fn)` | `vana.on('load', fn)` |
 | `ashita.events.register('d3d_present', ...)` | `vana.on('present', fn)` |
@@ -141,7 +141,7 @@ that wants `vana.settings`, `vana.gameui` and the rest without the layer. The na
 
 ### From Windower
 
-| Windower | VanaCore |
+| Windower | Tsunagi |
 |----------|----------|
 | `windower.register_event('load', fn)` | `vana.on('load', fn)` |
 | `windower.register_event('prerender', fn)` | `vana.on('present', fn)` |
@@ -173,7 +173,7 @@ that wants `vana.settings`, `vana.gameui` and the rest without the layer. The na
 ### What changes in the move
 
 - **Events hand you a table** (`e`) for the game events, where Windower passed positional arguments. `key` and `mouse`
-  are positional in VanaCore too.
+  are positional in Tsunagi too.
 - **Zero- and one-based.** `vana.game.party().members` is 1-based (slot 1 is you); container and equipment tables are
   0-based, as the game's are.
 - **Names stay Shift-JIS** from `vana.game`; Windower's `res` tables gave UTF-8 for resources. `vana.encoding` converts.
@@ -182,5 +182,5 @@ that wants `vana.settings`, `vana.gameui` and the rest without the layer. The na
 
 ## Where the layers are documented
 
-`docs/ashita-windower-compat.md` in the VanaCore repository describes both layers and the plugin hosts in depth:
+`docs/ashita-windower-compat.md` in the Tsunagi repository describes both layers and the plugin hosts in depth:
 how commands are routed, the packet pipeline, which Ashita manager is built on what, and what's not covered yet.

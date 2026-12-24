@@ -34,7 +34,7 @@ const std::vector<Entry>& entries()
     static const std::vector<Entry> kEntries = {
         {"screenshot",
          {{"", "save a screenshot, as Print Screen does"},
-          {" hide", "save one without VanaCore's own windows and text"},
+          {" hide", "save one without Tsunagi's own windows and text"},
           {" show", "save one with them"},
           {" open", "open the screenshots folder"}}},
         {"copy", {{"", "copy what's typed in the chat line to the clipboard"}}},
@@ -91,14 +91,14 @@ const std::vector<Entry>& entries()
           {" <addon>", "open it at that addon's window"}}},
         {"debug", {{"", "open or close the Debug window: debug views, DLSS crash tests, frame recording"}}},
         {"gamepad gamepads",
-         {{"", "open the VanaCore window at Client > Gamepads"},
+         {{"", "open the Tsunagi window at Client > Gamepads"},
           {" test", "open or close the Gamepad Test window"},
           {" record", "start or stop the Gamepad Test's recording"}}},
         {"addons",
-         {{"", "open the VanaCore window at the Addons page"},
+         {{"", "open the Tsunagi window at the Addons page"},
           {" preset <number or name> [on|off]", "switch an addon preset on or off; alone, open the Presets page"}}},
-        {"plugins", {{"", "open the VanaCore window at the Plugins page"}}},
-        {"pivot", {{"", "open the VanaCore window at the Pivot page: the DAT overlays and their order"}}},
+        {"plugins", {{"", "open the Tsunagi window at the Plugins page"}}},
+        {"pivot", {{"", "open the Tsunagi window at the Pivot page: the DAT overlays and their order"}}},
         {"api apiexplorer",
          {{"", "show or hide the API Explorer (loaded the first time)"}, {" show|hide", "show it or hide it"}}},
         {"addon",
@@ -106,7 +106,7 @@ const std::vector<Entry>& entries()
           {" unload <name>", "unload it"},
           {" reload <name>", "unload it and load it again"},
           {" list", "the addons loaded"},
-          {" unloadall", "unload every addon but VanaCore's own"},
+          {" unloadall", "unload every addon but Tsunagi's own"},
           {" kill <name>", "unload it without letting it save or tidy up first"},
           {" exec <name> <lua>", "run a line of Lua inside that addon"},
           {" info <name>", "its version, author, memory and state"},
@@ -145,7 +145,7 @@ const std::vector<Entry>& entries()
          {{"", "open or close the key binds window"}, {" new", "open it at a new bind"}, {" close", "close it"}},
          "keybinds"},
         {"loadscreen",
-         {{"", "open the VanaCore window at the Loading Screen settings"},
+         {{"", "open the Tsunagi window at the Loading Screen settings"},
           {" preview", "show the loading screen as a zone change would"},
           {" preview logout", "show a logout's fade to black"}},
          "loadscreen"},
@@ -215,7 +215,7 @@ void print(const Entry& entry, const std::string& command)
     for (const Line& line : entry.lines)
         text += "\n  " + chat::colour(6, command + line.args) + " - " + line.what;
     text += "\n  " + chat::colour(6, command + " help") + " - this list";
-    chat::write(chat::kDefaultMode, text, "VanaCore");
+    chat::write(chat::kDefaultMode, text, "Tsunagi");
 }
 
 } // namespace

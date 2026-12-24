@@ -705,7 +705,7 @@ void install(const wchar_t* ini, const wchar_t* base_dir)
         return;
     }
     // Windower's XIPivot hooks the same file functions for overlays of its own: two lists of which file wins
-    addons::notice("xipivot", "VanaCore has file overlays built in (/vana > Mods > Overlays), and they're on. Both change "
+    addons::notice("xipivot", "Tsunagi has file overlays built in (/vana > Mods > Overlays), and they're on. Both change "
                               "which files the game opens, so use one or the other. You can unload XIPivot.");
     g_log_all.store(GetPrivateProfileIntW(L"pivot", L"log", 0, ini) != 0, std::memory_order_relaxed);
 

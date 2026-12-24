@@ -142,7 +142,7 @@ function chars.update(fn)
         end
     end)
     if not ok then
-        print('VanaCore: the character list: ' .. tostring(why))
+        print('Tsunagi: the character list: ' .. tostring(why))
     end
     if written then
         vana.ipc.send(record('chars.changed'))
@@ -376,7 +376,7 @@ vana.events.on('present', function ()
     local ok, why = pcall(look)
     if not ok then
         seen.look = clock() + 10 -- (not every frame)
-        print('VanaCore: the character list: ' .. tostring(why))
+        print('Tsunagi: the character list: ' .. tostring(why))
     end
 end, 'vana.chars')
 
@@ -709,7 +709,7 @@ local function draw_group_add(row, id, lx, right, cy, alpha)
         if ok then
             add_name[1] = ''
         else
-            print('VanaCore: couldn\'t add the group: ' .. why .. '.')
+            print('Tsunagi: couldn\'t add the group: ' .. why .. '.')
         end
     end
 end

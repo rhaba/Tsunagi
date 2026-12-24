@@ -130,7 +130,7 @@ local function partial(name, t)
             if not unknown_seen[what] then
                 unknown_seen[what] = true
                 local caller = getinfo(2, 'Sl')
-                vana.log(('%s isn\'t in Ashita\'s API or VanaCore\'s: it reads nil (%s:%s)'):format(what,
+                vana.log(('%s isn\'t in Ashita\'s API or Tsunagi\'s: it reads nil (%s:%s)'):format(what,
                     caller and caller.short_src or '?', caller and caller.currentline or '?'))
             end
             return nil

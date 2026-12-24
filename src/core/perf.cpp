@@ -477,7 +477,7 @@ void draw()
     ImGui::SetNextWindowPos(ImVec2(40.0f, 140.0f), ImGuiCond_FirstUseEver);
     bool open = true;
     push_theme();
-    const bool shown = begin_window("VanaCore graph");
+    const bool shown = begin_window("Tsunagi graph");
     if (!shown) {
         end_window(false);
         pop_theme();

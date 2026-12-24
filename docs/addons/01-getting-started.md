@@ -6,7 +6,7 @@ An addon is a folder under `addons\vanacore\` with a Lua file of the same name:
 
 ```
 addons\vanacore\greeter\
-    greeter.lua      the code; VanaCore runs this file when the addon loads
+    greeter.lua      the code; Tsunagi runs this file when the addon loads
     README.md        what it does, for the player (shown in /vana > Addons)
 ```
 
@@ -35,11 +35,11 @@ Save it as `addons\vanacore\greeter\greeter.lua`, then in the game type:
 /addon load greeter
 ```
 
-The chat log says `(VanaCore Addon) Loaded: greeter 1.0 by You`. Log in, and it greets you.
+The chat log says `(Tsunagi Addon) Loaded: greeter 1.0 by You`. Log in, and it greets you.
 
 ## The `addon` table
 
-`addon` is a table VanaCore gives your file before it runs. Two fields are filled in:
+`addon` is a table Tsunagi gives your file before it runs. Two fields are filled in:
 
 | Field | Value |
 |-------|-------|
@@ -59,7 +59,7 @@ Your file is run once, at load. Code at the top level runs then; everything else
 
 ## Events, in one paragraph
 
-An addon does things when VanaCore raises an event. `vana.on(name, fn)` (the same as `vana.events.on`) runs `fn` each
+An addon does things when Tsunagi raises an event. `vana.on(name, fn)` (the same as `vana.events.on`) runs `fn` each
 time `name` happens. The ones every addon uses:
 
 ```lua
@@ -73,7 +73,7 @@ vana.on('command', function (e) end)   -- every line typed into the chat that st
 
 ## Printing
 
-`print(...)` writes a line to the game's chat log (and to VanaCore's log). `vana.log(...)` writes to VanaCore's log
+`print(...)` writes a line to the game's chat log (and to Tsunagi's log). `vana.log(...)` writes to Tsunagi's log
 only, `logs\vanacore.log`, as `<addon>: <text>`: for what the player needn't see.
 
 ```lua
@@ -112,19 +112,19 @@ end)
 | `/addon list` | What's loaded |
 | `/addon info <name>` | Its file, version, author, description, link, memory and state |
 | `/addon exec <name> <lua>` | Runs Lua inside the addon; what it prints goes to the chat log |
-| `/addon unloadall` | Unloads every Ashita and Windower addon (VanaCore's own stay) |
+| `/addon unloadall` | Unloads every Ashita and Windower addon (Tsunagi's own stay) |
 | `/addon silent [0\|1]` | No chat line as addons load and unload |
 
 `//addon ...` works the same. The /vana window's **Addons** page has a switch per addon that does the same as load and
 unload.
 
-Only one addon of a name is loaded at a time. When an addon unloads, VanaCore removes everything it made: its text
+Only one addon of a name is loaded at a time. When an addon unloads, Tsunagi removes everything it made: its text
 boxes and pictures, its ImGui windows, what it changed in the game's interface, and saves its settings. You don't have
 to clean up yourself, though an `unload` handler may.
 
 ## Loading at every start: `scripts\boot.txt`
 
-`scripts\boot.txt` next to `VanaCore.exe` runs when the game starts. Each line is a command as you'd type it; `#` starts
+`scripts\boot.txt` next to `Tsunagi.exe` runs when the game starts. Each line is a command as you'd type it; `#` starts
 a comment, and `/wait <seconds>` delays the lines after it:
 
 ```
@@ -145,7 +145,7 @@ hand isn't held.
 - **Lua 5.1 with LuaJIT 2.1**: `string`, `table`, `math`, `os`, `io`, `coroutine`, `debug`, plus `ffi`, `bit` and
   `jit`. `io.open` works on any path (paths in the ANSI code page). `vana.paths` has the folders you'll want
   ([Settings and files](08-settings-and-files.md)).
-- **`vana`**: VanaCore's API, the subject of this series.
+- **`vana`**: Tsunagi's API, the subject of this series.
 - **`addon`**: your addon's table, above.
 - **`print`**: to the chat log.
 - **`coroutine.sleep(seconds)`** and **`coroutine.sleepf(frames)`**, inside a task ([Tasks and timing](03-tasks-and-timing.md)).

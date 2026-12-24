@@ -408,12 +408,12 @@ bool read_manifest(const zipread::Archive& a, const zipread::Entry& entry, Packa
         return false;
     }
     if (m.get_number("format", 1) != 1) {
-        out.problem = "It's a newer kind of package than this VanaCore reads: update VanaCore";
+        out.problem = "It's a newer kind of package than this Tsunagi reads: update Tsunagi";
         return false;
     }
     kind = m.get_string("kind");
     if (!kind.empty() && kind != "vanacore" && kind != "plugin") {
-        out.problem = "It holds a " + clean(kind, 20) + " addon: packages hold VanaCore addons, and Ashita or Windower plugins";
+        out.problem = "It holds a " + clean(kind, 20) + " addon: packages hold Tsunagi addons, and Ashita or Windower plugins";
         return false;
     }
     out.name = m.get_string("name");
@@ -580,7 +580,7 @@ bool check_entries(const zipread::Archive& a, Package& out)
         return false;
     }
     if (!has_main) {
-        out.problem = "It has no " + out.name + "\\" + out.name + (out.plugin ? ".dll, the plugin itself" : ".lua, the file VanaCore loads");
+        out.problem = "It has no " + out.name + "\\" + out.name + (out.plugin ? ".dll, the plugin itself" : ".lua, the file Tsunagi loads");
         return false;
     }
     return true;
@@ -612,7 +612,7 @@ std::string packaged_version(const std::wstring& dir)
 void check_plugin_here(const std::wstring& install_dir, Package& out)
 {
     if (exists(folder(install_dir) + L"\\plugins\\vanacore\\" + wide(out.name) + L".dll")) {
-        out.problem = out.name + " comes with VanaCore: a package can't replace it";
+        out.problem = out.name + " comes with Tsunagi: a package can't replace it";
         return;
     }
     const std::wstring dir = plugin_dir(install_dir, out);
@@ -629,7 +629,7 @@ void check_here(const std::wstring& install_dir, Package& out, bool own)
 {
     const std::string shown = out.title.empty() ? out.name : out.title;
     if (!own && !out.plugin && out.dir == "vanacore" && listed(kReserved, lower(out.name))) {
-        out.problem = out.name + " is one of VanaCore's own addons: a package can't replace it";
+        out.problem = out.name + " is one of Tsunagi's own addons: a package can't replace it";
         return;
     }
     if ((out.dir == "ashita" && listed(kReservedAshita, lower(out.name))) ||
@@ -638,7 +638,7 @@ void check_here(const std::wstring& install_dir, Package& out, bool own)
         return;
     }
     if (!out.min_vanacore.empty() && compare_versions(utf8(kVersion), out.min_vanacore) < 0) {
-        out.problem = shown + " needs VanaCore " + out.min_vanacore + " or newer; this is " + utf8(kVersion);
+        out.problem = shown + " needs Tsunagi " + out.min_vanacore + " or newer; this is " + utf8(kVersion);
         return;
     }
     if (out.plugin) {
@@ -696,7 +696,7 @@ bool as_folder(zipread::Archive& a, const Options& o, Package& out)
         root.pop_back();
     for (const std::string_view part : split_path(root))
         if (!root.empty() && !part_problem(part).empty()) {
-            out.problem = "The catalog's folder for it, " + clean(o.root, 120) + ", isn't one VanaCore can read";
+            out.problem = "The catalog's folder for it, " + clean(o.root, 120) + ", isn't one Tsunagi can read";
             return false;
         }
     const std::string prefix = root.empty() ? std::string() : root + "/";
@@ -737,13 +737,13 @@ bool read_package(const std::wstring& install_dir, const std::wstring& path, Pac
     if (o != nullptr) {
         out.dir = framework_dir(o->framework);
         if (out.dir.empty()) {
-            out.problem = "VanaCore doesn't install " + clean(o->framework, 32) + " addons";
+            out.problem = "Tsunagi doesn't install " + clean(o->framework, 32) + " addons";
             return false;
         }
     }
     const bool plain = o != nullptr && !o->name.empty();
     if (plain && !valid_name(o->name)) {
-        out.problem = "Its name, " + clean(o->name, 64) + ", isn't one VanaCore can load";
+        out.problem = "Its name, " + clean(o->name, 64) + ", isn't one Tsunagi can load";
         return false;
     }
     if (plain && !as_folder(a, *o, out))
@@ -758,7 +758,7 @@ bool read_package(const std::wstring& install_dir, const std::wstring& path, Pac
         out.name = only_folder(a); // a zip of the addon's folder, renamed
     if (!valid_name(out.name)) {
         out.problem = out.name.empty() ? "It isn't an addon package: it holds no addon.json or plugin.json and no single folder"
-                                       : "Its name, " + clean(out.name, 64) + ", isn't one VanaCore can load";
+                                       : "Its name, " + clean(out.name, 64) + ", isn't one Tsunagi can load";
         return false;
     }
     // a plugin: addon.json says so, or says nothing and the folder's main file is <name>.dll, with no <name>.lua
@@ -1019,7 +1019,7 @@ bool claim(const std::wstring& path)
 
 const char kInboxReadme[] =
     "Drop an addon or plugin package (a .vcaddon file) in this folder while the game runs, or before you start it:\r\n"
-    "VanaCore shows what's in it and asks whether to install it.\r\n"
+    "Tsunagi shows what's in it and asks whether to install it.\r\n"
     "\r\n"
     "Packages it has offered move to the done folder here.\r\n";
 

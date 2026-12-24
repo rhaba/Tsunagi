@@ -1,4 +1,4 @@
-# Starts several PlayOnlines the way VanaCore App's AUTO START does (app\dll\home_autostart.cpp), without logging in, and
+# Starts several PlayOnlines the way Tsunagi App's AUTO START does (app\dll\home_autostart.cpp), without logging in, and
 # says which came up and stayed up. For a report of a profile that AUTO START "skipped": one PlayOnline of several that
 # never showed a window, with no crash log.
 #
@@ -6,22 +6,22 @@
 #   ... -Count 8 -Gap 1 -Watch 30                                                        more, closer, watched longer
 #   ... -Close                                                                           closes them again after the report
 #
-# Each one is VanaCore.exe --retail --ini <a copy of vanacore.ini with [client] retail.slot=0>, so PlayOnline stops at its
-# member list and nothing logs in. The copies are in %TEMP%\VanaCore\polstart-<n>\, not in VanaCore's folder. The next is
-# started -Gap seconds after the one before has its pol.exe running (or its VanaCore.exe has ended), as the App does it.
-# Run it from a PowerShell that is NOT elevated, as the App is: VanaCore.exe then asks Windows for administrator rights
+# Each one is Tsunagi.exe --retail --ini <a copy of vanacore.ini with [client] retail.slot=0>, so PlayOnline stops at its
+# member list and nothing logs in. The copies are in %TEMP%\Tsunagi\polstart-<n>\, not in Tsunagi's folder. The next is
+# started -Gap seconds after the one before has its pol.exe running (or its Tsunagi.exe has ended), as the App does it.
+# Run it from a PowerShell that is NOT elevated, as the App is: Tsunagi.exe then asks Windows for administrator rights
 # itself, once for each.
 #
 # Through the App itself, with its own AUTO START button:
 #
-#   ... -App                 with VanaCore App closed. Adds -Count profiles "Test 1".. to the App's vanacore.ini, each with
+#   ... -App                 with Tsunagi App closed. Adds -Count profiles "Test 1".. to the App's vanacore.ini, each with
 #                            no PlayOnline slot (no login) and Auto Start on, and takes Auto Start off your own profiles
 #                            meanwhile; then waits for you to open the App and press AUTO START, watches the PlayOnlines
 #                            that come up, reports as above (by profile, from logs\vanacore.log), and once they and the App
 #                            are closed puts your profiles back as they were.
 #   ... -SetupOnly           only adds the test profiles;   ... -Restore   only puts yours back (the App closed for both)
 #
-# The test profiles' files are vanacore.profile-test<n>.ini in VanaCore's folder (the App takes a profile's file from
+# The test profiles' files are vanacore.profile-test<n>.ini in Tsunagi's folder (the App takes a profile's file from
 # there only), copies of vanacore.ini; vanacore.ini as it was is kept beside it as vanacore.ini.before-polstart.
 param(
     [int]$Count = 6,
@@ -37,10 +37,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Dir = (Resolve-Path $Dir).Path
-$exe = Join-Path $Dir 'VanaCore.exe'
+$exe = Join-Path $Dir 'Tsunagi.exe'
 $viaApp = $App -or $SetupOnly -or $Restore
 if (-not $viaApp -and (-not (Test-Path $exe) -or -not (Test-Path (Join-Path $Dir 'VanaCore.Core.dll')))) {
-    Write-Host "VanaCore.exe and VanaCore.Core.dll aren't both in $Dir (-Dir names VanaCore's folder)." -ForegroundColor Red
+    Write-Host "Tsunagi.exe and VanaCore.Core.dll aren't both in $Dir (-Dir names Tsunagi's folder)." -ForegroundColor Red
     exit 2
 }
 if ($Ini -eq '') { $Ini = Join-Path $Dir 'vanacore.ini' }
@@ -79,12 +79,12 @@ function Set-IniValue([string]$file, [string]$section, [string]$key, $value) {
 }
 
 $appIni = Join-Path $Dir 'vanacore.ini'
-$state = Join-Path $env:TEMP 'VanaCore\polstart-app.json'
+$state = Join-Path $env:TEMP 'Tsunagi\polstart-app.json'
 $testFile = '^vanacore\.profile-test\d+\.ini$'
 
 function Test-AppClosed {
     if (@(Get-Process -Name VanaCoreApp -ErrorAction SilentlyContinue).Count -gt 0) {
-        Write-Host 'VanaCore App is open: close it first (it keeps the profiles in memory and writes them back).' -ForegroundColor Red
+        Write-Host 'Tsunagi App is open: close it first (it keeps the profiles in memory and writes them back).' -ForegroundColor Red
         exit 2
     }
 }
@@ -113,7 +113,7 @@ function Restore-App {
 
 function Add-TestProfiles {
     if (-not (Test-Path $appIni)) {
-        Write-Host "$appIni isn't there (-Dir names VanaCore's folder, where VanaCore App keeps its profiles)." -ForegroundColor Red
+        Write-Host "$appIni isn't there (-Dir names Tsunagi's folder, where Tsunagi App keeps its profiles)." -ForegroundColor Red
         exit 2
     }
     if (Test-Path $state) { Restore-App }
@@ -163,7 +163,7 @@ function Watch-App {
     $seen = @()
     $last = -1
     Write-Host ''
-    Write-Host 'Open VanaCore App, pick Retail and press AUTO START. Waiting for the PlayOnlines...' -ForegroundColor Cyan
+    Write-Host 'Open Tsunagi App, pick Retail and press AUTO START. Waiting for the PlayOnlines...' -ForegroundColor Cyan
     while ($true) {
         Start-Sleep -Milliseconds 250
         $ids = Get-PolIds
@@ -187,11 +187,11 @@ function Watch-App {
         }
     }
 
-    # which profile each was: VanaCore.exe's lines name its settings file and the game process it started
+    # which profile each was: Tsunagi.exe's lines name its settings file and the game process it started
     $fileOf = @{}; $polOf = @{}; $lines = Read-LogSince $log $logAt
     foreach ($line in $lines) {
-        if ($line -match '\[(\d+)\] \[VanaCore\.exe\] settings: .*(vanacore\.profile-test(\d+)\.ini) \(--ini\)') { $fileOf[$Matches[1]] = [int]$Matches[3] }
-        elseif ($line -match '\[(\d+)\] \[VanaCore\.exe\] game process (\d+) started') { $polOf[$Matches[1]] = [int]$Matches[2] }
+        if ($line -match '\[(\d+)\] \[Tsunagi\.exe\] settings: .*(vanacore\.profile-test(\d+)\.ini) \(--ini\)') { $fileOf[$Matches[1]] = [int]$Matches[3] }
+        elseif ($line -match '\[(\d+)\] \[Tsunagi\.exe\] game process (\d+) started') { $polOf[$Matches[1]] = [int]$Matches[2] }
     }
     $failed = 0
     Write-Host ''
@@ -208,9 +208,9 @@ function Watch-App {
             $pols = @($launchers | Where-Object { $polOf.ContainsKey($_) } | ForEach-Object { $polOf[$_] })
             $ok = $false
             if ($launchers.Count -eq 0) {
-                $text = 'the App never started a VanaCore.exe for it'
+                $text = 'the App never started a Tsunagi.exe for it'
             } elseif ($pols.Count -eq 0) {
-                $text = 'VanaCore.exe started, but no PlayOnline'
+                $text = 'Tsunagi.exe started, but no PlayOnline'
             } else {
                 $text = ''
                 foreach ($pol in $pols) {
@@ -249,7 +249,7 @@ function Watch-App {
     if ($Close) {
         foreach ($one in $seen) { try { Stop-Process -Id $one.Pol -Force -ErrorAction Stop } catch { } }
     }
-    Write-Host 'Close the PlayOnlines (and VanaCore App, if it is still open): your profiles go back once they are closed.' -ForegroundColor Cyan
+    Write-Host 'Close the PlayOnlines (and Tsunagi App, if it is still open): your profiles go back once they are closed.' -ForegroundColor Cyan
     while ($true) {
         $ids = Get-PolIds
         $open = @($seen | Where-Object { $ids -contains $_.Pol }).Count + @(Get-Process -Name VanaCoreApp -ErrorAction SilentlyContinue).Count
@@ -268,7 +268,7 @@ if ($viaApp) {
     }
     Add-TestProfiles
     if ($SetupOnly) {
-        Write-Host 'Open VanaCore App to see them. Put yours back with -Restore, the App and the PlayOnlines closed.'
+        Write-Host 'Open Tsunagi App to see them. Put yours back with -Restore, the App and the PlayOnlines closed.'
         exit 0
     }
     $failed = Watch-App
@@ -276,10 +276,10 @@ if ($viaApp) {
     exit 0
 }
 
-# --- without the App: VanaCore.exe started from here, as the App starts it ---------------------------------------------
+# --- without the App: Tsunagi.exe started from here, as the App starts it ---------------------------------------------
 
 # The settings files: copies with the login off
-$folder = Join-Path $env:TEMP ("VanaCore\polstart-" + $PID)
+$folder = Join-Path $env:TEMP ("Tsunagi\polstart-" + $PID)
 New-Item -ItemType Directory -Force $folder | Out-Null
 $files = @()
 foreach ($n in 1..$Count) {
@@ -287,7 +287,7 @@ foreach ($n in 1..$Count) {
     if (Test-Path $Ini) {
         Copy-Item $Ini $file -Force
     } else {
-        [IO.File]::WriteAllText($file, "[client]`r`n", [Text.Encoding]::Unicode) # (UTF-16, as VanaCore writes it)
+        [IO.File]::WriteAllText($file, "[client]`r`n", [Text.Encoding]::Unicode) # (UTF-16, as Tsunagi writes it)
     }
     [PolStart.Native]::WritePrivateProfileStringW('client', 'retail.slot', '0', $file) | Out-Null
     $files += $file
@@ -296,7 +296,7 @@ foreach ($n in 1..$Count) {
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $elevated = (New-Object Security.Principal.WindowsPrincipal $identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $already = Get-PolIds
-Write-Host "VanaCore:  $Dir"
+Write-Host "Tsunagi:  $Dir"
 Write-Host "Settings:  copies of $Ini in $folder ([client] retail.slot=0)"
 Write-Host ("Starting $Count PlayOnlines, $Gap s apart" + $(if ($elevated) { ' (this PowerShell is elevated: the App is not)' } else { '' }) +
             $(if ($already.Count -gt 0) { "; $($already.Count) pol.exe running already, left alone" } else { '' }))
@@ -325,7 +325,7 @@ foreach ($n in 1..$Count) {
     while ($true) {
         $new = @(Get-PolIds | Where-Object { $before -notcontains $_ })
         if ($new.Count -eq 0 -and $process.HasExited) {
-            $new = @(Get-PolIds | Where-Object { $before -notcontains $_ }) # (it came up just as VanaCore.exe ended)
+            $new = @(Get-PolIds | Where-Object { $before -notcontains $_ }) # (it came up just as Tsunagi.exe ended)
         }
         if ($new.Count -gt 0) {
             $run.Pol = $new[0]
@@ -334,7 +334,7 @@ foreach ($n in 1..$Count) {
         }
         if ($process.HasExited) {
             $run.Exit = $process.ExitCode
-            if ($run.Exit -eq 0) { $run.Note = 'its pol.exe came and went before it was seen' } else { $run.Note = "VanaCore.exe stopped, exit code $($run.Exit)" }
+            if ($run.Exit -eq 0) { $run.Note = 'its pol.exe came and went before it was seen' } else { $run.Note = "Tsunagi.exe stopped, exit code $($run.Exit)" }
             break
         }
         if ($clock.ElapsedMilliseconds - $started -ge 180000) {
@@ -385,7 +385,7 @@ foreach ($run in $runs) {
     }
     $ok = $run.Pol -ne 0 -and $run.Gone -lt 0 -and $window
     if (-not $ok) { $failed++ }
-    Write-Host ("#{0}  VanaCore.exe {1,-6} pol.exe {2,-6} {3}" -f $run.N, $run.Launcher, $(if ($run.Pol -ne 0) { $run.Pol } else { '-' }), $state) -ForegroundColor $(if ($ok) { 'Green' } else { 'Red' })
+    Write-Host ("#{0}  Tsunagi.exe {1,-6} pol.exe {2,-6} {3}" -f $run.N, $run.Launcher, $(if ($run.Pol -ne 0) { $run.Pol } else { '-' }), $state) -ForegroundColor $(if ($ok) { 'Green' } else { 'Red' })
     if (-not $ok -and (Test-Path $log)) {
         $ids = @($run.Launcher)
         if ($run.Pol -ne 0) { $ids += $run.Pol }

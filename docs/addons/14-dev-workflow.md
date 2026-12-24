@@ -35,7 +35,7 @@ set a flag and watch what changes.
 
 ## The MCP server
 
-With `[mcp] enabled=1` in `vanacore.ini` (the /vana window's **Client > AI MCP**), VanaCore runs an MCP server inside
+With `[mcp] enabled=1` in `vanacore.ini` (the /vana window's **Client > AI MCP**), Tsunagi runs an MCP server inside
 the game at `http://127.0.0.1:47800/mcp`, so an AI tool on this machine (Claude Code: `claude mcp add --transport http
 vanacore http://127.0.0.1:47800/mcp`) works in the live game: it reads the character, party and entities, dumps
 packets and the chat log, runs commands and Lua, reads and writes memory, disassembles, scans for patterns and values,
@@ -43,15 +43,15 @@ sets hardware watchpoints, and takes screenshots.
 
 Its `lua` tool runs in a state of its own (the `mcp` addon), with the whole of `vana` and the FFI, so you can try an API
 call or a memory read before writing it into your addon. To run code inside *your* addon from there, use its
-`run_command` tool with `/addon exec <name> <lua>`. The VanaCore README's MCP section lists every tool.
+`run_command` tool with `/addon exec <name> <lua>`. The Tsunagi README's MCP section lists every tool.
 
 ## Logs
 
-`logs\vanacore.log` next to `VanaCore.exe` has, for addons:
+`logs\vanacore.log` next to `Tsunagi.exe` has, for addons:
 
 - `Addons: loading ...`, `loaded ...`, `unloaded ...`, each with the kind.
 - Every error, with its traceback: `Addons: <name>: <event>: <message>` and the stack.
-- `Addons: <name> listens for the '<event>' event, which VanaCore doesn't raise yet`: a misspelled event name.
+- `Addons: <name> listens for the '<event>' event, which Tsunagi doesn't raise yet`: a misspelled event name.
 - What you write with `vana.log(...)`, as `<name>: ...`.
 - `ImGui: check failed ...` and `ImGui: fixed at the frame's end ...`: ImGui misuse, logged once each.
 
@@ -64,7 +64,7 @@ keeps running. The same error again isn't repeated in the chat. The rest of the 
 run, and so do other addons'.
 
 **Five seconds of errors unload the addon.** An error that repeats on every frame (a `nil` in a `present` handler) for
-5 seconds in a row means the addon is broken, and VanaCore unloads it with the reason in the chat
+5 seconds in a row means the addon is broken, and Tsunagi unloads it with the reason in the chat
 (`5 seconds of errors, the last: ...`). Bursts shorter than that are left alone: some addons fail for a moment as they
 start.
 
@@ -76,7 +76,7 @@ game ends. What it made through `vana` is removed as usual. The game goes on; fi
 
 ## The addon window: `/vana stats`
 
-`/vana stats` opens VanaCore's statistics window. Its addons section lists each loaded addon with the time its events
+`/vana stats` opens Tsunagi's statistics window. Its addons section lists each loaded addon with the time its events
 take per frame, its Lua memory, how many errors it has reported, and which kinds of event it listens for (packets,
 chat text, mouse, keys). Pick one for its pane:
 
@@ -113,7 +113,7 @@ The report has:
 - **Its calls by event**: calls, calls a second, total, a frame, average and slowest, and how many took over 1 and 5 ms.
 - **Its slowest calls**: when, in which event, and its Lua memory over each (a drop: its garbage collector ran).
 - **The game's frames**: the frame rate, the average, median, 95% and 99% (the 1% low) frame times, the average frame's
-  parts (the game's Direct3D, its sleeps, VanaCore, the frame rate limit, Present, the rest), and the 15 slowest frames,
+  parts (the game's Direct3D, its sleeps, Tsunagi, the frame rate limit, Present, the rest), and the 15 slowest frames,
   each with the addon's time in it and its slowest call.
 - **Every addon's Lua**, for comparison: calls, time a frame and share, slowest call, most in one frame.
 - **Its Lua profile** (LuaJIT's `jit.profile`, as /vana stats' Start profiling): the share compiled, interpreted, in C,
@@ -137,7 +137,7 @@ While it runs, every addon's calls and the frames' parts are timed, which costs 
 
 ## Testing outside the game
 
-`tools\luatest\run.cmd` in the VanaCore repository runs Lua tests with the same LuaJIT VanaCore builds in, on the real
+`tools\luatest\run.cmd` in the Tsunagi repository runs Lua tests with the same LuaJIT Tsunagi builds in, on the real
 `vana.lua` and `settings.lua` with stand-ins for the native functions. `settings_test.lua` is the model: pure Lua that
 doesn't touch the game can be tested that way. Anything that reads the game runs in the game.
 
@@ -147,16 +147,16 @@ doesn't touch the game can be tested that way. Anything that reads the game runs
   `/vana help <addon>` and the Addons page show it.
 - **`addon.desc`, `addon.version`, `addon.author`, `addon.link`.** Shown in `/addon info` and the Addons list; the
   link opens with `/addon link <name>`.
-- **Check for what you need.** `vana.gameui ~= nil`, `vana.binds ~= nil`: an addon that says "needs a newer VanaCore"
+- **Check for what you need.** `vana.gameui ~= nil`, `vana.binds ~= nil`: an addon that says "needs a newer Tsunagi"
   beats one that errors. `vana.version` is text; compare parts, not strings.
 - **Don't leave things behind.** Binds you added, memory you patched, tasks that loop: undo them in `unload`. Boxes,
-  ImGui windows, game interface changes and settings are VanaCore's to clean up.
+  ImGui windows, game interface changes and settings are Tsunagi's to clean up.
 - **Don't act on the player's behalf without being asked.** Sending commands or packets automatically is the server's
   business to allow. A command that does one thing the player asked for is an addon; one that plays is a bot.
 - **Keep per-frame work small.** `present` runs 60 times a second. Read `vana.game.party()` when something changed,
   not every frame, or every few frames; compare before setting a text box's text; don't walk 2,304 entities a frame.
 
-## For VanaCore developers
+## For Tsunagi developers
 
 The native API is `src/core/lua_api.cpp` (every `vana.*` function the DLL provides), `src/core/lua/vana.lua` (events,
 tasks, `print`, the `vana.gameui` wrappers) and `src/core/lua/settings.lua` (`vana.settings`, `vana.json`), both Lua

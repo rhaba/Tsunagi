@@ -60,7 +60,7 @@ std::string lower(std::string_view text)
 
 void say(std::string_view text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + std::string(text), "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + std::string(text), "Tsunagi");
 }
 
 void say_error(std::string_view text)
@@ -75,9 +75,9 @@ struct Refused {
 };
 constexpr Refused kRefused[] = {
     // Ashita's own Lua host.
-    {"addons", "it's Ashita's own addon host; VanaCore runs Ashita addons itself (/addon load <name>)"},
+    {"addons", "it's Ashita's own addon host; Tsunagi runs Ashita addons itself (/addon load <name>)"},
     // Finds what to hook by reading an offset out of Ashita's own packet hook code.
-    {"sequencer", "it patches Ashita's own packet code, which VanaCore doesn't have"},
+    {"sequencer", "it patches Ashita's own packet code, which Tsunagi doesn't have"},
 };
 
 const Source* source_named(std::string_view word)
@@ -190,7 +190,7 @@ void tell_notice(const std::string& name)
         return;
     g_told.push_back(name);
     say(std::string("(") + details.source->label + " Plugin) " + details.display + ": " + notice->second);
-    log::write(L"Plugins: %hs repeats a VanaCore feature: %hs", details.display.c_str(), notice->second.c_str());
+    log::write(L"Plugins: %hs repeats a Tsunagi feature: %hs", details.display.c_str(), notice->second.c_str());
 }
 
 } // namespace
@@ -279,7 +279,7 @@ bool load(const std::string& name_in, const std::string& kind, const std::string
         }
     }
     log::write(L"Plugins: loading %hs (%hs plugin%hs)", path.c_str(), source->label,
-               folder == kShippedFolder ? ", shipped with VanaCore" : "");
+               folder == kShippedFolder ? ", shipped with Tsunagi" : "");
     // The game's timing as the game had it before TrueFPS looks at it (it finds its call sites by the game's own code)
     if (!is_windower && name == kTrueFps) {
         framepacing::step_aside();

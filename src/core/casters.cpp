@@ -318,7 +318,7 @@ void seek_end(std::uintptr_t renderer, const float* camera)
     std::memcpy(reinterpret_cast<float*>(renderer + kCameraEye), camera, 3 * sizeof(float));
     if (g_faulted)
         log::write(L"Graphics: the game's renderer faulted drawing a piece of the zone round you for the sun's shadows; that's off "
-                   L"until VanaCore starts again ([graphics.effects] sun_seek)");
+                   L"until Tsunagi starts again ([graphics.effects] sun_seek)");
 }
 
 // The slot's pieces within `reach` of `at` (a tall one from farther: its rise times `stretch` past that), from where the round got

@@ -347,7 +347,7 @@ net::Owner push(lua_State* L)
     static bool agent_set = false;
     if (!agent_set) {
         agent_set = true;
-        net::set_user_agent(std::wstring(L"VanaCore/") + kVersion);
+        net::set_user_agent(std::wstring(L"Tsunagi/") + kVersion);
     }
 
     auto* mailbox = static_cast<Mailbox*>(lua_newuserdata(L, sizeof(Mailbox)));

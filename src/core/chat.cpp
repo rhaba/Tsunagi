@@ -499,7 +499,7 @@ short __fastcall jump_tag_hook(void* data, void* edx, int cursor, int key)
 {
     short rows_result = 0;
     if (itemlist::jump_tag(data, cursor, key, g_jump_tag, rows_result)) { // a list VanaCore gave rows past the game's ten
-        menulog::key_step(data, cursor, key, rows_result, "VanaCore's list rows, items.rows");
+        menulog::key_step(data, cursor, key, rows_result, "Tsunagi's list rows, items.rows");
         return rows_result;
     }
     const auto from = static_cast<short>(cursor);
@@ -509,11 +509,11 @@ short __fastcall jump_tag_hook(void* data, void* edx, int cursor, int key)
         if (step != 0) {
             const int to = from + step;
             const auto result = static_cast<short>(to < 1 || to > g_menu_want ? from : to); // the edge: the list scrolls
-            menulog::key_step(data, cursor, key, result, "VanaCore's selection menu rows, menu.rows");
+            menulog::key_step(data, cursor, key, result, "Tsunagi's selection menu rows, menu.rows");
             return result;
         }
         if (from > kMenuRowsDefault) {
-            menulog::key_step(data, cursor, key, from, "VanaCore's selection menu rows, menu.rows: Left and Right stay");
+            menulog::key_step(data, cursor, key, from, "Tsunagi's selection menu rows, menu.rows: Left and Right stay");
             return from; // Left and Right stay where they are
         }
     }
@@ -2686,7 +2686,7 @@ void hold_timestamp()
         return;
     held = g_stamps ? 1 : 0;
     if (g_stamps)
-        addons::hold("timestamp", "VanaCore is adding timestamps to the chat log (/vana > Interface > Chat > Timestamps); "
+        addons::hold("timestamp", "Tsunagi is adding timestamps to the chat log (/vana > Interface > Chat > Timestamps); "
                                   "it loads again when they're off");
     else
         addons::release("timestamp");

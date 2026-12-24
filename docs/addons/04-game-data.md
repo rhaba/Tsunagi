@@ -23,7 +23,7 @@ local name, id = vana.game.character()   -- 'Vekien', 12345678; nil before login
 ```lua
 local s = vana.game.server()
 s.name   -- 'CatsEyeXI': the server's own name, as its lobby gives it (the world the character list shows)
-s.host   -- 'server.catseyexi.com': the address VanaCore was given for it, in lower case
+s.host   -- 'server.catseyexi.com': the address Tsunagi was given for it, in lower case
 s.retail -- true for PlayOnline as installed, else false
 ```
 
@@ -196,7 +196,7 @@ local ls = vana.game.linkshell(1)   -- the linkshell; vana.game.linkshell(2) is 
 | `rank`, `color`, `id` | From the pearl equipped for it in the inventory: 1 linkshell, 2 pearlsack, 3 linkpearl; the colour word; the linkshell's id |
 | `item`, `item_id` | The pearl's inventory index and item id (513 linkshell, 514 pearlsack, 515 linkpearl) |
 
-The game has no readable copy of a linkshell's name, so VanaCore keeps the server's message packets per slot (they go at
+The game has no readable copy of a linkshell's name, so Tsunagi keeps the server's message packets per slot (they go at
 logout) and reads the equipped pearls' names out of their extra data; a slot with no message yet still has its pearl's
 fields. `slot` is optional (1 by default). Without a pearl equipped for the slot, `rank`, `color`, `id`, `item` and
 `item_id` are left out; without a message, `message`, `poster`, `time` and the three levels are. The `linkshell change` event (Windower layer) and chat mode 6 / 213 lines come from the same linkshells.
@@ -284,7 +284,7 @@ local n = vana.game.entity_count()   -- how many slots there are (2304)
 | `pet_index` | Its pet's index |
 | `render_flags`, `name_flags` | The game's flag words; `render_flags` bit `0x200` is set while it can be targeted |
 | `valid_target` | That bit as a boolean |
-| `name_x`, `name_top`, `name_bottom` | Where its name over its head is on the screen, in the interface's pixels (`vana.ui.screen`'s): its place across (the name is centred on it) and the letters' top and bottom as the game drew them in the last moments, so it follows a tall hat or a big monster. Left out (`nil`) while its name isn't drawn: too far, or hidden by the nameplates settings. The same as [`vana.world.name_at`](18-widgets.md#where-a-name-is-vanaworldname_at). VanaCore 0.8.224 or later |
+| `name_x`, `name_top`, `name_bottom` | Where its name over its head is on the screen, in the interface's pixels (`vana.ui.screen`'s): its place across (the name is centred on it) and the letters' top and bottom as the game drew them in the last moments, so it follows a tall hat or a big monster. Left out (`nil`) while its name isn't drawn: too far, or hidden by the nameplates settings. The same as [`vana.world.name_at`](18-widgets.md#where-a-name-is-vanaworldname_at). Tsunagi 0.8.224 or later |
 | `models` | `[1..9]`: hair, head, body, hands, legs, feet, main, sub, ranged |
 | `distance_yalms` | The square root of `distance` |
 | `is_pc`, `is_npc`, `is_monster`, `is_self` | `spawn_flags`' bits `0x01`, `0x02`, `0x10`, and `0x0D` (the local player) as booleans |
@@ -311,7 +311,7 @@ first by index when two share it); it looks at every slot's name alone, a few mi
 
 The game has a maximum HP and MP for **you** only. For a party or alliance member the server sends the current value and its
 percent, and for any other entity (a monster you have targeted) only the percent: the game has no number for it to read, so
-there is none to give. VanaCore does for the members what an addon would otherwise do for itself: it samples the party every
+there is none to give. Tsunagi does for the members what an addon would otherwise do for itself: it samples the party every
 frame and works the maximum out, once, for every addon and plugin.
 
 | Field | What |
@@ -329,8 +329,8 @@ Someone who leaves the party starts again when they come back.
 
 #### Asking the server (monsters too)
 
-A monster's maximum HP is nowhere in the game, so VanaCore can only get it from the server. CatsEyeXI's server answers a
-request for it (its "VanaCore modules": `entity max HP`, packet `0x1A7`), by server id:
+A monster's maximum HP is nowhere in the game, so Tsunagi can only get it from the server. CatsEyeXI's server answers a
+request for it (its "Tsunagi modules": `entity max HP`, packet `0x1A7`), by server id:
 
 `vana.game.request_max_hp(ids, callback)` — `ids` is a server id or a list of up to 8. Returns `true` when the request is
 sent, or `false` and why (not in the game yet, more than 8 ids, too many requests waiting). `callback(answers)` is called
@@ -594,7 +594,7 @@ kept: `vana.packets.last(true, 0x00A)` is the login or zone-in packet, `vana.pac
 ## Static game data: `vana.gamedata`
 
 Everything above is read from the running game and is only ids: a buff is `33`, a spell `4`, an item `26963`. The
-names, descriptions, costs and the rest live in the game's DAT files and in the server, so VanaCore ships them as Lua
+names, descriptions, costs and the rest live in the game's DAT files and in the server, so Tsunagi ships them as Lua
 tables, generated from both (`tools/gen_gamedata.py` in CatsEyeXI's [CatsAndBoats/dats](https://github.com/CatsAndBoats/dats) repository, from the DATs through
 xi-tools and CatsEyeXI's server SQL), under `addons\vanacore\libs\gamedata\`. Nothing is read from the game for these.
 
@@ -659,12 +659,12 @@ To regenerate after a DAT or server change, from the dats repository with xi-too
 install, and retail's as `FFXI_RETAIL_DIR`):
 
 ```
-<xi-tools>\.venv\Scripts\python.exe tools\gen_gamedata.py --out <VanaCore>\addons\vanacore\libs\gamedata [--only spells,items]
+<xi-tools>\.venv\Scripts\python.exe tools\gen_gamedata.py --out <Tsunagi>\addons\vanacore\libs\gamedata [--only spells,items]
 ```
 
 ## An item's stats: `vana.gamedata.item_stats`
 
-What an item gives, as VanaCore's Equipment window counts it (`[client] equip.stats`), from CatsEyeXI's own data:
+What an item gives, as Tsunagi's Equipment window counts it (`[client] equip.stats`), from CatsEyeXI's own data:
 
 ```lua
 local s, why = vana.gamedata.item_stats(27537)        -- by id; nil and why while the data isn't read
@@ -688,9 +688,9 @@ server's). `vana.gamedata.items[id].mods` is the server's as the items tables we
 | Field | |
 |-------|-|
 | `id`, `name` | The item, its name as the DATs have it |
-| `description` | Its description as VanaCore reads its numbers: ASCII, element icons as their names |
+| `description` | Its description as Tsunagi reads its numbers: ASCII, element icons as their names |
 | `source` | Where `mods` came from: `'server'` (its description is the one the data was made with), `'description'` (changed since, or new: its numbers over the server's), `'unread'` (the DATs couldn't be read: the server's alone) |
-| `mods` | `{ NAME = value }`: what VanaCore counts, by the server's modifier names (`modifier.h`), in the server's units |
+| `mods` | `{ NAME = value }`: what Tsunagi counts, by the server's modifier names (`modifier.h`), in the server's units |
 | `server` | `{ NAME = value }`: the server's alone (`equip_mods.json`), to compare |
 | `latents` | `{ { mod, value, condition, param }, ... }`: `condition` is the server's `LATENT` (`latent_effect.h`), `param` its parameter. Left out when it has none |
 | `sets` | Each gear set it's in: `{ items, least, most, bonuses }`. `items` the set's item ids; `bonuses` `{ NAME = { for least pieces, least + 1, ... } }`, up to `most`. Left out when it's in none |

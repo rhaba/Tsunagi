@@ -1,4 +1,4 @@
-LIBRARY VanaCoreApp
+LIBRARY TsunagiApp
 EXPORTS
     VanaCoreAppApi
     VanaCoreAppRun

@@ -63,7 +63,7 @@ std::string lower(std::string_view text)
 
 void say(const std::string& text, bool error)
 {
-    chat::write(chat::kDefaultMode, chat::header() + (error ? chat::colour(chat::kError, text) : text), "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + (error ? chat::colour(chat::kError, text) : text), "Tsunagi");
 }
 
 int dik_of(const std::string& name)

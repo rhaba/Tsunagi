@@ -34,7 +34,7 @@ bool find(HMODULE game)
     // each pair a left-and-top (right-and-bottom) the code reads as one
     if (at == 0 || operand(at + kTopAt) != operand(at + kLeftAt) + 1 ||
         operand(at + kBottomAt) != operand(at + kRightAt) + 1) {
-        log::write(L"Interface: the game's interface area wasn't found in FFXiMain.dll: VanaCore's text over its windows "
+        log::write(L"Interface: the game's interface area wasn't found in FFXiMain.dll: Tsunagi's text over its windows "
                    L"(items.count.font=sharp, network.icon=dot) isn't drawn");
         return false;
     }

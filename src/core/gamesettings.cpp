@@ -164,7 +164,7 @@ std::uintptr_t call_target(std::uintptr_t call)
 
 void say_failed(const wchar_t* what)
 {
-    log::write(L"Game settings: the game's Gameplay window isn't the one VanaCore knows (%ls): it's left as it is "
+    log::write(L"Game settings: the game's Gameplay window isn't the one Tsunagi knows (%ls): it's left as it is "
                L"([client] gamesettings.extended)",
                what);
     g_failed = true;
@@ -591,7 +591,7 @@ void put_in(const Layouts& found)
     list_call(g_menus->sheet_add, g_menus->sheets, g_sheet);
     g_sheet_in = sheet_listed();
     if (!g_sheet_in) {
-        say_failed(L"VanaCore's sheet wasn't taken");
+        say_failed(L"Tsunagi's sheet wasn't taken");
         return;
     }
     list_call(g_menus->layout_remove, g_menus->manager, kPage);

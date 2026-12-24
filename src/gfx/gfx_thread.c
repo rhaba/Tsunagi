@@ -92,7 +92,7 @@ static const char* const WAIT_NAME[W_COUNT] = { "init", "set_vsync", "adapter_na
     "tex_create", "tex_upload", "tex_upload_rect", "tex_read", "scene_snapshot", "scene_snapshot2", "scene_shot", "scene_mirror",
     "scene_rt_geometry", "scene_snow_prints", "sun_record", "work_part", "dlss_set", "dlss_framegen", "wait_progress",
     "trace_dump", "finish", "set_sync_pipelines", "failures", "shutdown", "present_backdrops", "a call too big for the ring",
-    "VanaCore's own calls", "a static buffer written" };
+    "Tsunagi's own calls", "a static buffer written" };
 
 typedef struct Rec
 {

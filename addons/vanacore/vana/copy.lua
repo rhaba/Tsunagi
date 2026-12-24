@@ -51,7 +51,7 @@ local function clock()
 end
 
 local function say(text)
-    print('VanaCore: ' .. text)
+    print('Tsunagi: ' .. text)
 end
 
 -------------------------------------------------------------------------------
@@ -467,7 +467,7 @@ end
 local function tick()
     local now = clock()
     if asking ~= nil and now - asking.at > ASK_WAIT then
-        say(asking.main .. " didn't answer (its game needs this VanaCore's vana addon too: /addon reload vana there).")
+        say(asking.main .. " didn't answer (its game needs this Tsunagi's vana addon too: /addon reload vana there).")
         asking = nil
     end
     if job == nil then
@@ -537,7 +537,7 @@ local function take(kind, path)
         local f = split(line)
         if first then
             if f[1] ~= FORMAT then
-                say("what was sent is from a VanaCore this one can't read: update both.")
+                say("what was sent is from a Tsunagi this one can't read: update both.")
                 return
             end
             first = false

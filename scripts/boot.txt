@@ -1,6 +1,6 @@
 ##########################################################################
 #
-# VanaCore boot script
+# Tsunagi boot script
 #
 # Runs when the game starts (on its first frame, at the title screen).
 #
@@ -27,6 +27,6 @@
 # /addon load distanceplus
 # /addon load tparty
 
-# VanaCore's own addons (the /vana window, keybinds and VanaStore load by themselves)
+# Tsunagi's own addons (the /vana window, keybinds and VanaStore load by themselves)
 /addon load freecam vanacore
 /addon load loadscreen vanacore

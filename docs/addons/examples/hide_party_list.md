@@ -4,7 +4,7 @@ For addons with their own party list, like XIUI: the game's party list and the a
 yours can take their place. The party itself doesn't change. The game still keeps it, targeting a member works as
 before, and your addon reads the members as usual.
 
-This example is an **Ashita** addon, because that's what XIUI is. The same calls work from VanaCore and Windower
+This example is an **Ashita** addon, because that's what XIUI is. The same calls work from Tsunagi and Windower
 addons.
 
 ## 1. The folder
@@ -28,7 +28,7 @@ addon.desc    = 'A party list of its own.'
 require('common')
 
 ashita.events.register('load', 'mypartylist_load', function ()
-    -- VanaCore only: real Ashita has no `vana`, and there the game's lists simply stay
+    -- Tsunagi only: real Ashita has no `vana`, and there the game's lists simply stay
     if vana ~= nil and vana.gameui ~= nil then
         vana.gameui.hide('party_list')
         vana.gameui.hide('alliance_lists')
@@ -45,11 +45,11 @@ ashita.events.register('d3d_present', 'mypartylist_present', function ()
 end)
 ```
 
-The `if vana ~= nil and vana.gameui ~= nil` check is all it takes for one file to work in both VanaCore and Ashita.
+The `if vana ~= nil and vana.gameui ~= nil` check is all it takes for one file to work in both Tsunagi and Ashita.
 
 ## 3. Say what it changes
 
-In your README: "On VanaCore, hides the game's party list and alliance lists: mypartylist draws its own in their
+In your README: "On Tsunagi, hides the game's party list and alliance lists: mypartylist draws its own in their
 place."
 
 ## Good to know

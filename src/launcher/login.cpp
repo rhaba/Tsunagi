@@ -438,15 +438,15 @@ Outcome outcome_of(Code code, const Request& request, const Version& version, st
         message = L"This account is already logged in.";
         return Outcome::Refused;
     case Code::VersionUnsupported:
-        message = L"The server doesn't support this VanaCore's login (xiloader " + std::to_wstring(version[0]) + L"." +
-                  std::to_wstring(version[1]) + L"). Update VanaCore.";
+        message = L"The server doesn't support this Tsunagi's login (xiloader " + std::to_wstring(version[0]) + L"." +
+                  std::to_wstring(version[1]) + L"). Update Tsunagi.";
         return Outcome::Refused;
     case Code::TrustRefused:
         message = L"The server no longer trusts this computer for the account (the trust ran out, or was taken "
                   L"back): the one-time password is needed.";
         return Outcome::Refused;
     case Code::LaunchTokenRefused:
-        message = L"The server's sign-in ran out or was already used. Start the game again from the VanaCore App to sign in "
+        message = L"The server's sign-in ran out or was already used. Start the game again from the Tsunagi App to sign in "
                   L"again.";
         return Outcome::Refused;
     case Code::Created:

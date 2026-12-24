@@ -1,17 +1,17 @@
-// The label that slides into the top-left corner as the game starts: "VANACORE" in a bright blue that runs light to deep
+// The label that slides into the top-left corner as the game starts: "TSUNAGI" in a bright blue that runs light to deep
 // from left to right, a little spaced, then its version in a light yellow, both in Segoe UI Bold (Tahoma where Windows
 // hasn't it: Wine), set end to end as one line. font.size and font.outline size and edge it, font.background is one box
 // behind both; font.family, font.bold, font.italic and font.color are the FPS counter's. overlay.cpp includes this inside
 // its unnamed namespace, after g_style, g_label and background_argb, whose names it uses. It is no file of its own.
 #pragma once
 
-constexpr wchar_t kLabelName[] = L"VANACORE";
+constexpr wchar_t kLabelName[] = L"TSUNAGI";
 constexpr wchar_t kLabelFamily[] = L"Segoe UI"; // Windows' own since Vista
 constexpr wchar_t kLabelFallback[] = L"Tahoma"; // Wine's stand-in, and every Windows'
 constexpr float kLabelBlue[2][3] = {{120.0f, 240.0f, 255.0f}, {40.0f, 150.0f, 255.0f}}; // #78F0FF to #2896FF
 constexpr float kLabelYellow[3] = {255.0f, 241.0f, 166.0f};                            // #FFF1A6
 
-text::Sprite g_label_version; // the version, after g_label's "VANACORE"
+text::Sprite g_label_version; // the version, after g_label's "TSUNAGI"
 bool g_label_font = false;    // Segoe UI is there (pick_label_font)
 
 // Segoe UI if Windows has it (Wine hasn't, and would put a font of its own choosing in its place), else Tahoma

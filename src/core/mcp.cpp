@@ -327,12 +327,12 @@ int check(const Request& request)
 // ---- JSON-RPC and MCP ------------------------------------------------------------------------
 
 const char kInstructions[] =
-    "A live view into a running Final Fantasy XI client, from inside its process (32-bit), through VanaCore "
+    "A live view into a running Final Fantasy XI client, from inside its process (32-bit), through Tsunagi "
     "(CatsEyeXI's client framework).\n"
     "Addresses: every address argument is an expression. Numbers are hex (0x optional; #123 is decimal); a module's "
     "name is its base (FFXiMain.dll or FFXiMain); + - * and ( ); [expr] reads a 32-bit pointer; ghidra(0x10123456) "
     "turns an address from a disassembly of the module's file (Ghidra, IDA: the file's preferred base) into where it's "
-    "loaded now; entities, party, player and target are the game structures VanaCore found. Example: "
+    "loaded now; entities, party, player and target are the game structures Tsunagi found. Example: "
     "[[FFXiMain.dll+0x4A1234]+0x10]+4. Results name addresses as module+offset, with the file's address (VA) beside "
     "them.\n"
     "Reverse engineering: search_memory for a string or value, find_references to it, then disassemble around the "
@@ -417,7 +417,7 @@ json::Value handle(const json::Value& message, std::string& new_session)
         result["protocolVersion"] = known_version(asked) ? asked : std::string("2025-06-18");
         result["capabilities"]["tools"]["listChanged"] = false;
         result["serverInfo"]["name"] = "vanacore";
-        result["serverInfo"]["title"] = "VanaCore (FFXI client)";
+        result["serverInfo"]["title"] = "Tsunagi (FFXI client)";
         result["serverInfo"]["version"] = narrow(kVersion);
         Session session;
         session.client = "a client";

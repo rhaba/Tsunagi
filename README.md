@@ -1,39 +1,23 @@
 <p align="center">
-  <img src="assets/banner.png" alt="VanaCore" width="640">
+  <img src="assets/banner.png" alt="Tsunagi" width="640">
 </p>
 
 <p align="center">
-  <b>A modern launcher and client for FINAL FANTASY XI.</b>
+  <b>A launcher and client for FINAL FANTASY XI, based on <a href="https://github.com/CatsAndBoats/VanaCore">VanaCore</a>.</b>
 </p>
 
-<p align="center">
-  <a href="https://github.com/CatsAndBoats/VanaCore/releases/latest"><img src="https://img.shields.io/github/v/release/CatsAndBoats/VanaCore?label=version&color=2454eb" alt="Version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-2454eb" alt="Licence: GPL-3.0-or-later"></a>
-  <a href="https://github.com/CatsAndBoats/VanaCore/releases"><img src="https://img.shields.io/github/downloads/CatsAndBoats/VanaCore/total?color=2454eb" alt="Downloads"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/CatsAndBoats/VanaCore/releases/latest"><img src="assets/download.png" alt="Download VanaCore" width="280"></a>
-</p>
+> **Tsunagi is a modified version of VanaCore**, by [Vekien](https://github.com/vekien) and
+> [Carver](https://github.com/CarverXI). It isn't VanaCore, and they neither make nor endorse it: please bring problems
+> with Tsunagi here, not to them. There is no release to download yet; see [Building](#building).
 
 ## About
 
-VanaCore makes FINAL FANTASY XI look and run like a modern game: a new renderer, upscaling and frame generation, an
+Tsunagi makes FINAL FANTASY XI look and run like a modern game: a new renderer, upscaling and frame generation, an
 interface you can lay out your way, fixes to the base game, and a powerful addon API. Everything is set in game from
 the **/vana** window.
 
-VanaCore is fully open source under the [GPL v3](LICENSE): free to use, study, change and share, as long as what you
+Tsunagi is fully open source under the [GPL v3](LICENSE): free to use, study, change and share, as long as what you
 share stays open source too.
-
-## Retail & Private Servers
-
-<p align="center">
-  <a href="https://github.com/CatsAndBoats/VanaCore/releases/latest/download/VanaCoreInstaller.exe"><img src="assets/download_retail.png" alt="Download the VanaCore Launcher" width="280"></a>
-</p>
-
-<p align="center">
-  <img src="assets/launcher_preview.png" alt="The VanaCore Launcher with a retail profile and a private server profile" width="900">
-</p>
 
 ## Core Features
 
@@ -42,14 +26,14 @@ share stays open source too.
 - **DLSS and FSR:** NVIDIA DLSS (with frame generation, and [DLSS 5](#dlss-5) with NVIDIA's own DLL) on RTX cards,
   and AMD FSR 3/4 with frame generation on any card.
 - **HUD Manager:** edit the game's own interface like FFXIV's HUD layouts. Move, resize or hide any window or menu.
-- **Addons and plugins:** VanaCore's own addon API can place things in the 3D world, hook and add to the game's
+- **Addons and plugins:** Tsunagi's own addon API can place things in the 3D world, hook and add to the game's
   menus, and draw windows under the game's own.
 - **Base game fixes:** smoother crowds and busy zones, fewer stutters, and a loading screen when you change zone that
   shows where you're going and how far along it is.
 
 ## Additional Features
 
-- **Water:** VanaCore's own water shader, with shore foam, waterfalls, the sea out to the horizon, and wet ground in
+- **Water:** Tsunagi's own water shader, with shore foam, waterfalls, the sea out to the horizon, and wet ground in
   the rain.
 - **Mass Grass:** thick grass across the zones' ground.
 - **A bigger world:** a longer draw distance and more zone detail.
@@ -72,13 +56,13 @@ share stays open source too.
   runs on any card.
 - An installed FINAL FANTASY XI client: a private server's client, or retail through PlayOnline.
 
-VanaCore isn't made or endorsed by Square Enix, and doesn't own any of the game's files or data. The game's names,
-text and data, including the item, spell and ability data generated from it for VanaCore's addons, belong to Square
+Tsunagi isn't made or endorsed by Square Enix, and doesn't own any of the game's files or data. The game's names,
+text and data, including the item, spell and ability data generated from it for Tsunagi's addons, belong to Square
 Enix.
 
 ## Credits
 
-- **Main developers:** [Vekien](https://github.com/vekien) and [Carver](https://github.com/CarverXI)
+- **VanaCore, which Tsunagi is based on:** [Vekien](https://github.com/vekien) and [Carver](https://github.com/CarverXI)
 - **GM icons:** Ramtough and Ark
 - **Action, Ambient and Interface Sounds Volume:** Settra
 - **Smooth timing above 60 FPS:** [SQLCommit](https://github.com/SQLCommit), whose [TrueFPS](https://github.com/SQLCommit/TrueFPS) (MIT) is its engine
@@ -96,31 +80,27 @@ Enix.
 
 # Developers & Private Servers
 
-> **Running a private server?** We highly recommend forking VanaCore and making it your own: point it at your
-> server, give it your name and branding, and change whatever you'd like for your players. See
-> [Making it yours](#making-it-yours) below.
-
 ## Running it
 
-A release is a folder: `VanaCore.exe`, `VanaCore.Core.dll`, `dlss\`, `addons\`, `fonts\`, `scripts\` and
-`vanacore.example.ini`. Settings come from `vanacore.ini` beside `VanaCore.exe` (copy it from `vanacore.example.ini`),
-or from the file `--ini` names. Every key is optional: what the file leaves out is VanaCore's default.
+A release is a folder: `Tsunagi.exe`, `VanaCore.Core.dll`, `dlss\`, `addons\`, `fonts\`, `scripts\` and
+`vanacore.example.ini`. Settings come from `vanacore.ini` beside `Tsunagi.exe` (copy it from `vanacore.example.ini`),
+or from the file `--ini` names. Every key is optional: what the file leaves out is Tsunagi's default.
 
 ### From a launcher (how CatsEyeXI's launcher does it)
 
-The launcher writes a settings file for each account, then starts VanaCore with the login on the command line, so the
+The launcher writes a settings file for each account, then starts Tsunagi with the login on the command line, so the
 password is never stored in a file:
 
 ```
-VanaCore.exe --server play.example.com --user myname --password "my password" --ini vanacore.1a2b3c4d5e6f.ini
+Tsunagi.exe --server play.example.com --user myname --password "my password" --ini vanacore.1a2b3c4d5e6f.ini
 ```
 
 | Argument | What it does |
 |----------|--------------|
 | `--server <host>` | The login server. Overrides `[server] server=` |
 | `--user <name>` | The account name (`--username` works too) |
-| `--password <pass>` | The password (`--pass` works too). VanaCore never logs or prints its command line |
-| `--ini <file>` | The settings file to use instead of `vanacore.ini`, relative to `VanaCore.exe`'s folder. VanaCore won't start if it's missing, so make it first |
+| `--password <pass>` | The password (`--pass` works too). Tsunagi never logs or prints its command line |
+| `--ini <file>` | The settings file to use instead of `vanacore.ini`, relative to `Tsunagi.exe`'s folder. Tsunagi won't start if it's missing, so make it first |
 | `--lang <JP\|US\|EU>` | PlayOnline's region (`0`-`2` also work). Default `US` |
 
 CatsEyeXI's launcher names each account's file `vanacore.<first 12 hex digits of the SHA-256 of the lowercased
@@ -133,7 +113,7 @@ pol=C:\Games\MyServer\Game\PlayOnlineViewer
 ffxi=C:\Games\MyServer\Game\FINAL FANTASY XI
 
 [server]
-; the version VanaCore's login reports, and no other: only major.minor is checked. Left out, VanaCore
+; the version Tsunagi's login reports, and no other: only major.minor is checked. Left out, Tsunagi
 ; reports 2.1.1 and then whatever version the server asks for; 3.x has the lobby over TLS, 2.x plain
 loginversion=2.1.2
 
@@ -152,7 +132,7 @@ resolutions, textures, sound, gamepad), so a launcher can set them up without to
 
 ### By hand
 
-Put the login in `vanacore.ini` and run `VanaCore.exe` on its own:
+Put the login in `vanacore.ini` and run `Tsunagi.exe` on its own:
 
 ```ini
 [server]
@@ -162,15 +142,15 @@ password="my password"
 ```
 
 ```
-VanaCore.exe                         # logs in with vanacore.ini's [server] and starts the game
-VanaCore.exe --retail                # the retail game, through PlayOnline
-VanaCore.exe <executable> [args...]  # any other program, with VanaCore loaded into it
+Tsunagi.exe                         # logs in with vanacore.ini's [server] and starts the game
+Tsunagi.exe --retail                # the retail game, through PlayOnline
+Tsunagi.exe <executable> [args...]  # any other program, with Tsunagi loaded into it
 ```
 
-`[client] bootloader=` starts a bootloader such as xiloader instead of VanaCore's own login, passing it `[server]`'s
+`[client] bootloader=` starts a bootloader such as xiloader instead of Tsunagi's own login, passing it `[server]`'s
 server, user and password.
 
-In game, `/vana` opens VanaCore's window. Logs and crash dumps go to `logs\` next to `VanaCore.exe`.
+In game, `/vana` opens Tsunagi's window. Logs and crash dumps go to `logs\` next to `Tsunagi.exe`.
 
 ## Making it yours
 
@@ -179,17 +159,17 @@ What a server's fork usually changes:
 | What | Where |
 |------|-------|
 | The default login server | `src/launcher/settings.hpp` (`kDefaultServer`), and `[server] server=` in `vanacore.example.ini` |
-| The server's name in messages ("try again from the CatsEyeXI launcher", the console's welcome) | `src/launcher/main.cpp` |
-| Discord Rich Presence: your own Discord application's ID and art | `src/core/discord.cpp` (`kAppId`, `kArt`, `kArtText`; `kVanaCoreAppId` is VanaCore's own) |
+| The server's name in messages (the console's welcome, a failed login) | `src/launcher/main.cpp` |
+| Discord Rich Presence: your own Discord application's ID and art | `src/core/discord.cpp` (`kAppId`, `kArt`, `kArtText`) |
 | Staff icons over GMs' names, by server address | `src/core/gmicons_staff.h` |
 | Your server's own DAT overlay folder, served before any other | `src/core/pivot.cpp` (`kServer`) |
-| The name and logo | `assets/`, `addons/vanacore/vana/logo.png`, `src/launcher/VanaCore.ico`. A fork may say it's based on VanaCore but must use its own name and logo ([LICENSING.md](LICENSING.md), term 4) |
+| The name and logo | `tools/rebrand.py` (the name), `assets/brand/` and `tools/make_brand.py` (the pictures). A fork may say it's based on VanaCore but must use its own name and logo ([LICENSING.md](LICENSING.md), term 4) |
 
 The GPL asks one thing back: if you share your fork, share its source too.
 
 ## Making an addon or plugin package (.vcaddon)
 
-A `.vcaddon` is one file a player double-clicks to install a VanaCore addon, or an Ashita or Windower plugin. VanaCore
+A `.vcaddon` is one file a player double-clicks to install a Tsunagi addon, or an Ashita or Windower plugin. Tsunagi
 shows what's in it and where it came from, and installs it only on a yes.
 
 1. Put it in a folder named for it:
@@ -210,7 +190,7 @@ shows what's in it and where it came from, and installs it only on a yes.
 3. Give players the file. They double-click it, drop it in `addons\install\`, or pick it with /vana > Addons >
    **Install from file**. A web page can link it too: `vanacore://install/https://example.com/MyAddon-1.0.vcaddon`.
 
-VanaCore tells an addon from a plugin by the package's manifest (`addon.json` or `plugin.json`) or the folder's main
+Tsunagi tells an addon from a plugin by the package's manifest (`addon.json` or `plugin.json`) or the folder's main
 file (`.lua` or `.dll`), and an Ashita plugin from a Windower one by the DLL itself. An addon installs to `addons\vanacore\<name>\`; a plugin's DLL to `plugins\ashita\` or
 `plugins\windower\`, its other files to a folder of its name beside it. The format, the limits and what's refused are
 in [tools/vcaddon/README.md](tools/vcaddon/README.md).
@@ -228,8 +208,8 @@ in [tools/vcaddon/README.md](tools/vcaddon/README.md).
 1. Clone the repository:
 
    ```
-   git clone https://github.com/CatsAndBoats/VanaCore.git
-   cd VanaCore
+   git clone https://github.com/rhaba/Tsunagi.git
+   cd Tsunagi
    ```
 
 2. Build it, from a **Developer Command Prompt for Visual Studio** (or open `VanaCore.sln` and build **Release | x86**):
@@ -240,11 +220,11 @@ in [tools/vcaddon/README.md](tools/vcaddon/README.md).
 
    Everything is 32-bit, as FFXI is, except the DLSS helper, which builds as 64-bit on its own.
 
-3. Find it in `build\Release\`, with VanaCore's addons, scripts and fonts copied beside it. To run it from there, copy
+3. Find it in `build\Release\`, with Tsunagi's addons, scripts and fonts copied beside it. To run it from there, copy
    `vanacore.example.ini` to `build\Release\vanacore.ini` and set it up as in [Running it](#running-it).
 
 4. For a folder to give to players, run `build-release.bat`. It builds Release and puts the player's folder together in
-   `build\package\VanaCore`, with the debug symbols apart in `build\package\symbols`.
+   `build\package\Tsunagi`, with the debug symbols apart in `build\package\symbols`.
 
 ### Good to know
 
@@ -264,12 +244,12 @@ grown past its allowance in `tools\lint\baseline.json`.
 
 | Path | What it is |
 |------|------------|
-| `src/launcher/` | `VanaCore.exe`: logs in, starts the game's process with `VanaCore.Core.dll` loaded into it |
+| `src/launcher/` | `Tsunagi.exe`: logs in, starts the game's process with `VanaCore.Core.dll` loaded into it |
 | `src/core/` | `VanaCore.Core.dll`: everything inside the game (hooks, settings, overlay, the Lua and plugin hosts, Ashita and Windower compatibility) |
 | `src/gfx/` | Direct3D 8 on Direct3D 12 and 11 (ported from xi-on-anything), and its offscreen tests |
 | `src/dlss/` | `VanaCore.Dlss.exe`, the helper that runs DLSS, FSR and frame generation |
 | `src/shared/` | Headers both use (the version, what the launcher hands the core) |
-| `addons/vanacore/` | VanaCore's own Lua addons, the /vana window among them |
+| `addons/vanacore/` | Tsunagi's own Lua addons, the /vana window among them |
 | `docs/` | The reference, and the addon and plugin docs (see [Documentation](#documentation)) |
 | `tools/` | Code generators (the Ashita ABI and Lua bindings, game data, docs), lint, and test programs |
 | `third_party/` | LuaJIT, Dear ImGui, AsmJit, LuaSocket, SQLite and lsqlite3, x87sse, the Ashita SDK's headers, FSR's headers, the DLSS fetch script |
@@ -277,9 +257,9 @@ grown past its allowance in `tools\lint\baseline.json`.
 
 ## Documentation
 
-- [docs/reference.md](docs/reference.md): everything VanaCore does, with every `vanacore.ini` setting.
+- [docs/reference.md](docs/reference.md): everything Tsunagi does, with every `vanacore.ini` setting.
 - [docs/addons/](docs/addons/README.md): writing addons, and the whole `vana` Lua API.
-- [docs/plugins/](docs/plugins/README.md): what Ashita plugins can ask of VanaCore.
+- [docs/plugins/](docs/plugins/README.md): what Ashita plugins can ask of Tsunagi.
 - [tools/vcaddon/](tools/vcaddon/README.md): addon and plugin packages (`.vcaddon`), the format and `pack.py`.
 - [docs/tech/d3d12-frame-order.html](docs/tech/d3d12-frame-order.html): one Direct3D 12 frame in order, and when the grass, glow, shadows and effects come in.
 - [docs/water-test-round.md](docs/water-test-round.md): the places to look at in the game after a change to the water, and what each should look like.
@@ -292,7 +272,7 @@ says what a pull request needs before it can be merged.
 
 ## Third-party code
 
-VanaCore builds on:
+Tsunagi builds on:
 
 - [xi-on-anything](https://github.com/rubymatrix/xi-on-anything): the Direct3D 12 renderer and effects
 - [Ashita v4 SDK](https://github.com/AshitaXI/Ashita-v4beta)
@@ -308,16 +288,16 @@ Inspired by [Windower Fenestra](https://github.com/Windower/Fenestra).
 
 ## DLSS 5
 
-DLSS 5 isn't bundled or provided by VanaCore, as NVIDIA hasn't released it yet. To use it, find NVIDIA's
-`nvngx_dlssnr.dll` yourself and put it in VanaCore's `dlss\` folder, beside `VanaCore.Dlss.exe`. The next time the
+DLSS 5 isn't bundled or provided by Tsunagi, as NVIDIA hasn't released it yet. To use it, find NVIDIA's
+`nvngx_dlssnr.dll` yourself and put it in Tsunagi's `dlss\` folder, beside `VanaCore.Dlss.exe`. The next time the
 game starts, DLSS 5's switch in the /vana window's DLSS panel unlocks (it needs an NVIDIA RTX 50 card). Once
-NVIDIA officially releases DLSS 5, VanaCore will provide it.
+NVIDIA officially releases DLSS 5, Tsunagi will provide it.
 
 ## Licence
 
-VanaCore is free software under the GNU General Public License v3 or later
+Tsunagi is free software under the GNU General Public License v3 or later
 ([LICENSE](LICENSE)), with additional permissions for linking NVIDIA's DLSS SDK and AMD's FSR SDK and for the game and
-the plugins and addons VanaCore loads, and terms for its name and logo. [LICENSING.md](LICENSING.md) has those, and
+the plugins and addons Tsunagi loads, and terms for its name and logo. [LICENSING.md](LICENSING.md) has those, and
 which licence covers which file.
 
 FINAL FANTASY XI is a registered trademark of Square Enix Holdings Co., Ltd.

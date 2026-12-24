@@ -1728,7 +1728,7 @@ void sharp_frame(bool sharp, const Names& names)
 void hold_or_release(bool draws)
 {
     if (draws)
-        plugins::hold("nameplate", "VanaCore is drawing the names over characters' heads (/vana > Game Options > "
+        plugins::hold("nameplate", "Tsunagi is drawing the names over characters' heads (/vana > Game Options > "
                                    "Nameplates); it loads again when Letters is Game's and the spacing fix is off");
     else
         plugins::release("nameplate");
@@ -1867,7 +1867,7 @@ void apply(bool fix_wanted, bool spaced, float gap, float shape, const Names& wa
 
     wchar_t state[320];
     if (sharp)
-        swprintf_s(state, L"letters as VanaCore's text, %ls %g px%ls%ls%ls, %+g spacing; icons %ls", names.family.c_str(),
+        swprintf_s(state, L"letters as Tsunagi's text, %ls %g px%ls%ls%ls, %+g spacing; icons %ls", names.family.c_str(),
                    names.font_size, names.bold ? L" bold" : L"", names.italic ? L" italic" : L"", names.upper ? L" capitals" : L"",
                    names.text_spacing,
                    fix ? L"their shape kept in any window" : L"widening with the window as the game draws them");

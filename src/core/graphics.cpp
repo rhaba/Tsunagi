@@ -703,7 +703,7 @@ void apply_glow(When when)
     static int said = -2;
     if (glow_mode != said && when != When::Quiet)
         log::write(glow_mode == 0 ? L"Graphics: the trusts' and avatars' glow is off (glow=off)"
-                   : glow_mode < 0 ? L"Graphics: the trusts' and avatars' glow is VanaCore's own (glow=custom)"
+                   : glow_mode < 0 ? L"Graphics: the trusts' and avatars' glow is Tsunagi's own (glow=custom)"
                               : L"Graphics: the trusts' and avatars' glow is the game's, drawn at %dx%d (glow)",
                    glow_mode, glow_mode);
     said = glow_mode;
@@ -749,7 +749,7 @@ void apply_live(When when)
     g_aspect = aspect;
     g_aspect_original = original;
     // Ashita's aspect addon writes the same field at each present, before on_frame's fix_aspect puts this one back
-    aspect >= 0 ? addons::notice("aspect", "VanaCore fits the 3D scene to the window itself (/vana > Graphics > Display > Aspect "
+    aspect >= 0 ? addons::notice("aspect", "Tsunagi fits the 3D scene to the window itself (/vana > Graphics > Display > Aspect "
                                            "ratio), so aspect has no effect. You can unload aspect.")
                 : addons::clear_notice("aspect");
     g_keep_game_shadows = _wcsicmp(read(L"graphics", L"gameshadows", L"auto").c_str(), L"keep") == 0;
@@ -804,7 +804,7 @@ void apply_live(When when)
     g_distance.effects = distance_on ? number(L"drawdistance.effects", 0.0f, 0.0f, 100.0f) : 0.0f; // 0 (1): the game's
     g_distance.lamps = distance_on ? number(L"drawdistance.lamps", 0.0f, 0.0f, 1000.0f) : 0.0f;    // yalms, 0 the game's
     // Ashita's drawdistance addon writes the same multipliers, which distance::apply puts back every frame
-    addons::notice("drawdistance", "VanaCore sets the draw distance itself (/vana > Graphics > Draw distance), so "
+    addons::notice("drawdistance", "Tsunagi sets the draw distance itself (/vana > Graphics > Draw distance), so "
                                    "/drawdistance has no effect. You can unload drawdistance.");
     // drawdistance.ship: the zone's on a ferry (g_ship_zone; the panel's Boat rides), 1 (the game's) when not set: the whole
     // zone moves past the boat with no view lists, so the game draws all of it in view out to the distance. Read again as
@@ -1469,7 +1469,7 @@ void install(const wchar_t* ini, const wchar_t* install_dir)
     if (!imports::for_each_module(&on_module))
         log::write(L"Graphics: couldn't watch modules load: a game that reads the cursor with GetCursorPos isn't "
                    L"mapped for [ui] aspect");
-    log::write(L"Graphics: renderer=%ls: the game gets VanaCore's Direct3D 8 on Direct3D %ls (effects=%d, "
+    log::write(L"Graphics: renderer=%ls: the game gets Tsunagi's Direct3D 8 on Direct3D %ls (effects=%d, "
                L"vsync=%d, antialias=%ls)",
                g_d3d11 ? L"d3d11" : L"d3d12", g_d3d11 ? L"11" : L"12", flag(L"effects", true) ? 1 : 0,
                flag(L"vsync", false) ? 1 : 0, read(L"graphics", L"antialias", L"off").c_str());
@@ -1506,7 +1506,7 @@ void* direct3d_create()
         // Direct3D 11 draws the game, as renderer=d3d11, and what's Direct3D 12's alone (DLSS, DLSS's colour grade, frame
         // generation) is off
         g_d3d12 = false, g_d3d11 = true, g_d3d11_for_12 = true;
-        log::write(L"Graphics: Direct3D 12 can't draw here (its shaders don't compile, or its device can't take VanaCore's "
+        log::write(L"Graphics: Direct3D 12 can't draw here (its shaders don't compile, or its device can't take Tsunagi's "
                    L"renderer: the line before says which); Direct3D 11 draws the game in its place. Under Wine or Proton, "
                    L"Microsoft's d3dcompiler_47 in the prefix (winetricks d3dcompiler_47) lets Direct3D 12 draw: then set "
                    L"renderer=d3d12 again");
@@ -1552,7 +1552,7 @@ bool recover_if_lost()
                                    : L"Graphics: the graphics card was lost again within five minutes: not made again");
         return false;
     }
-    log::write(L"Graphics: the graphics card was lost (the GPU lines before say how): VanaCore makes its device again under "
+    log::write(L"Graphics: the graphics card was lost (the GPU lines before say how): Tsunagi makes its device again under "
                L"the game (time %d of 3 this session)",
                recoveries + 1);
     const int on = vanacore_gfx_device_recover();
@@ -1561,7 +1561,7 @@ bool recover_if_lost()
         return false;
     }
     ++recoveries, last = GetTickCount64();
-    std::string told = "VanaCore made its device again and the game carried on";
+    std::string told = "Tsunagi made its device again and the game carried on";
     if (on == 2) {
         // Direct3D 11 draws the game from here, as with renderer=d3d11, and from the next start: Direct3D 12's device
         // couldn't be made again on this PC
@@ -1585,7 +1585,7 @@ bool recover_if_lost()
     chat::write(chat::kDefaultMode,
                 chat::header() + chat::colour(chat::kError, "Your graphics card stopped and Windows reset it (a driver timeout).") +
                     " " + told + (log::enabled() ? " What happened is in logs\\vanacore.log." : ""),
-                "VanaCore");
+                "Tsunagi");
     return true;
 }
 
@@ -1627,15 +1627,15 @@ void close_if_lost()
     }
     std::wstring text = L"Your graphics card stopped and Windows reset it (most often a graphics driver timeout). The game "
                         L"can't draw again after that, so it closes.\n\nYour addons' and plugins' settings were saved. What "
-                        L"happened is in VanaCore's logs\\vanacore.log.";
+                        L"happened is in Tsunagi's logs\\vanacore.log.";
     if (to_d3d11)
-        text += L"\n\nVanaCore has switched you to DirectX 11 for the next start. To go back to DirectX 12, choose it in "
+        text += L"\n\nTsunagi has switched you to DirectX 11 for the next start. To go back to DirectX 12, choose it in "
                 L"the launcher's Accounts > Renderer or in /vana > Client.";
     if (!g_gpu_data && !g_d3d11)
         text += std::wstring(to_d3d11 ? L" If it happens again on DirectX 12" : L"\n\nIf it happens again") +
                 L": turn on GPU crash data in /vana > Client > Developer > Logging, play until it does, and send the support "
                 L"files. The log then says what the card was doing when it stopped. It reduces FPS while it's on.";
-    MessageBoxW(nullptr, text.c_str(), L"VanaCore", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
+    MessageBoxW(nullptr, text.c_str(), L"Tsunagi", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
     TerminateProcess(GetCurrentProcess(), static_cast<UINT>(kExitGraphicsCardLost));
 }
 
@@ -2436,7 +2436,7 @@ void on_frame()
                             " Check its settings in /vana > Graphics, then switch it on again or restart the game "
                             "to try again." +
                             (log::enabled() ? " What happened is in logs\\vanacore.log." : ""),
-                        "VanaCore");
+                        "Tsunagi");
         }
     }
     const FILETIME time = ini_time();

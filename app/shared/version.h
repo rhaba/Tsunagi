@@ -7,5 +7,6 @@
 #define VCAPP_DLL_VERSION_NUM 0, 1, 27, 0
 #define VCAPP_DLL_VERSION_STR "0.1.27"
 
-// Where the App's releases are (app-v<version>, .github/workflows/app.yaml): the splash's update check asks it
-#define VCAPP_GITHUB_REPO L"CatsAndBoats/VanaCore"
+// Where the App's releases are (app-v<version>, .github/workflows/app.yaml): the splash's update check asks it. Tsunagi's own,
+// never VanaCore's: the App installs whatever is newest there over itself.
+#define VCAPP_GITHUB_REPO L"rhaba/Tsunagi"

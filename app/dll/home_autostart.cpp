@@ -123,10 +123,10 @@ bool Home::auto_waiting(ULONGLONG now)
     const bool ended = auto_.process == nullptr || WaitForSingleObject(auto_.process, 0) == WAIT_OBJECT_0;
     DWORD code = 0;
     if (ended && auto_.process != nullptr && GetExitCodeProcess(auto_.process, &code) && code != 0)
-        auto_.failed += auto_.queue[auto_.next - 1].user + L": VanaCore.exe stopped before PlayOnline started (exit code " +
+        auto_.failed += auto_.queue[auto_.next - 1].user + L": Tsunagi.exe stopped before PlayOnline started (exit code " +
                         std::to_wstring(code) + L"; logs\\vanacore.log says why).\n";
     else if (!ended && now - auto_.since >= kMostWait)
-        auto_.failed += auto_.queue[auto_.next - 1].user + L": PlayOnline hadn't started after 3 minutes (VanaCore's window says why).\n";
+        auto_.failed += auto_.queue[auto_.next - 1].user + L": PlayOnline hadn't started after 3 minutes (Tsunagi's window says why).\n";
     else if (!ended)
         return true;
     return false;
@@ -168,7 +168,7 @@ bool Home::auto_step()
     const AutoRun::Item item = auto_.queue[auto_.next++];
     const bool own = !same(item.file, L"vanacore.ini"); // (vanacore.ini needs no --ini, and may be missing: VanaCore's defaults)
     if (own && !exists(dir_ + L"\\" + item.file)) {
-        auto_.failed += item.user + L": its settings file, " + item.file + L", isn't in VanaCore's folder any more.\n";
+        auto_.failed += item.user + L": its settings file, " + item.file + L", isn't in Tsunagi's folder any more.\n";
         auto_.since = now - auto_.gap; // (nothing started: the next one at once)
         return true;
     }

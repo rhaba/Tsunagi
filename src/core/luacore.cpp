@@ -46,7 +46,7 @@ void ensure()
         return;
     g_tried = true;
     if (GetModuleHandleW(L"LuaCore.dll") != nullptr) {
-        log::write(L"Addons: a LuaCore.dll is in the game already; VanaCore's isn't loaded");
+        log::write(L"Addons: a LuaCore.dll is in the game already; Tsunagi's isn't loaded");
         return;
     }
     const std::wstring path = own_folder() + L"LuaCore.dll";
@@ -63,7 +63,7 @@ void ensure()
     if (bind == nullptr || bind(kLuaCoreVersion, functions, kLuaCoreCount) == 0) {
         // not this VanaCore's (an older or newer one's): gone again, so nothing finds a LuaCore.dll that isn't bound
         FreeLibrary(module);
-        log::write(L"Addons: %ls isn't this VanaCore's (it took no Lua): a Windower addon's own DLL won't find Lua",
+        log::write(L"Addons: %ls isn't this Tsunagi's (it took no Lua): a Windower addon's own DLL won't find Lua",
                    path.c_str());
         return;
     }

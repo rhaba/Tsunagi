@@ -245,7 +245,7 @@ std::string problems(const Win& w)
             p += format("; ! cursor %d outside 1-%d", w.cursor, w.count);
         else if (!w.on_button)
             p += format("; ! no button %d (the game finds none for the cursor%s)", w.cursor,
-                        selection(w) && w.cursor > 3 ? ": VanaCore's menu.rows answers it with row 3's" : "");
+                        selection(w) && w.cursor > 3 ? ": Tsunagi's menu.rows answers it with row 3's" : "");
     }
     return p;
 }
@@ -328,7 +328,7 @@ void look_at_selection(const std::vector<Win>& now)
         g_sel_rows = rows;
         if (window != nullptr) {
             const std::string where = w != nullptr ? who(*w) + " in the list" : std::string("not in the list");
-            line(format("VanaCore's selection menu (menu.rows %d): window @%08X, given %d rows; %s", setting, hex(window), rows,
+            line(format("Tsunagi's selection menu (menu.rows %d): window @%08X, given %d rows; %s", setting, hex(window), rows,
                         where.c_str())
                      .c_str());
         }
@@ -337,7 +337,7 @@ void look_at_selection(const std::vector<Win>& now)
     if (other != g_sel_other) {
         g_sel_other = other;
         if (other)
-            line(format("! VanaCore's selection-menu window @%08X is %s's now, %llu ms after the menu was drawn (its hooks check "
+            line(format("! Tsunagi's selection-menu window @%08X is %s's now, %llu ms after the menu was drawn (its hooks check "
                         "the window is a selection menu's)",
                         hex(window), name_of(*w).c_str(), since)
                      .c_str());

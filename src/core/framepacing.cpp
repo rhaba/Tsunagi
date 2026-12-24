@@ -404,7 +404,7 @@ void hold_framefix(bool on)
         return;
     g_holding = on;
     if (on)
-        plugins::hold("framefix", "VanaCore's frame pacing does what it did ([client] framepacing, framepacing.ui, "
+        plugins::hold("framefix", "Tsunagi's frame pacing does what it did ([client] framepacing, framepacing.ui, "
                                   "framepacing.camera); it loads again when they're all off");
     else
         plugins::release("framefix");
@@ -509,8 +509,8 @@ void check_aside()
     if (aside == g_aside)
         return;
     g_aside = aside;
-    log::write(aside ? L"Frame pacing: TrueFPS is loaded and times the game: VanaCore's frame pacing is out until it's unloaded"
-                     : L"Frame pacing: TrueFPS isn't loaded: VanaCore's frame pacing as the settings say");
+    log::write(aside ? L"Frame pacing: TrueFPS is loaded and times the game: Tsunagi's frame pacing is out until it's unloaded"
+                     : L"Frame pacing: TrueFPS isn't loaded: Tsunagi's frame pacing as the settings say");
 }
 
 } // namespace

@@ -186,7 +186,7 @@ std::wstring seal(const std::wstring& text)
     if (text.empty())
         return {};
     DATA_BLOB in{static_cast<DWORD>(text.size() * sizeof(wchar_t)), reinterpret_cast<BYTE*>(const_cast<wchar_t*>(text.data()))}, out{};
-    if (!CryptProtectData(&in, L"VanaCore server", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
+    if (!CryptProtectData(&in, L"Tsunagi server", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
         return {};
     static const wchar_t kHex[] = L"0123456789abcdef";
     std::wstring hex;
@@ -803,7 +803,7 @@ void Home::make_shortcut(int index)
         link->SetArguments(args.c_str());
         link->SetWorkingDirectory(dir_.c_str());
         link->SetIconLocation(game_.c_str(), 0);
-        link->SetDescription((L"FINAL FANTASY XI with VanaCore: the " + p.user + L" profile").c_str());
+        link->SetDescription((L"FINAL FANTASY XI with Tsunagi: the " + p.user + L" profile").c_str());
         made = SUCCEEDED(link->QueryInterface(IID_PPV_ARGS(&file))) && SUCCEEDED(file->Save(path.c_str(), TRUE));
     }
     if (file != nullptr)
@@ -963,7 +963,7 @@ void Home::delete_server()
         return;
     const Server s = servers_[editing_];
     const std::wstring ask = L"Delete the server \x201C" + s.name + L"\x201D?\n\nIts accounts and settings (servers\\" + s.id + L") go to the Recycle Bin.";
-    if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
+    if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
         return;
     if (is_folder(server_dir(s)) && !recycle(server_dir(s)))
         return;
@@ -1332,7 +1332,7 @@ void Home::choose_client()
         return;
     const std::wstring main = find_under(at, L"FFXiMain.dll", 4);
     if (main.empty()) {
-        MessageBoxW(window_, L"There's no FINAL FANTASY XI (FFXiMain.dll) in that folder.", L"VanaCore", MB_OK | MB_ICONWARNING);
+        MessageBoxW(window_, L"There's no FINAL FANTASY XI (FFXiMain.dll) in that folder.", L"Tsunagi", MB_OK | MB_ICONWARNING);
         return;
     }
     form_.folder = parent(main);
@@ -1632,7 +1632,7 @@ void Home::page_directory(const D2D1_RECT_F& r)
 void Home::page_install(const D2D1_RECT_F& r)
 {
     float y = r.top;
-    const float h = canvas_.paragraph(L"Pick another launcher's folder. VanaCore finds its game files, server, XI Loader, Pivot overlays and "
+    const float h = canvas_.paragraph(L"Pick another launcher's folder. Tsunagi finds its game files, server, XI Loader, Pivot overlays and "
                                       L"addons, and copies the addons it doesn't have.",
                                       ui::Font::Small, r.left, y, r.right - r.left, ui::rgb(ui::pal::text2));
     y += h + 22;
@@ -1665,7 +1665,7 @@ void Home::page_install(const D2D1_RECT_F& r)
             {!s.version.empty(), L"XI Loader", s.version.empty() ? (s.xiloader.empty() ? L"Not found: Auto" : L"Its version isn't known: Auto") : s.version + L"  (" + s.xiloader + L")"},
             {!s.overlays.empty(), L"Pivot", s.overlays.empty() ? L"No overlays" : std::to_wstring(s.overlays.size()) + L" overlays" + overlays},
             {s.addons + s.plugins > 0, L"Addons",
-             s.addons + s.plugins == 0 ? L"None" : std::to_wstring(s.addons) + L" addons, " + std::to_wstring(s.plugins) + L" plugins: copied into VanaCore when it's saved (none replaced)"},
+             s.addons + s.plugins == 0 ? L"None" : std::to_wstring(s.addons) + L" addons, " + std::to_wstring(s.plugins) + L" plugins: copied into Tsunagi when it's saved (none replaced)"},
         };
         float fy = y + 10;
         for (const auto& row : rows) {
@@ -1720,7 +1720,7 @@ void Home::page_server_form(const D2D1_RECT_F& r)
         if (same(c.value, form_.version))
             shown = c.label;
     draw_field(kLoginVersion, D2D1::RectF(x0, r.top + 74, x0 + w, r.top + 104), shown);
-    tip(kDrop + kLoginVersion, L"Auto: VanaCore's, or the one the server asks for");
+    tip(kDrop + kLoginVersion, L"Auto: Tsunagi's, or the one the server asks for");
     draw_text_field(kFieldLink, D2D1::RectF(x1, r.top + 74, x1 + w, r.top + 104), L"Optional: https://", false);
     // its game files: the retail install, or its own client (Choose its folder)
     canvas_.text(L"GAME FILES", ui::Font::Label, r.left, r.top + 124, ui::rgb(ui::pal::dim));
@@ -1990,7 +1990,7 @@ bool Home::press_servers(int hit)
             if (same(p.file, L"vanacore.ini"))
                 return true;
             const std::wstring ask = L"Delete the profile \x201C" + p.user + L"\x201D?\n\nIts settings (" + p.file + L") go to the Recycle Bin.";
-            if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
+            if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
                 return true;
             if (exists(dir_ + L"\\" + p.file) && !recycle(dir_ + L"\\" + p.file))
                 return true;
@@ -2003,7 +2003,7 @@ bool Home::press_servers(int hit)
             const bool own = !file.empty() && std::count_if(s.accounts.begin(), s.accounts.end(), [&](const Account& o) { return same(o.file, file); }) == 1;
             const std::wstring ask = L"Delete the account \x201C" + s.accounts[i].user + L"\x201D from " + s.name + L"?" +
                                      (own ? L"\n\nIts settings (" + file + L") go to the Recycle Bin." : L"");
-            if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) == IDOK) {
+            if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) == IDOK) {
                 if (own && exists(path) && !recycle(path))
                     return true;
                 std::wstring key;

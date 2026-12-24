@@ -1,6 +1,6 @@
 # Add a button to the game's Config menu
 
-Your addon gets its own button in the game's Config list, under VanaCore's. The game's own menu code draws it, plays
+Your addon gets its own button in the game's Config list, under Tsunagi's. The game's own menu code draws it, plays
 its sounds and moves the cursor to it, the same as the game's own items. When the player chooses it, your function runs.
 
 ```
@@ -8,7 +8,7 @@ Config
   Gameplay
   ...
   Gamepad
-  VanaCore
+  Tsunagi
   HUD
   Timers        <- yours
 ```
@@ -49,7 +49,7 @@ A fourth argument colours the button, as the game colours some of its own (Monst
 vana.gameui.add('config_menu', 'Timers', toggle, 'green')
 ```
 
-`'blue'` (the game's, the same as leaving it out), `'green'`, `'yellow'`, `'red'`, `'purple'` (VanaCore's), `'grey'`, or
+`'blue'` (the game's, the same as leaving it out), `'green'`, `'yellow'`, `'red'`, `'purple'` (Tsunagi's), `'grey'`, or
 your own as `'#RRGGBB'`. It tints a grey button, so a bright colour reads best.
 
 ## 2. Say what it changes
@@ -68,7 +68,7 @@ the screen says **From the timers addon.**, so the player always knows whose but
 - **Your function runs on the next frame**, not inside the game's menu code, so it's safe to do anything there:
   open windows, run commands, print.
 - **Taking it out:** `vana.gameui.remove('config_menu')` removes the button, and unloading the addon does too.
-- **Room is limited:** 4 buttons fit after VanaCore's, and its own HUD takes one, so three addons' buttons fit,
-  the first to ask. Past that the rest are left out (VanaCore's log says so).
+- **Room is limited:** 4 buttons fit after Tsunagi's, and its own HUD takes one, so three addons' buttons fit,
+  the first to ask. Past that the rest are left out (Tsunagi's log says so).
 - **Letters:** the label is drawn letter by letter in the game's own menu font. A to Y, a to z and spaces work; Z and
   the digits 0 to 9 aren't known yet (`configmenu.cpp`, `kGlyphs`) and show as gaps.

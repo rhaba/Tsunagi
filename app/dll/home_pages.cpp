@@ -132,7 +132,7 @@ bool Home::write_ini(const std::wstring& ini, const std::vector<ini_file::Sectio
     const DWORD error = GetLastError();
     vanacore::LogFile log;
     log.open(dir_);
-    log.write(L"VanaCore App: couldn't write [" + (sections.empty() ? std::wstring() : sections[0].name) + L"] to " + ini + L" (error " +
+    log.write(L"Tsunagi App: couldn't write [" + (sections.empty() ? std::wstring() : sections[0].name) + L"] to " + ini + L" (error " +
               std::to_wstring(error) + L"); it's as it was");
     log.close();
     return false;
@@ -264,7 +264,7 @@ void Home::locate()
             pol = p;
     if (ffxi.empty() || pol.empty()) {
         MessageBoxW(window_, ffxi.empty() ? L"There's no FINAL FANTASY XI (FFXiMain.dll) there." : L"There's no PlayOnline (pol.exe) beside FINAL FANTASY XI there.",
-                    L"VanaCore", MB_OK | MB_ICONWARNING);
+                    L"Tsunagi", MB_OK | MB_ICONWARNING);
         return;
     }
     ini_set(L"app", L"ffxi", &ffxi);
@@ -412,20 +412,20 @@ void Home::page_overview(const D2D1_RECT_F& r)
     const float w = r.right - r.left, row = 46;
     const bool found = !install_.ffxi.empty();
     // the welcome: a word on VanaCore (amber, what's missing, while something keeps START from working)
-    std::wstring title = L"Welcome to VanaCore",
+    std::wstring title = L"Welcome to Tsunagi",
                  next = L"Modern graphics, addons and a few comforts for FINAL FANTASY XI.";
     bool ready = true;
     if (!found)
         title = L"FINAL FANTASY XI not found", ready = false,
         next = s.own ? s.name + L"'s client isn't where it was: choose its folder again on the Config tab."
-                     : L"Show VanaCore where FINAL FANTASY XI is with Locate.";
+                     : L"Show Tsunagi where FINAL FANTASY XI is with Locate.";
     else if (install_.partial)
         title = L"FINAL FANTASY XI is missing a file", ready = false,
         next = L"FFXiMain.dll isn't in its folder. START opens PlayOnline: Check Files there puts it back.";
     else if (game_.empty())
-        title = updating() ? L"Installing VanaCore" : L"VanaCore not found", ready = false,
-        next = updating() ? L"VanaCore is being installed in the App's folder: START works once it's done."
-                          : L"VanaCore isn't in the App's folder yet: the Errors tab says why.";
+        title = updating() ? L"Installing Tsunagi" : L"Tsunagi not found", ready = false,
+        next = updating() ? L"Tsunagi is being installed in the App's folder: START works once it's done."
+                          : L"Tsunagi isn't in the App's folder yet: the Errors tab says why.";
     else if (!s.retail() && s.accounts.empty() && !s.signin.empty())
         title = signing_in() ? L"Signing in" : L"Sign in", ready = false,
         next = signing_in() ? L"Finish signing in on " + s.signin.substr(8) + L" in your browser."
@@ -438,11 +438,11 @@ void Home::page_overview(const D2D1_RECT_F& r)
     const bool locate_here = !found && !s.own;
     if (s.retail())
         fact(r.left, cy, found && !install_.partial, found ? L"FINAL FANTASY XI" : L"FINAL FANTASY XI not found",
-             !found ? L"Not in the registry: show VanaCore where it is" : install_.partial ? install_.ffxi + L" (no FFXiMain.dll)" : install_.ffxi,
+             !found ? L"Not in the registry: show Tsunagi where it is" : install_.partial ? install_.ffxi + L" (no FFXiMain.dll)" : install_.ffxi,
              locate_here ? w - bw - 12 : w);
     else
         fact(r.left, cy, found, s.own ? L"Game files: its own client" : L"Game files: the retail install",
-             found ? install_.ffxi : s.own ? s.folder + L" isn't there" : L"Not in the registry: show VanaCore where it is",
+             found ? install_.ffxi : s.own ? s.folder + L" isn't there" : L"Not in the registry: show Tsunagi where it is",
              locate_here ? w - bw - 12 : w);
     if (locate_here) {
         const D2D1_RECT_F b = D2D1::RectF(r.right - bw, cy - ui::kButtonH / 2, r.right, cy + ui::kButtonH / 2);
@@ -451,11 +451,11 @@ void Home::page_overview(const D2D1_RECT_F& r)
     }
     cy += row;
     if (s.retail()) { // VanaCore beside the app
-        fact(r.left, cy, !game_.empty(), game_.empty() ? L"VanaCore not found" : L"VanaCore" + (vanacore_.empty() ? L"" : L" v" + vanacore_),
-             game_.empty() ? L"Put VanaCoreApp in VanaCore's folder" : game_, w);
+        fact(r.left, cy, !game_.empty(), game_.empty() ? L"Tsunagi not found" : L"Tsunagi" + (vanacore_.empty() ? L"" : L" v" + vanacore_),
+             game_.empty() ? L"Put TsunagiApp in Tsunagi's folder" : game_, w);
     } else { // its login, its accounts
         fact(r.left, cy, true, L"Login: " + s.host,
-             L"XI Loader " + (s.version.empty() ? std::wstring(L"Auto: VanaCore's, or the one the server asks for") : s.version), w);
+             L"XI Loader " + (s.version.empty() ? std::wstring(L"Auto: Tsunagi's, or the one the server asks for") : s.version), w);
         cy += row;
         std::wstring names;
         for (const Account& a : s.accounts)
@@ -488,16 +488,16 @@ void Home::page_overview(const D2D1_RECT_F& r)
     canvas_.button(f, folder, ui::Button::Secondary, t_of(kFfxiFolder), found, ui::icon::folder);
     if (found)
         hits_.add(kFfxiFolder, f);
-    // the server's link at the right, purple (Retail: VanaCore's Discord)
-    if (!s.retail() && s.link.empty())
+    // the server's link at the right, purple (Retail has none)
+    if (s.link.empty())
         return;
-    const bool discord_link = s.retail() || s.link.find(L"discord") != std::wstring::npos;
+    const bool discord_link = s.link.find(L"discord") != std::wstring::npos;
     const std::wstring label = discord_link ? L"Discord" : L"Website";
     const float dw = canvas_.button_width(label, ui::icon::open);
     const D2D1_RECT_F d = D2D1::RectF(r.right - dw, y - h, r.right, y + h);
     canvas_.button(d, label, ui::Button::Purple, t_of(kDiscord), true, ui::icon::open);
     hits_.add(kDiscord, d);
-    tip(kDiscord, s.retail() ? L"VanaCore's Discord" : s.link);
+    tip(kDiscord, s.link);
 }
 
 // An account's or profile's Graphics, on its page (page_account_form): its own settings file's, written as they're picked
@@ -890,7 +890,7 @@ bool Home::press_page(int hit)
     }
     if (hit == kDiscord) { // (a server's link: http or https only)
         const Server& s = current();
-        std::wstring url = s.retail() ? L"https://discord.gg/tgzMpDb3vA" : s.link;
+        std::wstring url = s.link;
         if (url.find(L"://") == std::wstring::npos)
             url = L"https://" + url;
         if (_wcsnicmp(url.c_str(), L"https://", 8) == 0 || _wcsnicmp(url.c_str(), L"http://", 7) == 0)

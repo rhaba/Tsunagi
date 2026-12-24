@@ -112,7 +112,7 @@ void hold_plugin(bool on)
         return;
     g_holding = on;
     if (on)
-        plugins::hold("packetflow", "VanaCore does what it did ([client] packetflow); it loads again when that's off");
+        plugins::hold("packetflow", "Tsunagi does what it did ([client] packetflow); it loads again when that's off");
     else
         plugins::release("packetflow");
 }

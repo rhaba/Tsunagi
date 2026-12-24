@@ -28,6 +28,6 @@ bool g_pinned_before = false; // g_chat_pinned at the ask before
 void unlatch_legacy()
 {
     if (g_chat_pinned && g_pinned_before && addons::ask("fancychat", kFancyChatUnlatch) == 1)
-        log::write(L"Chat: fancychat took the game's chat for opened while VanaCore keeps it closed: its chat shown again");
+        log::write(L"Chat: fancychat took the game's chat for opened while Tsunagi keeps it closed: its chat shown again");
     g_pinned_before = g_chat_pinned;
 }

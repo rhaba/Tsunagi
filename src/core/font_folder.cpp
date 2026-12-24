@@ -328,7 +328,7 @@ bool add(const std::wstring& path, std::wstring& family, std::wstring& why)
     const std::size_t slash = path.find_last_of(L"\\/");
     const std::wstring name = slash == std::wstring::npos ? path : path.substr(slash + 1);
     if (g_folder.empty() || !font_file(name)) {
-        why = g_folder.empty() ? L"VanaCore's fonts folder isn't known" : L"it isn't a .ttf, .otf, .ttc, .woff or .woff2 file";
+        why = g_folder.empty() ? L"Tsunagi's fonts folder isn't known" : L"it isn't a .ttf, .otf, .ttc, .woff or .woff2 file";
         return false;
     }
     const std::wstring kept = g_folder + name;

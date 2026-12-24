@@ -162,7 +162,7 @@ extern "C" DWORD WINAPI VanaCoreInstall(LPVOID param)
         // Every build's startup info begins with the install folder, so the log can still say why.
         if (boot->size >= offsetof(vanacore::BootInfo, settings_ini)) {
             vanacore::log::open(boot->install_dir);
-            vanacore::log::write(L"VanaCore.Core v%ls: VanaCore.exe is from a different build (startup info v%u, %u "
+            vanacore::log::write(L"VanaCore.Core v%ls: Tsunagi.exe is from a different build (startup info v%u, %u "
                                  L"bytes; this DLL needs v%u, %u bytes). Copy both files from the same build.",
                                  vanacore::kVersion, boot->version, boot->size, vanacore::kBootInfoVersion,
                                  static_cast<unsigned>(sizeof(vanacore::BootInfo)));
@@ -200,7 +200,7 @@ extern "C" DWORD WINAPI VanaCoreInstall(LPVOID param)
                                      : nullptr) {
             const BOOL dep_on = set_dep(1 /* PROCESS_DEP_ENABLE */);
             vanacore::log::write(L"Memory: DEP on for good%ls (%ls)",
-                                 dep_on ? L"" : L" already (Windows keeps it on for VanaCore.exe)",
+                                 dep_on ? L"" : L" already (Windows keeps it on for Tsunagi.exe)",
                                  forced_on ? L"[client] dep=1" : L"Wine on macOS");
         } else if (host != nullptr) {
             vanacore::log::write(L"Memory: DEP left as Wine has it (%ls)",
@@ -267,7 +267,7 @@ extern "C" DWORD WINAPI VanaCoreInstall(LPVOID param)
         vanacore::chat::install_log(g_boot.install_dir, g_boot.settings_ini);
     }
 
-    const std::wstring name = std::wstring(L"VanaCore v") + vanacore::kVersion;
+    const std::wstring name = std::wstring(L"Tsunagi v") + vanacore::kVersion;
     vanacore::fonts::install(g_boot.install_dir); // before anything draws text
     vanacore::gui::install(g_boot.install_dir, g_boot.settings_ini); // ImGui, before plugins and addons can use it ([client] imgui.font)
     vanacore::layout::install(g_boot.install_dir); // where their windows were moved to (config\layout.json)
@@ -299,7 +299,7 @@ extern "C" DWORD WINAPI VanaCoreInstall(LPVOID param)
 extern "C" int WINAPI VanaCoreRunGame()
 {
     if (!g_installed || g_boot.logged_in == 0) {
-        vanacore::log::write(L"VanaCoreRunGame: VanaCore.exe didn't log in for this process");
+        vanacore::log::write(L"VanaCoreRunGame: Tsunagi.exe didn't log in for this process");
         return vanacore::kExitGameStartFailed;
     }
     // (not back to VanaCore.exe's own exit: every DLL's unloading, where a process can be left behind for good)

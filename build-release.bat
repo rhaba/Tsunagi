@@ -1,11 +1,11 @@
 @echo off
-rem Builds VanaCore's Release and puts together what a player's VanaCore folder holds, in build\package\VanaCore (made
+rem Builds Tsunagi's Release and puts together what a player's Tsunagi folder holds, in build\package\Tsunagi (made
 rem afresh each time from the build and the repository, never from build\Release\, which may hold a test run's files).
 rem Debug symbols go to build\package\symbols.
 rem
-rem   VanaCore.exe, VanaCore.Core.dll   the build (x86 Release)
-rem   LuaCore.dll                       VanaCore's stand-in for Windower's: the Lua C API for Windower addons' own DLLs
-rem   VanaCore.Core.map                 the linker's map of the DLL, beside it: /vana stats names VanaCore's own
+rem   Tsunagi.exe, VanaCore.Core.dll   the build (x86 Release)
+rem   LuaCore.dll                       Tsunagi's stand-in for Windower's: the Lua C API for Windower addons' own DLLs
+rem   VanaCore.Core.map                 the linker's map of the DLL, beside it: /vana stats names Tsunagi's own
 rem                                     functions from it (a tester's report says where the time went)
 rem   dlss\                             VanaCore.Dlss.exe (the 64-bit DLSS helper, x64 Release), NVIDIA's DLSS and
 rem                                     frame generation DLLs (third_party\dlss\fetch-dlss.ps1 fetches and checks them;
@@ -18,17 +18,17 @@ rem                                     and the 64-bit C++ runtime the helper ne
 rem                                     beside it: a player may not have it installed)
 rem   vanacore.example.ini              the launcher makes vanacore.ini from it
 rem   scripts\boot.txt                  the default (the launcher never replaces a player's)
-rem   addons\                           VanaCore's own addons (Ashita's are mirrored in by the launcher)
-rem   plugins\mods\                     Ashita plugins VanaCore ships and loads itself, each switched in /vana's Mods page
+rem   addons\                           Tsunagi's own addons (Ashita's are mirrored in by the launcher)
+rem   plugins\mods\                     Ashita plugins Tsunagi ships and loads itself, each switched in /vana's Mods page
 rem                                     (portfix.dll: voetre's portfix, built from vekien/vana-portfix; see its README.md)
-rem   plugins\vanacore\                 Ashita plugins a distribution ships with VanaCore, loaded before plugins\ashita's:
+rem   plugins\vanacore\                 Ashita plugins a distribution ships with Tsunagi, loaded before plugins\ashita's:
 rem                                     whatever is in plugins\vanacore here (not in the repository; see its README.md)
 rem   fonts\                            Material Symbols, and fonts\imgui\ (ImGui's); not fonts\game\
 rem   docs\addons\                      the addon API docs (docs\addons in the repository: the series, its examples)
 rem   docs\html\index.html              the same series as one page that opens from disk (docs\html, tools\gen_docs_html.py)
-rem   LICENSE.txt, LICENSING.md         VanaCore's licence (GPL-3.0-or-later, with its additional permissions)
-rem   THIRD_PARTY_NOTICES.md, licenses\ what VanaCore includes and ships, and their licenses (they go wherever
-rem                                     VanaCore goes)
+rem   LICENSE.txt, LICENSING.md         Tsunagi's licence (GPL-3.0-or-later, with its additional permissions)
+rem   THIRD_PARTY_NOTICES.md, licenses\ what Tsunagi includes and ships, and their licenses (they go wherever
+rem                                     Tsunagi goes)
 rem
 rem Double-clicked (Explorer runs it as cmd /c <this file>), the window stays open at the end, however it ended. Not
 rem from a command prompt, nor in CI.
@@ -48,7 +48,7 @@ if not "%~1"=="" (
     exit /b 1
 )
 set "PACKAGE=%ROOT%build\package"
-set "STAGE=%PACKAGE%\VanaCore"
+set "STAGE=%PACKAGE%\Tsunagi"
 set "SYMBOLS=%PACKAGE%\symbols"
 set "OUT=%ROOT%build\Release"
 set "DLSS=%ROOT%third_party\dlss"
@@ -89,13 +89,13 @@ if not defined MSBUILD (
 rem Rebuilt from clean: Release links with whole-program optimization, which refuses objects made by
 rem another compiler version, and MSBuild keeps objects a different Visual Studio made (2022's, when
 rem this picks 2026) as up to date.
-echo Building VanaCore %VERSION% ^(Release, x86; the DLSS helper x64^)
+echo Building Tsunagi %VERSION% ^(Release, x86; the DLSS helper x64^)
 "%MSBUILD%" "%ROOT%VanaCore.sln" "-t:VanaCore_Launcher:Rebuild;VanaCore_LuaCore:Rebuild;VanaCore_Core:Rebuild;VanaCore_Dlss:Rebuild" -p:Configuration=Release -p:Platform=x86 -m -v:minimal -nologo
 if errorlevel 1 (
     echo build-release: the build failed
     exit /b 1
 )
-for %%f in (VanaCore.exe VanaCore.Core.dll LuaCore.dll dlss\VanaCore.Dlss.exe) do if not exist "%OUT%\%%f" (
+for %%f in (Tsunagi.exe VanaCore.Core.dll LuaCore.dll dlss\VanaCore.Dlss.exe) do if not exist "%OUT%\%%f" (
     echo build-release: the build made no %%f
     exit /b 1
 )
@@ -119,7 +119,7 @@ rem ---- The package, afresh
 echo Packaging into %STAGE%
 if exist "%PACKAGE%" rmdir /s /q "%PACKAGE%"
 mkdir "%STAGE%" "%STAGE%\scripts" "%STAGE%\licenses" "%STAGE%\dlss" "%SYMBOLS%" || exit /b 1
-copy /y "%OUT%\VanaCore.exe" "%STAGE%\" >nul || exit /b 1
+copy /y "%OUT%\Tsunagi.exe" "%STAGE%\" >nul || exit /b 1
 copy /y "%OUT%\VanaCore.Core.dll" "%STAGE%\" >nul || exit /b 1
 copy /y "%OUT%\LuaCore.dll" "%STAGE%\" >nul || exit /b 1
 if exist "%OUT%\VanaCore.Core.map" (
@@ -142,11 +142,11 @@ copy /y "%ROOT%vanacore.example.ini" "%STAGE%\" >nul || exit /b 1
 copy /y "%ROOT%scripts\boot.txt" "%STAGE%\scripts\" >nul || exit /b 1
 robocopy "%ROOT%addons" "%STAGE%\addons" /E /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 exit /b 1
-rem Ashita plugins VanaCore ships and loads itself (/vana > Mods): in the repository, part of the release
+rem Ashita plugins Tsunagi ships and loads itself (/vana > Mods): in the repository, part of the release
 robocopy "%ROOT%plugins\mods" "%STAGE%\plugins\mods" /E /XF README.md /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 exit /b 1
 if not exist "%STAGE%\plugins\mods\portfix.dll" (echo plugins\mods\portfix.dll is missing & exit /b 1)
-rem Ashita plugins a distribution ships with VanaCore: VanaCore loads them from plugins\vanacore before plugins\ashita,
+rem Ashita plugins a distribution ships with Tsunagi: Tsunagi loads them from plugins\vanacore before plugins\ashita,
 rem and the launcher's Ashita mirror never touches that folder. Only what's there besides the folder's README.
 robocopy "%ROOT%plugins\vanacore" "%STAGE%\plugins\vanacore" /E /XF README.md /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 exit /b 1
@@ -158,10 +158,10 @@ robocopy "%ROOT%docs\addons" "%STAGE%\docs\addons" /E /NFL /NDL /NJH /NJS /NP >n
 if errorlevel 8 exit /b 1
 mkdir "%STAGE%\docs\html" || exit /b 1
 copy /y "%ROOT%docs\html\index.html" "%STAGE%\docs\html\" >nul || exit /b 1
-copy /y "%OUT%\VanaCore.pdb" "%SYMBOLS%\" >nul
+copy /y "%OUT%\Tsunagi.pdb" "%SYMBOLS%\" >nul
 copy /y "%OUT%\VanaCore.Core.pdb" "%SYMBOLS%\" >nul
 copy /y "%OUT%\LuaCore.pdb" "%SYMBOLS%\" >nul
 copy /y "%OUT%\dlss\VanaCore.Dlss.pdb" "%SYMBOLS%\" >nul
 
-echo VanaCore %VERSION% packaged in %STAGE%
+echo Tsunagi %VERSION% packaged in %STAGE%
 exit /b 0

@@ -25,7 +25,7 @@ constexpr float kRailTop = 60, kRailRow = 44, kRailBottom = kH - 12; // the rail
 constexpr float kCloseX = 7.5f;                                           // the close X's size (either side of its middle)
 constexpr std::uint32_t kVersionColour = 0xF3DE9C; // the head's version: a light yellow
 constexpr std::uint32_t kNewColour = 0xFFD84A;     // a tab's NEW: a bright yellow
-constexpr wchar_t kClass[] = L"VanaCoreApp.Home";
+constexpr wchar_t kClass[] = L"TsunagiApp.Home";
 constexpr UINT_PTR kTipTimer = 1;
 constexpr UINT kTipDelay = 450; // ms the mouse rests on a control before its tooltip shows
 constexpr float kBarW = 6, kBarMin = 20; // a scroll bar's width, its thumb's least height (DIPs)
@@ -92,8 +92,8 @@ std::wstring product_version(const std::wstring& path)
 
 Home::Home(const VanaCoreAppHost& host) : host_(host), dir_(host.dir), app_ini_(dir_ + L"\\vanacore.ini"), ini_(app_ini_)
 {
-    if (GetFileAttributesW((dir_ + L"\\VanaCore.exe").c_str()) != INVALID_FILE_ATTRIBUTES)
-        game_ = dir_ + L"\\VanaCore.exe";
+    if (GetFileAttributesW((dir_ + L"\\Tsunagi.exe").c_str()) != INVALID_FILE_ATTRIBUTES)
+        game_ = dir_ + L"\\Tsunagi.exe";
     reload_version();
     if (!game_.empty()) { // VanaCore's addon and plugin folders, each with its README, where they aren't there
         vanacore::folders::make(dir_, [](const std::wstring&) {});
@@ -154,7 +154,7 @@ bool Home::launch(std::wstring& args, HANDLE* process)
         return true;
     }
     const DWORD error = GetLastError();
-    error_ = error == ERROR_CANCELLED ? L"Windows asked for administrator rights and they weren't given. VanaCore needs them to start the game: press START again and choose Yes."
+    error_ = error == ERROR_CANCELLED ? L"Windows asked for administrator rights and they weren't given. Tsunagi needs them to start the game: press START again and choose Yes."
                                      : L"Windows couldn't start " + game_ + L" (error " + std::to_wstring(error) + L"). Check it's there and that nothing (an antivirus) is holding it.";
     return false;
 }
@@ -272,7 +272,7 @@ void Home::draw_head()
         title = L"Add a server";
         line = L"From the directory, another launcher\x2019s install, or by hand";
     } else {
-        title = L"VanaCore";
+        title = L"Tsunagi";
     }
     const float room = right - 66 - tx; // (the gear and the X)
     canvas_.text(canvas_.fit(title, ui::Font::Title, room, false), ui::Font::Title, tx, 25, ui::rgb(ui::pal::white));
@@ -300,7 +300,7 @@ void Home::draw_head()
             canvas_.text(dash, ui::Font::Small, bx, sy, ui::rgb(ui::pal::dim));
             bx += canvas_.text_width(dash, ui::Font::Small);
         }
-        canvas_.text(L"by: Vekien & Carver", ui::Font::Small, bx, sy, ui::rgb(ui::pal::text2));
+        canvas_.text(L"based on VanaCore by Vekien & Carver", ui::Font::Small, bx, sy, ui::rgb(ui::pal::text2));
     } else {
         canvas_.text(canvas_.fit(line, ui::Font::Small, room, false), ui::Font::Small, tx, 46, ui::rgb(ui::pal::text2));
     }
@@ -315,7 +315,7 @@ void Home::draw_head()
         canvas_.fill(g.left, g.top, 32, 32, 8, ui::rgb(ui::pal::white, on ? 0.12f : 0.07f));
     canvas_.glyph(ui::icon::settings, ui::Font::IconBig, gx, cy, ui::rgb(on || over ? ui::pal::white : ui::pal::dim));
     hits_.add(kRailApp, g);
-    tip(kRailApp, L"VanaCore settings and logs");
+    tip(kRailApp, L"Tsunagi settings and logs");
 }
 
 // The glass bar under the page: the server's account (Retail's profile, or Multi-Account) and START side by side in its
@@ -909,10 +909,10 @@ int Home::run()
     if (!canvas_.start(self())) { // no Direct2D: asked plainly
         host_.splash_close();
         if (game_.empty()) {
-            MessageBoxW(nullptr, L"VanaCore.exe isn't in this app's folder.", L"VanaCore", MB_OK | MB_ICONERROR);
+            MessageBoxW(nullptr, L"Tsunagi.exe isn't in this app's folder.", L"Tsunagi", MB_OK | MB_ICONERROR);
             return 1;
         }
-        return MessageBoxW(nullptr, L"Play FINAL FANTASY XI with VanaCore?", L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION) == IDOK && play() ? 0 : 1;
+        return MessageBoxW(nullptr, L"Play FINAL FANTASY XI with Tsunagi?", L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION) == IDOK && play() ? 0 : 1;
     }
     WNDCLASSEXW wc{sizeof wc};
     wc.lpfnWndProc = &Home::proc;
@@ -924,7 +924,7 @@ int Home::run()
     RegisterClassExW(&wc);
     POINT cursor{};
     GetCursorPos(&cursor); // made on the mouse's screen, so it has that screen's DPI from the start
-    HWND window = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"VanaCore", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX, cursor.x,
+    HWND window = CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"Tsunagi", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX, cursor.x,
                                   cursor.y, 1, 1, nullptr, nullptr, self(), this);
     if (window == nullptr) {
         host_.splash_close();

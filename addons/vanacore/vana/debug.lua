@@ -83,7 +83,7 @@ local function crash_state(now)
     end
     local info = crash.info
     if info == nil then
-        return 'VanaCore\'s renderer isn\'t running', false
+        return 'Tsunagi\'s renderer isn\'t running', false
     end
     if info.running ~= 'd3d12' then
         return 'Needs DirectX 12 (the game is on ' .. tostring(info.running or info.renderer) .. ')', false
@@ -276,7 +276,7 @@ local function views_draw(dl, x, y, w, now)
     local clicked, bw = M.button('##debug.rain.freeze', x, ry, frozen and 'Let it fall' or 'Freeze rain', 'camera',
                                  frozen and 'accent' or 'ghost', ready)
     if imgui.IsItemHovered() then
-        M.tooltip(ready and 'VanaCore\'s rain held still, to look at it' or 'Needs DirectX 11 or 12')
+        M.tooltip(ready and 'Tsunagi\'s rain held still, to look at it' or 'Needs DirectX 11 or 12')
     end
     if clicked and ready then
         M.write(RAIN_FREEZE, not frozen, true)

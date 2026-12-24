@@ -28,18 +28,13 @@
 namespace vanacore::discord {
 namespace {
 
-// The Discord applications [discord] app picks, the game the profile shows as playing: CatsEyeXI's, with its art "logo"
-// (the default on a server), and VanaCore's, with VanaCore's logo as its art "logo_square" (the default for PlayOnline
-// as installed, [client] retail=1)
+// The Discord application [discord] app picks, the game the profile shows as playing: CatsEyeXI's, with its art "logo" (the
+// default on its own server). Tsunagi has none, and VanaCore's is left out, as its name and logo aren't Tsunagi's to show:
+// anywhere else nothing is shown until the player gives an application of their own (app=custom).
 constexpr char kAppId[] = "1560327334966337547";
 constexpr char kArt[] = "logo";
 constexpr char kArtText[] = "CatsEyeXI"; // what resting the mouse on the art says
 constexpr char kCatsEyeXIName[] = "CatsEyeXI - FFXI"; // the application's name at Discord, for /vana's preview
-constexpr char kVanaCoreAppId[] = "1579627472524152966";
-constexpr char kVanaCoreArt[] = "logo_square";
-// VanaCore's activity's own name, shown in place of the application's, and what its art says. A Discord that doesn't
-// take an activity's name shows the application's.
-constexpr char kVanaCoreName[] = "VanaCore - FFXI";
 // app=custom: the player's own application (app.id), its art "logo" too
 constexpr size_t kMinId = 17, kMaxId = 20; // an application ID's digits (a Discord snowflake)
 constexpr ULONGLONG kReadMs = 2000;      // how often the game is read while Discord is there
@@ -72,8 +67,8 @@ struct Game {
     bool operator==(const Game&) const = default;
 };
 
-// [discord] app: Default is the one for the game (VanaCore's for PlayOnline as installed, else CatsEyeXI's)
-enum class App { Default, VanaCore, CatsEyeXI, Custom };
+// [discord] app: Default is the one for the game (CatsEyeXI's on its server, else none)
+enum class App { Default, None, CatsEyeXI, Custom };
 
 // What a slot shows. Title's None is the game's name.
 enum class Piece { None, Name, Jobs, JobsNoLevels, Zone, Party, Server, Text };
@@ -299,16 +294,26 @@ bool valid_id(const std::string& id)
     return id.size() >= kMinId && id.size() <= kMaxId && id.find_first_not_of("0123456789") == std::string::npos;
 }
 
-// The application [discord] app picks: app=custom without a valid app.id is the default
+// CatsEyeXI's application is the default on its own server alone
+App default_app()
+{
+    const std::string host = client::server();
+    constexpr std::string_view kHost = "catseyexi.com";
+    return !client::retail() && host.ends_with(kHost) && (host.size() == kHost.size() || host[host.size() - kHost.size() - 1] == '.')
+               ? App::CatsEyeXI
+               : App::None;
+}
+
+// The application [discord] app picks, its id empty for none: app=custom without a valid app.id is the default
 Application application(const Settings& settings)
 {
     App app = settings.app;
     if (app == App::Custom && !valid_id(settings.id))
         app = App::Default;
     if (app == App::Default)
-        app = client::retail() ? App::VanaCore : App::CatsEyeXI;
-    if (app == App::VanaCore)
-        return { kVanaCoreAppId, kVanaCoreArt, kVanaCoreName, kVanaCoreName, kVanaCoreName };
+        app = default_app();
+    if (app == App::None)
+        return { "", kArt, nullptr, nullptr, nullptr };
     if (app == App::Custom)
         return { settings.id, kArt, nullptr, nullptr, nullptr };
     return { kAppId, kArt, kArtText, nullptr, kCatsEyeXIName };
@@ -551,8 +556,8 @@ DWORD step()
     }
     if (!settings.enabled)
         g_refused = false; // turned off and on again: tried again
-    const bool wanted = settings.enabled && !(g_refused && settings == g_refused_by);
     const Application app = application(settings);
+    const bool wanted = settings.enabled && !app.id.empty() && !(g_refused && settings == g_refused_by);
     if (pipe_open() && (!wanted || g_app != app.id))
         let_go(settings, wanted);
     if (!wanted)
@@ -615,13 +620,13 @@ void run()
         WaitForSingleObject(g_wake, step());
 }
 
-// [discord] app (vanacore, catseyexi, custom; anything else the default) and app.id, its digits, into `settings`
+// [discord] app (none, catseyexi, custom; anything else the default) and app.id, its digits, into `settings`
 void read_app(const wchar_t* ini, Settings& settings)
 {
     wchar_t text[64] = {};
     if (ini != nullptr)
         GetPrivateProfileStringW(L"discord", L"app", L"", text, 64, ini);
-    settings.app = _wcsicmp(text, L"vanacore") == 0    ? App::VanaCore
+    settings.app = _wcsicmp(text, L"none") == 0        ? App::None
                    : _wcsicmp(text, L"catseyexi") == 0 ? App::CatsEyeXI
                    : _wcsicmp(text, L"custom") == 0    ? App::Custom
                                                         : App::Default;
@@ -702,12 +707,13 @@ int lua_preview(lua_State* L)
         lua_pushlstring(L, value.data(), value.size());
         lua_setfield(L, -2, key);
     };
-    lua_createtable(L, 0, 6);
+    lua_createtable(L, 0, 7);
     set("title", !shown.title.empty() ? shown.title : app.title != nullptr ? std::string(app.title) : std::string());
     set("line1", shown.line1);
     set("line2", shown.line2);
-    set("app", app.id == kVanaCoreAppId ? "vanacore" : app.id == kAppId ? "catseyexi" : "custom");
-    set("state", !settings.enabled ? "off" : !g_connected ? "searching" : g_shown ? "shown" : "other");
+    set("app", app.id.empty() ? "none" : app.id == kAppId ? "catseyexi" : "custom");
+    set("default", default_app() == App::CatsEyeXI ? "catseyexi" : "none");
+    set("state", !settings.enabled ? "off" : app.id.empty() ? "none" : !g_connected ? "searching" : g_shown ? "shown" : "other");
     lua_pushnumber(L, static_cast<lua_Number>(game.start));
     lua_setfield(L, -2, "start");
     return 1;

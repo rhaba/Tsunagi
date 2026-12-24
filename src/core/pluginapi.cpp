@@ -79,7 +79,7 @@ Asker* caller()
     Asker asker;
     asker.display = std::string(calling);
     gameui::attach(gameui_key(asker.display), asker.display);
-    log::write(L"Plugin API: %hs uses VanaCore's plugin API", asker.display.c_str());
+    log::write(L"Plugin API: %hs uses Tsunagi's plugin API", asker.display.c_str());
     g_askers.push_back(std::move(asker));
     return &g_askers.back();
 }

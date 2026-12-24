@@ -297,7 +297,7 @@ void write_dip(const Window& w, const std::vector<sampler::Span>& dip, const Poi
     char head[600];
     if (first) {
         std::snprintf(head, sizeof head,
-                      "VanaCore lag spikes: a snapshot of every look (half a second) that held a frame under 15 fps, from the recording started at %s.\n"
+                      "Tsunagi lag spikes: a snapshot of every look (half a second) that held a frame under 15 fps, from the recording started at %s.\n"
                       "Each has what the look's frame time went to (the CPU and GPU trees, with percentages) and, with the sampler, where the thread was in the dip frames alone.\n"
                       "At most one snapshot in three seconds. The recording's own report, written as it stops, has the whole recording and a line a look.\n\n",
                       r.started);
@@ -307,7 +307,7 @@ void write_dip(const Window& w, const std::vector<sampler::Span>& dip, const Poi
                   r.dips + 1, minutes(p.at, true).c_str(), static_cast<unsigned>(dip.size()), dip_ms, worst, p.fps, p.frame_ms);
     text += head;
     text += "now: " + hardware_line() + "\n";
-    std::snprintf(head, sizeof head, "the look's frame time: game %.1f%%, Direct3D %.1f%%, sleeps %.1f%%, VanaCore %.1f%%, limit and Present %.1f%%\n", p.game_pct,
+    std::snprintf(head, sizeof head, "the look's frame time: game %.1f%%, Direct3D %.1f%%, sleeps %.1f%%, Tsunagi %.1f%%, limit and Present %.1f%%\n", p.game_pct,
                   p.d3d_pct, p.sleep_pct, p.vana_pct, p.limit_pct);
     text += head;
     if (!p.top.empty())
@@ -363,7 +363,7 @@ std::string reg_text(const wchar_t* key, const wchar_t* value)
 // driver, the upscaler
 std::string pc_info()
 {
-    std::string out = "VanaCore " + narrow(vanacore::kVersion) + "\n";
+    std::string out = "Tsunagi " + narrow(vanacore::kVersion) + "\n";
     if (const sigs::Build game = sigs::build(GetModuleHandleW(L"FFXiMain.dll")); game.timestamp != 0) {
         char text[16];
         std::snprintf(text, sizeof text, "%08X", game.timestamp);
@@ -494,7 +494,7 @@ bool save_report(bool reveal)
         // the recording: all of it, running or stopped
         const View v = build(g_recording.total, "in the recording");
         const bool running = sampler::running();
-        std::snprintf(head, sizeof head, "VanaCore stats: a recording of %s%s, started at %s; frame %.2f ms (%.1f fps) averaged over it%s\n",
+        std::snprintf(head, sizeof head, "Tsunagi stats: a recording of %s%s, started at %s; frame %.2f ms (%.1f fps) averaged over it%s\n",
                       minutes(g_recording.total.seconds).c_str(), running ? " (still recording)" : "", g_recording.started, v.frame_ms, v.fps,
                       v.gpu_seen ? "" : "; no GPU timing (DirectX 12 only)");
         text += head;
@@ -527,7 +527,7 @@ bool save_report(bool reveal)
             print_matrix(text, g_recording);
         }
     } else {
-        std::snprintf(head, sizeof head, "VanaCore stats: frame %.2f ms (%.1f fps)%s, averaged over %s; worked out at %s%s\n", g_frame_ms, g_fps,
+        std::snprintf(head, sizeof head, "Tsunagi stats: frame %.2f ms (%.1f fps)%s, averaged over %s; worked out at %s%s\n", g_frame_ms, g_fps,
                       g_gpu_seen ? "" : "; no GPU timing (DirectX 12 only)", window_words(), g_built_at, g_hold ? " (paused: these numbers are old)" : "");
         text += head;
         text += "\n";

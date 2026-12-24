@@ -408,7 +408,7 @@ void install(HMODULE game)
     *reinterpret_cast<volatile std::int32_t*>(call + 1) = rel;
     VirtualProtect(reinterpret_cast<void*>(call + 1), 4, protect, &protect);
     FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<const void*>(call), 5);
-    log::write(L"Texture levels: the game's DXT mipmaps made by VanaCore (FFXiMain.dll+0x%X; D3DX +0x%X)",
+    log::write(L"Texture levels: the game's DXT mipmaps made by Tsunagi (FFXiMain.dll+0x%X; D3DX +0x%X)",
                static_cast<unsigned>(call - base), static_cast<unsigned>(target - base));
 }
 

@@ -1,17 +1,17 @@
-name: VanaCore App Release
-run-name: VanaCore App release
+name: Tsunagi App Release
+run-name: Tsunagi App release
 
-# VanaCore App (app/: VanaCoreApp.exe and VanaCoreApp.dll), released on its own: its own version, its own GitHub
-# releases (tagged app-v<version>, never marked latest: the README's Download stays VanaCore's), and no VanaCore build or
-# release made for it. VanaCore always carries the newest published App (.github/scripts/bundle_app.ps1): release.yaml
-# puts it in every package and again when a VanaCore release is published, and publish here puts a new one into the
-# VanaCore players have already (the latest release's zip and installer, and the vanacore build on R2).
+# Tsunagi App (app/: TsunagiApp.exe and TsunagiApp.dll), released on its own: its own version, its own GitHub
+# releases (tagged app-v<version>, never marked latest: the README's Download stays Tsunagi's), and no Tsunagi build or
+# release made for it. Tsunagi always carries the newest published App (.github/scripts/bundle_app.ps1): release.yaml
+# puts it in every package and again when a Tsunagi release is published, and publish here puts a new one into the
+# Tsunagi players have already (the latest release's zip and installer, and the vanacore build on R2).
 #
 #   build     the version (the patch number up when it's on GitHub already, committed), the build, signing, and a
 #             GitHub pre-release of it (testers take its zip; the App's own update check skips pre-releases)
 #   publish   straight after it, with nothing to approve: the pre-release's own files go into the vanacore
-#             build on R2 and the latest VanaCore release's zip, the release is published (not latest), older App
-#             pre-releases are deleted, and the latest VanaCore release's installer is made again
+#             build on R2 and the latest Tsunagi release's zip, the release is published (not latest), older App
+#             pre-releases are deleted, and the latest Tsunagi release's installer is made again
 #
 # The exe is changed rarely on purpose: a new signed file starts its reputation (SmartScreen) over. While
 # VCAPP_EXE_VERSION (app/shared/version.h) is the last published App's, its exe is used again as it was released and only
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   build:
-    name: VanaCore App
+    name: Tsunagi App
     runs-on: windows-latest
     timeout-minutes: 30
     # One App build at a time: two would take the same version
@@ -73,7 +73,7 @@ jobs:
             [IO.File]::WriteAllText((Resolve-Path $path), $source)
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -am "VanaCore App $version"
+            git commit -am "Tsunagi App $version"
             foreach ($try in 1..3) {
               git push origin "HEAD:${{ github.ref_name }}"
               if (-not $LASTEXITCODE) { break }
@@ -88,7 +88,7 @@ jobs:
           "exe=$exe" >> $env:GITHUB_OUTPUT
           "api=$api" >> $env:GITHUB_OUTPUT
           "last=$(if ($last) { $last.tag_name })" >> $env:GITHUB_OUTPUT
-          "## VanaCore App $version (exe $exe, API $api)" >> $env:GITHUB_STEP_SUMMARY
+          "## Tsunagi App $version (exe $exe, API $api)" >> $env:GITHUB_STEP_SUMMARY
 
       # ---- Build
       - name: Build
@@ -100,10 +100,10 @@ jobs:
           & $msbuild app/VanaCoreApp.sln -t:Rebuild -p:Configuration=Release -p:Platform=x86 -m -v:minimal -nologo
           if ($LASTEXITCODE) { throw 'The build failed' }
           New-Item -ItemType Directory -Path build/app/VanaCoreApp -Force | Out-Null
-          Copy-Item app/build/Release/VanaCoreApp.exe, app/build/Release/VanaCoreApp.dll build/app/VanaCoreApp/
+          Copy-Item app/build/Release/TsunagiApp.exe, app/build/Release/TsunagiApp.dll build/app/TsunagiApp/
 
       # The last published App's exe, as it was released, while VCAPP_EXE_VERSION is still its (a new exe only when it's
-      # raised). Its API must be this DLL's: VanaCoreApp.exe refuses a DLL of another.
+      # raised). Its API must be this DLL's: TsunagiApp.exe refuses a DLL of another.
       - name: Keep the released exe
         if: steps.version.outputs.last != ''
         shell: pwsh
@@ -114,7 +114,7 @@ jobs:
           API: ${{ steps.version.outputs.api }}
         run: |
           $dir = Join-Path $env:RUNNER_TEMP last
-          gh release download $env:LAST --pattern 'VanaCoreApp-*.zip' --dir $dir
+          gh release download $env:LAST --pattern 'TsunagiApp-*.zip' --dir $dir
           if ($LASTEXITCODE) { throw "Couldn't download $env:LAST" }
           Expand-Archive -Path (Get-ChildItem $dir -Filter *.zip)[0].FullName -DestinationPath "$dir/app"
           $info = Get-Content "$dir/app/app.json" -Raw | ConvertFrom-Json
@@ -129,7 +129,7 @@ jobs:
           if ($changed) {
             "::warning::The exe's files changed since $env:LAST ($($changed -join ', ')) but VCAPP_EXE_VERSION is still $env:EXE: $env:LAST's exe is used as it was. Raise VCAPP_EXE_VERSION for a new exe."
           }
-          Copy-Item "$dir/app/VanaCoreApp.exe" build/app/VanaCoreApp/VanaCoreApp.exe -Force
+          Copy-Item "$dir/app/TsunagiApp.exe" build/app/TsunagiApp/TsunagiApp.exe -Force
           "The exe is $env:LAST's, as it was released (exe $env:EXE)" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Sign
@@ -160,7 +160,7 @@ jobs:
           if ($bad) { exit 1 }
 
       # app.json: the versions, the API and the DLL's SHA-256 (the next release's exe check reads it from the zip; the
-      # splash's update check from the release, beside VanaCoreApp.dll, before it downloads the DLL). The zip: the two
+      # splash's update check from the release, beside TsunagiApp.dll, before it downloads the DLL). The zip: the two
       # files and app.json.
       - name: Zip
         shell: pwsh
@@ -169,10 +169,10 @@ jobs:
           EXE: ${{ steps.version.outputs.exe }}
           API: ${{ steps.version.outputs.api }}
         run: |
-          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath build/app/VanaCoreApp/VanaCoreApp.dll).Hash.ToLower()
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath build/app/TsunagiApp/TsunagiApp.dll).Hash.ToLower()
           $json = [ordered]@{ version = $env:VERSION; exe_version = $env:EXE; api = [int]$env:API; dll_sha256 = $sha } | ConvertTo-Json
           [IO.File]::WriteAllText((Join-Path (Resolve-Path build/app/VanaCoreApp) app.json), $json, [Text.UTF8Encoding]::new($false))
-          Compress-Archive -Path build/app/VanaCoreApp/* -DestinationPath "build/app/VanaCoreApp-$env:VERSION.zip"
+          Compress-Archive -Path build/app/TsunagiApp/* -DestinationPath "build/app/TsunagiApp-$env:VERSION.zip"
 
       # ---- Pre-release, for publish to release
       - name: Pre-release
@@ -185,22 +185,22 @@ jobs:
           # the App's commits since its last release (app/ and this workflow), newest first
           $range = if ($env:LAST) { "$env:LAST..HEAD" } else { 'HEAD' }
           $commits = @(git log $range --no-merges --pretty='format:- %s' -- app .github/workflows/app.yaml |
-            Where-Object { $_ -notmatch '^- VanaCore App \d+(\.\d+)+$' } | Select-Object -First 60)
-          $notes = @("## VanaCore App $env:VERSION", '') + $(if ($commits) { $commits } else { '- No changes.' })
+            Where-Object { $_ -notmatch '^- Tsunagi App \d+(\.\d+)+$' } | Select-Object -First 60)
+          $notes = @("## Tsunagi App $env:VERSION", '') + $(if ($commits) { $commits } else { '- No changes.' })
           $notes | Set-Content -Path build/app/notes.md -Encoding utf8
           # a draft of this version (the old flow's, never released) gives way to this one
           gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json |
             Where-Object { $_.draft -and $_.name -eq "VanaCoreApp $env:VERSION" } |
             ForEach-Object { gh api -X DELETE "repos/${{ github.repository }}/releases/$($_.id)"; "Replaced the draft of VanaCoreApp $env:VERSION" }
-          # the zip (VanaCore's bundling), and the DLL and app.json on their own (VanaCoreApp.exe's update check)
-          gh release create "app-v$env:VERSION" "build/app/VanaCoreApp-$env:VERSION.zip" build/app/VanaCoreApp/VanaCoreApp.dll `
-            build/app/VanaCoreApp/app.json --prerelease --latest=false `
+          # the zip (Tsunagi's bundling), and the DLL and app.json on their own (TsunagiApp.exe's update check)
+          gh release create "app-v$env:VERSION" "build/app/TsunagiApp-$env:VERSION.zip" build/app/TsunagiApp/TsunagiApp.dll `
+            build/app/TsunagiApp/app.json --prerelease --latest=false `
             --target (git rev-parse HEAD) --title "VanaCoreApp $env:VERSION" --notes-file build/app/notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           "Pre-release VanaCoreApp $env:VERSION made: it goes to players next." >> $env:GITHUB_STEP_SUMMARY
 
   publish:
-    name: VanaCore App ${{ needs.build.outputs.version }} to players
+    name: Tsunagi App ${{ needs.build.outputs.version }} to players
     needs: build
     runs-on: windows-latest # push_build.py compares the build's paths as Windows ones
     timeout-minutes: 30
@@ -242,8 +242,8 @@ jobs:
           "older=$(($releases | Where-Object { $_.prerelease -and -not $_.draft -and $_.tag_name -like 'app-v*' -and $_.tag_name -ne $env:TAG -and
             [datetime]$_.created_at -lt [datetime]$release.created_at } | ForEach-Object id) -join ' ')" >> $env:GITHUB_OUTPUT
 
-      # Into the vanacore build on R2 and the latest VanaCore release's zip, then published
-      - name: Into VanaCore
+      # Into the vanacore build on R2 and the latest Tsunagi release's zip, then published
+      - name: Into Tsunagi
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -272,7 +272,7 @@ jobs:
           "latest=$($latest.tag_name)" >> $env:GITHUB_OUTPUT
           "## ${{ steps.release.outputs.name }} released: in the vanacore build and $($latest.name)'s zip" >> $env:GITHUB_STEP_SUMMARY
 
-  # The latest VanaCore release's VanaCoreInstaller.exe made again (installer.yaml): its zip has the new App now
+  # The latest Tsunagi release's TsunagiInstaller.exe made again (installer.yaml): its zip has the new App now
   installer:
     name: Installer
     needs: publish

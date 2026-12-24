@@ -1383,7 +1383,7 @@ void lay_out(const void* at, const char* text, std::uint32_t colour, const void*
                    (g_popup.probe_y - name_bottom) / g_popup.probe_h, g_popup.probe_h, g_popup.lift, g_name_gap);
     else
         log::write(L"Graphics: popup name: %hs's name isn't known (%ls) ([graphics] damage.*)", known ? entity.name.c_str() : "?",
-                   g_popup.on ? L"not drawn by VanaCore lately" : L"the numbers' hook is off");
+                   g_popup.on ? L"not drawn by Tsunagi lately" : L"the numbers' hook is off");
     log_popup_fields(reinterpret_cast<std::uintptr_t>(text) - kPopupText);
 }
 

@@ -94,7 +94,7 @@ int gfx_sun_record(const char* path, uint32_t max_mb)
     memset(&g_srec, 0, sizeof g_srec);
     g_srec.f = f, g_srec.start_ns = gfx_now_ns(), g_srec.fxs = g_fxs;
     g_srec.max_bytes = (uint64_t)(max_mb ? max_mb : 40u) * 1048576ull;
-    fprintf(f, "# VanaCore's shadows, a line a frame (Direct3D 12) from frame %llu. Columns: "
+    fprintf(f, "# Tsunagi's shadows, a line a frame (Direct3D 12) from frame %llu. Columns: "
                "frame the renderer's frame, ms since the start; minute the Vana'diel clock; own 1 when a lit draw gave the sun; sun_view the "
                "picked light toward it in camera space; proj_20/21 the projection's offsets (DLSS's jitter); sun_world the light in "
                "the world; light_* the shadows' own light after the dusk clamp, dawn and tilt; far_/near_ each map's cascade (hash: "

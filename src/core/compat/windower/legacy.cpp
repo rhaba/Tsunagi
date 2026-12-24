@@ -34,7 +34,7 @@ void unknown(const char* object, int slot)
             return;
     }
     const std::string caller(calling());
-    log::write(L"Windower plugins: %hs called Windower 3's %hs, which VanaCore doesn't know (it did nothing)",
+    log::write(L"Windower plugins: %hs called Windower 3's %hs, which Tsunagi doesn't know (it did nothing)",
                caller.empty() ? "a plugin" : caller.c_str(), key);
 }
 

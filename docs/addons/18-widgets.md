@@ -1,10 +1,10 @@
 # 18. Widgets: boxes in the game's 3D space
 
 A `vana.ui` box (text, rectangle or picture) normally sits at a fixed place on the screen, drawn over everything. A **widget**
-is the same box placed in the game's 3D space instead: at a character's nameplate, or at a point in the world. VanaCore draws
+is the same box placed in the game's 3D space instead: at a character's nameplate, or at a point in the world. Tsunagi draws
 it in the pass that draws the names over heads, at a depth the world's own depth tests, so **walls hide it as they hide a
 name**, and the effects, DLSS and frame generation treat it as they treat a name. That is what an addon cannot do alone: the
-world's depth is in VanaCore's own renderer, out of reach of an addon's draws.
+world's depth is in Tsunagi's own renderer, out of reach of an addon's draws.
 
 There are two levels. The simple one puts a box where a name would be (`vana.world.attach`). The advanced one puts it at any
 point of the world (`vana.world.place`), over or under the interface, behind walls or not. Both go through `vana.world`.
@@ -25,9 +25,9 @@ A placed box is not drawn at its `x` and `y` any more. `box.visible`, `box.opaci
 they always do (destroying it ends its placement). One box has one placement: placing it again changes it.
 
 **Needs** the renderer `d3d11` or `d3d12` for the world's camera (`vana.world.place`, `to_screen`, `visible`, `pick`,
-`name_at`), and its scene effects for `marks`. `attach` works with any renderer that VanaCore's name hooks find.
-`name_at` and `marks` need **VanaCore 0.8.218 or later**; `pick` and the marks' `shape`, `height` and `glyph` 0.8.219 or
-later (`vana.world.pick` is `nil` before, and an older VanaCore draws a waymark as a plain ring). Hide the game's own names with
+`name_at`), and its scene effects for `marks`. `attach` works with any renderer that Tsunagi's name hooks find.
+`name_at` and `marks` need **Tsunagi 0.8.218 or later**; `pick` and the marks' `shape`, `height` and `glyph` 0.8.219 or
+later (`vana.world.pick` is `nil` before, and an older Tsunagi draws a waymark as a plain ring). Hide the game's own names with
 [`vana.gameui.hide('nameplates')`](07-game-interface.md#nameplates) when the widgets replace them.
 
 The API Explorer (`/addon load apiexplorer`, `/api`) has a **Widgets (vana.world)** group: run each entry to see a box at a
@@ -147,7 +147,7 @@ local now = vana.world.placement(box)                 -- how it is placed: the o
 
 `placement` gives `x`, `y`, `scale`, `walls`, then for a box at a name `side`, `distance` (a boolean) and `index`, and for
 a box at a point `up`, `distance`, `range`, `over_ui`, `facing`, `heading`, `width`, `height`, `toward` and `at` (`{ x, y, z }`).
-`pivot` isn't read back. (A VanaCore from before `facing` gives no `facing`: an addon can tell from that.)
+`pivot` isn't read back. (A Tsunagi from before `facing` gives no `facing`: an addon can tell from that.)
 
 Placing a box (`attach`, `place`) once and then changing it is the cheap way to keep a plate in step with the game.
 
@@ -198,8 +198,8 @@ For an addon that draws by a name with its own drawing (ImGui, `vana.ui` boxes p
 box: the target's place across the screen (its name is centred on it) and the letters' top and bottom, in the interface's
 pixels (`vana.ui.screen`'s), as the game drew the name over target `index` within the last 300 ms. A mark drawn just over `top` sits where the game puts the name,
 which is the right height for any model; the top of a model's bounding box isn't (a dragon's raised wings are far over its
-head). `nil` while the name isn't drawn: too far, hidden by the nameplates settings, or the names aren't VanaCore's to see.
-`vana.game.entity(index)` has the same three as `name_x`, `name_top` and `name_bottom` (VanaCore 0.8.224 or later).
+head). `nil` while the name isn't drawn: too far, hidden by the nameplates settings, or the names aren't Tsunagi's to see.
+`vana.game.entity(index)` has the same three as `name_x`, `name_top` and `name_bottom` (Tsunagi 0.8.224 or later).
 
 ## Rings of light on the ground: `vana.world.marks`
 
@@ -257,7 +257,7 @@ vana.world.lights()   -- off
 ```
 
 Point lights placed in the world, lit exactly as the zone's own lights are (the same point lights as every other light
-VanaCore adds: [docs/reference.md](../reference.md), Graphics > Point lights). The list is your addon's whole set each time;
+Tsunagi adds: [docs/reference.md](../reference.md), Graphics > Point lights). The list is your addon's whole set each time;
 `nil` or an empty list takes them all off, and unloading does too. Each light:
 
 - `x`, `y`, `z`: where it is, as the game has positions (`z` the height, up smaller: 2 over someone's feet is `z - 2`).
@@ -273,12 +273,12 @@ VanaCore adds: [docs/reference.md](../reference.md), Graphics > Point lights). T
   units (none that near: no light), and its height when `z` is left out. It lights while that one does: a street lamp's
   copy goes out by day. `color`, `radius` and `intensity` given change the copy.
 - `dim`: with `copy`, how bright the zone's own light it copies is itself from then on, times this, 0 to 10 (1).
-- `flame`: `true` adds no light: the flame VanaCore lights by (a fireplace's, a brazier's) within 3 units of `x`, `y` is
+- `flame`: `true` adds no light: the flame Tsunagi lights by (a fireplace's, a brazier's) within 3 units of `x`, `y` is
   `intensity` times as bright and tinted by `color` (left out: its own colour).
 
 A `color` that isn't `'#RRGGBB'`, a light with no `x` and `y` (or no `z`, unless it's a copy or a flame), an entry that isn't a table or
 more than 64 lights is an error naming the entry, and none of the list is taken (the lights set before stay).
 
-Your lights, VanaCore's own (`addons\vanacore\vana\data\lights.json`) and every other addon's share the zone's own lights'
+Your lights, Tsunagi's own (`addons\vanacore\vana\data\lights.json`) and every other addon's share the zone's own lights'
 24 places, the nearest the camera lit. They need the renderer `d3d12` with the lamps on (/vana > Graphics > Lighting, Indoor &
-Dungeon Lighting); elsewhere nothing is lit. **VanaCore 0.9.48 or later** (`vana.world.lights` is `nil` before).
+Dungeon Lighting); elsewhere nothing is lit. **Tsunagi 0.9.48 or later** (`vana.world.lights` is `nil` before).

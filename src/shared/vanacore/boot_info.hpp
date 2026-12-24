@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-static_assert(sizeof(void*) == 4, "VanaCore must be built for Win32: FFXI is a 32-bit process");
+static_assert(sizeof(void*) == 4, "Tsunagi must be built for Win32: FFXI is a 32-bit process");
 
 namespace vanacore {
 

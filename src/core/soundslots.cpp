@@ -192,7 +192,7 @@ void make_slots()
 {
     Sites s;
     if (const wchar_t* missing = find_sites(s)) {
-        log::write(L"Sound: %ls isn't as VanaCore knows it in FFXiMain.dll: the game keeps its 20 sound slots", missing);
+        log::write(L"Sound: %ls isn't as Tsunagi knows it in FFXiMain.dll: the game keeps its 20 sound slots", missing);
         return;
     }
     find_cache(read32(s.setup + kSetupSlots));
@@ -234,7 +234,7 @@ void guard_handles()
     const std::uintptr_t position = scan::find(g_game, kPosition);
     const std::uintptr_t stop = scan::find(g_game, kStop);
     if (position == 0 || stop == 0) {
-        log::write(L"Sound: a world sound's %ls isn't as VanaCore knows it in FFXiMain.dll: a sound that couldn't start can "
+        log::write(L"Sound: a world sound's %ls isn't as Tsunagi knows it in FFXiMain.dll: a sound that couldn't start can "
                    L"still move or stop every sound",
                    position == 0 ? L"position" : L"stop");
         return;
@@ -263,7 +263,7 @@ HANDLE WINAPI create_thread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, LPTHRE
             g_cap = reinterpret_cast<std::uint32_t*>(read32(cap + kCapSetting));
             make_slots();
         } else {
-            log::write(L"Sound: the max sounds check isn't as VanaCore knows it in FFXiMain.dll: the game keeps its 20 sound "
+            log::write(L"Sound: the max sounds check isn't as Tsunagi knows it in FFXiMain.dll: the game keeps its 20 sound "
                        L"slots");
         }
     }
@@ -289,7 +289,7 @@ void install(const wchar_t* ini)
         g_slots = std::clamp<long>(static_cast<long>(GetPrivateProfileIntW(L"client", L"sound.slots", kMost, ini)), kGame,
                                    kMost);
     if (asked > g_slots)
-        log::write(L"Sound: sound.max_sounds=%ld is more than the %ld sound slots VanaCore makes: %ld", asked, g_slots,
+        log::write(L"Sound: sound.max_sounds=%ld is more than the %ld sound slots Tsunagi makes: %ld", asked, g_slots,
                    g_slots);
     if (!imports::when_loaded(L"FFXiMain.dll", &on_game_loaded))
         log::write(L"Sound: FFXiMain.dll can't be watched for: the game keeps its 20 sound slots");

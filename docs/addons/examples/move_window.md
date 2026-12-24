@@ -57,4 +57,4 @@ it back)."
 - **One addon at a time.** If another addon already moved the Target window, `move` returns `false, 'held by X'`.
   Your position is remembered, and the window comes to you when that addon lets go.
 - **Other windows:** only the Target window can be moved in this mockup. The macro bar and status icons already have
-  movers in VanaCore and would follow the same pattern (see `../07-game-interface.md`).
+  movers in Tsunagi and would follow the same pattern (see `../07-game-interface.md`).

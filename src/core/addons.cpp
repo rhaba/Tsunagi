@@ -233,7 +233,7 @@ std::string lower(std::string_view text)
 
 void say(std::string_view text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + std::string(text), "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + std::string(text), "Tsunagi");
 }
 
 void say_error(std::string_view text)
@@ -391,7 +391,7 @@ int native_subscribe(lua_State* L)
             return 0;
     g_unraised.emplace_back(event);
     const Addon* addon = owner(L);
-    log::write(L"Addons: %hs listens for the '%hs' event, which VanaCore doesn't raise yet", addon ? addon->context.name.c_str() : "?",
+    log::write(L"Addons: %hs listens for the '%hs' event, which Tsunagi doesn't raise yet", addon ? addon->context.name.c_str() : "?",
                event);
     return 0;
 }
@@ -659,7 +659,7 @@ const char* kind(Flavour flavour)
     switch (flavour) {
     case Flavour::Ashita: return "Ashita";
     case Flavour::Windower: return "Windower";
-    default: return "VanaCore";
+    default: return "Tsunagi";
     }
 }
 
@@ -885,7 +885,7 @@ void tell_notice(const Addon& addon)
         return;
     g_told.push_back(key);
     say(std::string("(") + kind(addon.context.flavour) + " Addon) " + addon.display + ": " + notice->why);
-    log::write(L"Addons: %hs repeats a VanaCore feature: %hs", addon.display.c_str(), notice->why.c_str());
+    log::write(L"Addons: %hs repeats a Tsunagi feature: %hs", addon.display.c_str(), notice->why.c_str());
 }
 
 // Loads addon `name` from `only`'s folder, or the first that has it.
@@ -1253,7 +1253,7 @@ bool stays_as_is(const std::string& action, const std::string& name, bool loaded
         return true;
     }
     if (action == "unload" && is_always_on(name)) {
-        say(name + " is part of VanaCore and stays loaded (/addon reload " + name + " reloads it)");
+        say(name + " is part of Tsunagi and stays loaded (/addon reload " + name + " reloads it)");
         return true;
     }
     return action == "load" && is_own_default(name) && loaded && !typed;
@@ -1292,7 +1292,7 @@ void addon_command(const std::vector<std::string>& parts, bool typed)
         for (auto it = going.rbegin(); it != going.rend(); ++it)
             unload(**it, false, "/addon unloadall");
         if (going.empty())
-            say("No addons to unload (VanaCore's own stay)");
+            say("No addons to unload (Tsunagi's own stay)");
         return;
     }
     if (action == "exec" || action == "info" || action == "link" || action == "kill") {
@@ -1873,7 +1873,7 @@ void logs_command(const std::string& option)
     if (!g_settings_ini.empty())
         ini::set(g_settings_ini, L"logging", L"enabled", want ? L"1" : L"0");
     if (!log::set_enabled(want)) {
-        chat::echo("logging couldn't be turned on: VanaCore's folder isn't known");
+        chat::echo("logging couldn't be turned on: Tsunagi's folder isn't known");
         return;
     }
     chat::echo(want ? "logging is on: logs\\vanacore.log from here on (crash dumps and the DLSS helper's log start with the game)"
@@ -2218,10 +2218,10 @@ bool vanacore_command(std::string_view line)
         if (!graphics::set_fill_mode(want)) {
             static bool logged = false; // an addon's call on the game's own renderer: the log once, not the chat each time
             if (typed)
-                say_error("/fillmode needs VanaCore's renderer ([graphics] renderer=d3d12 or d3d11).");
+                say_error("/fillmode needs Tsunagi's renderer ([graphics] renderer=d3d12 or d3d11).");
             else if (!logged) {
                 logged = true;
-                log::write(L"Addons: /fillmode from an addon, plugin or script needs VanaCore's renderer ([graphics] renderer=d3d12 or d3d11)");
+                log::write(L"Addons: /fillmode from an addon, plugin or script needs Tsunagi's renderer ([graphics] renderer=d3d12 or d3d11)");
             }
         } else if (typed) {
             say(want == 2 ? "Fill mode: wireframe. The world is drawn as its triangles' edges; /fillmode again puts it back."
@@ -2383,7 +2383,7 @@ bool on_command(const std::string& line, int mode, bool injected)
     // call: Ashita binds it there and then, so /bind and /unbind are taken at any depth. They went on to the game as
     // unknown commands, and no key of such an addon did anything (issue 86).
     if (g_depth == 0 ? vanacore_command(text) : binds::command(text, injected)) {
-        addon_trace::command_line(line, mode, injected, "VanaCore");
+        addon_trace::command_line(line, mode, injected, "Tsunagi");
         return true;
     }
     // Plugins around addons as in Ashita: those with a negative priority first, the rest after (plugins.hpp). A // line
@@ -3254,7 +3254,7 @@ void on_frame()
         g_next_cache_check = GetTickCount64() + 250;
         if (const std::uint32_t character = game::local_player_id(); character != 0) {
             g_caches_checked = true;
-            say("Thank you for using VanaCore! Type " + chat::colour(chat::kWarning, "/vana") + " in chat to get started.");
+            say("Thank you for using Tsunagi! Type " + chat::colour(chat::kWarning, "/vana") + " in chat to get started.");
             const std::string caches = usercaches::duplicated(character);
             if (!caches.empty())
                 say_error("Possible inventory corruption (" + caches + "). If you see duplicated items, please message support on Discord.");

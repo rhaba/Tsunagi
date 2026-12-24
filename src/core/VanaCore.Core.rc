@@ -14,7 +14,7 @@ IDR_LUA_HTTPS RCDATA "res_https.lua"
 IDR_LUA_LUA51 RCDATA "res_lua51.lua"
 
 // The game window's icon (overlay.cpp, set_icon): in the DLL, so it doesn't hang on which exe sits beside it
-// (VanaCoreApp.exe in the App's folder, none at all for retail)
+// (TsunagiApp.exe in the App's folder, none at all for retail)
 1 ICON "..\\launcher\\VanaCore.ico"
 
 // Windows' common controls 6 for the addon package dialogs (addonpkg_win.cpp); 24 is RT_MANIFEST
@@ -26,7 +26,7 @@ GM_ADMIN RCDATA "..\\..\\assets\\gm\\admin.png"
 GM_SGM RCDATA "..\\..\\assets\\gm\\sgm.png"
 GM_GM RCDATA "..\\..\\assets\\gm\\gm.png"
 
-// VanaCore's version as the DLL's ProductVersion (Explorer's Details; VanaCoreApp shows the installed VanaCore's from it).
+// Tsunagi's version as the DLL's ProductVersion (Explorer's Details; VanaCoreApp shows the installed Tsunagi's from it).
 // Only the text: the numbers stay 0, the release sets version.hpp's text alone.
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION 0,0,0,0
@@ -41,12 +41,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "VanaCore"
-            VALUE "FileDescription", "VanaCore"
+            VALUE "CompanyName", "Tsunagi"
+            VALUE "FileDescription", "Tsunagi"
             VALUE "FileVersion", VANACORE_VERSION_TEXT
             VALUE "InternalName", "VanaCore.Core"
             VALUE "OriginalFilename", "VanaCore.Core.dll"
-            VALUE "ProductName", "VanaCore"
+            VALUE "ProductName", "Tsunagi"
             VALUE "ProductVersion", VANACORE_VERSION_TEXT
         END
     END
