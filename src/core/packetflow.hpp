@@ -8,8 +8,8 @@
 // has answered the last buffer sent (or after the game's zone-out packet, 0x00D) the wait is cut to 250, so the two
 // sides take turns as fast as the latency allows: zoning and busy instances fill in sooner. While no answer has come, the
 // game's own wait stands. What the PacketFlow plugin did (Thorny, idea by Byrth; its source isn't published, so this is
-// rebuilt from what its DLL patches), found and patched by VanaCore itself; PacketFlow is held off while this is on. Off
-// unless vanacore.ini turns it on, and follows it while the game runs.
+// rebuilt from what its DLL patches), found and patched by VanaCore itself; PacketFlow is held off while this is on. On
+// unless vanacore.ini turns it off, and follows it while the game runs.
 namespace vanacore::packetflow {
 
 // `ini` (vanacore.ini): read now, and again whenever it changes.

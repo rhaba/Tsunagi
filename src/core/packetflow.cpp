@@ -34,7 +34,7 @@ using SendCheck = bool(__cdecl*)(std::uint32_t, std::int32_t, std::uint32_t);
 
 // Only touched on the game's thread, but for the flags (set by the packet hooks).
 std::wstring g_ini;
-bool g_enabled = false;
+bool g_enabled = true;
 bool g_logged_once = false;
 bool g_logged = false;
 FILETIME g_ini_time{};
@@ -126,7 +126,7 @@ FILETIME ini_time()
 
 void read_settings()
 {
-    g_enabled = GetPrivateProfileIntW(L"client", L"packetflow", 0, g_ini.c_str()) != 0;
+    g_enabled = GetPrivateProfileIntW(L"client", L"packetflow", 1, g_ini.c_str()) != 0;
     if (g_logged_once && g_enabled == g_logged)
         return;
     g_logged_once = true;

@@ -2355,7 +2355,7 @@ TIPS.rows = {
     ['client.framepacing.smooth'] = 'Above 60 FPS (Max FPS 120, 144 and so on, or Unlocked), keeps the game at its normal speed: animations, effects, the camera and the interface. TrueFPS\'s timing, by SQLCommit.\n'
         .. 'Off: above 60 is 60, and Unlocked runs the game fast.',
     ['client.autorun.walk'] = 'Keeps auto-run in walk mode (walk, then the auto-run key) playing the walk motion below 60 FPS, instead of a slow run.',
-    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did. Off unless your server allows it.',
+    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did. Turn it off if your server doesn\'t allow it.',
     ['client.simplelog.fix'] = 'Stops SimpleLog throwing away spells, weapon skills and abilities it wrongly takes for repeats, which left them with no animation and no chat line. Packets the server really sends twice are still caught.',
     ['client.packets.keepactions'] = 'When an addon blocks a spell, weapon skill or ability from the server, the game still gets it, so its animation always plays. Its chat line stays hidden, as the addon wanted.',
     ['client.sound.follow'] = 'Moves the game\'s sound to the new output when Windows\' default output changes, or a headset resets, instead of staying silent until the game is restarted.',
@@ -4229,7 +4229,7 @@ function M.settings_rows()
         toggle('Fix Auto Run/Walk', 'client', 'autorun.walk', false),
         toggle('Frame pacing', 'client', 'framepacing', true),
         toggle('Smooth above 60 FPS', 'client', 'framepacing.smooth', true),
-        toggle('Packet flow', 'client', 'packetflow', false),
+        toggle('Packet flow', 'client', 'packetflow', true),
         toggle('Simple Log Fix', 'client', 'simplelog.fix', true),
         toggle('Prevent Addon Packet Block', 'client', 'packets.keepactions', true),
         toggle('Packet watch', 'client', 'packets.watch', false),

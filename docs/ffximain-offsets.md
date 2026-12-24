@@ -2453,7 +2453,7 @@ Also uses `uispace::find(game)` (another file's pattern).
 
 #### Packet flow: shorter send wait (`src/core/packetflow.cpp`)
 
-**Setting:** `[client] packetflow` (default off).
+**Setting:** `[client] packetflow` (default on).
 **What it does:** The game's call to its "may I send now" check before sending a buffer is rewritten (5 bytes: `E8` and a new rel32) to `send_check`, which passes a 250 ms wait instead of the game's once the server has answered (and always after a zone-out packet 0x00D). Written when on and `packets::ready()`, the game's 5 bytes written back when off. The Ashita PacketFlow plugin is held (not loaded) while this is on.
 
 | Signature | Finds | Pattern | Then |
