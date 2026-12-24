@@ -107,11 +107,11 @@ for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -prerelease -products * -
 set "CRT="
 for /d %%v in ("%VSPATH%\VC\Redist\MSVC\1*") do for /d %%c in ("%%v\x64\Microsoft.VC*.CRT") do set "CRT=%%c"
 if not defined CRT (
-    echo build-release: no 64-bit C++ runtime in %VSPATH%\VC\Redist\MSVC ^(the C++ redistributable files^)
+    echo build-release: no 64-bit C++ runtime in "%VSPATH%\VC\Redist\MSVC" ^(the C++ redistributable files^)
     exit /b 1
 )
 for %%f in (msvcp140.dll vcruntime140.dll vcruntime140_1.dll) do if not exist "%CRT%\%%f" (
-    echo build-release: %CRT% has no %%f
+    echo build-release: "%CRT%" has no %%f
     exit /b 1
 )
 

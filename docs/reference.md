@@ -36,7 +36,15 @@ NVIDIA's DLSS SDK isn't in the repository (its licence allows it only inside an 
 build-release.bat
 ```
 
-On GitHub, **Tsunagi Release** (`.github/workflows/release.yaml`, run from the Actions tab) does the same on a Windows runner, signs it and publishes a GitHub pre-release, `Tsunagi <version>` tagged `v<version>`, with `Tsunagi-<version>.zip`, its installer and the changes since the last release. The same run then gives it to players, with nothing to approve: it pushes the pre-release's own files to the vanacore build on R2 that the CatsEyeXI launcher installs, marks the release latest, puts the newest Tsunagi App in, makes the installer again and deletes older pre-releases that were never published. If the run fails before that, the pre-release stays one and players don't get it (the README's Download, the launcher and Tsunagi App all follow the latest release, which a pre-release never is). The version is `src/shared/vanacore/version.hpp`'s; one already on GitHub, released or pre-released, isn't built again: the run takes the next patch number. **Tsunagi App Release** (`.github/workflows/app.yaml`) releases the App the same way.
+`tools\release.ps1` (PowerShell 7) makes the files players download from that, in `build\dist`: it builds Tsunagi App into the package, checks that nothing's in it that mustn't be released, and makes `Tsunagi-<version>.zip`, `TsunagiInstaller.exe` (Inno Setup 6.6 or newer), `SHA256SUMS.txt` and the release's notes. It won't run where `build\Release` is a copy you play from, as that folder is rebuilt.
+
+To release:
+
+1. In a pull request, set the version in `src/shared/vanacore/version.hpp` (both lines) and write its section in `CHANGELOG.md`. Tsunagi is based on VanaCore, whose own version tags are in this repository too, so its version must be above that one's.
+2. Once it's merged, run **Tsunagi Release** (`.github/workflows/release.yaml`) from the Actions tab with **draft release**. **trial build** makes the same files on the run's page only, from any branch.
+3. Install the draft's files and play with them, then publish the draft on the Releases page. Nobody else sees it before that.
+
+The files aren't signed, as Tsunagi has no code signing certificate: Windows SmartScreen warns about the installer, and Tsunagi App says when a newer version is out instead of installing it, as it only installs one signed by its own signer.
 
 ## Run
 Everything comes from `vanacore.ini` next to `Tsunagi.exe` (see `vanacore.example.ini`). Relative paths in it are from `Tsunagi.exe`'s folder.

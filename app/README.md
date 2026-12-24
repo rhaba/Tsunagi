@@ -33,6 +33,7 @@ leaves the DLL as it was, says so on the splash in amber, and the app starts. `-
 
 Where TsunagiInstaller.exe put Tsunagi (its `unins000.dat` beside the App), the App keeps it up to date as it opens: the
 newest release's installer, checked (signed, by whoever signed the App) and run silently over the folder (`dll/home_update.cpp`).
+An unsigned App, as Tsunagi's releases have now, only says that a newer version is out: the player gets it from GitHub.
 Settings > About's **Tsunagi version** picks which: Auto (the newest), or any published release with an installer (0.9.10 on,
 read with the Updates tab's list of GitHub's releases). A version picked is written as `[app] vanacore.version=0.9.38` in the
 App's `vanacore.ini`, and its release's installer is run, straight away and at every start, whenever the installed Tsunagi
@@ -71,21 +72,10 @@ Another addon is another line in the list: its folder, its name, and whether Tsu
 
 ## Releasing
 
-`.github/workflows/app.yaml`, run by hand, releases the App on its own: its own version (`VCAPP_DLL_VERSION` in
-`shared/version.h`, the patch number raised by the workflow), its own GitHub releases (`app-v<version>`, never marked
-latest), no Tsunagi build or release. One run does it all:
-
-- **build**: builds, signs and publishes a GitHub pre-release of the App (the App's own update check and
-  its Updates tab skip pre-releases).
-- **publish**: straight after it, with nothing to approve, the pre-release's files go into the vanacore build on R2
-  and the latest Tsunagi release's zip (its notes then say "Includes Tsunagi App x.y.z") and installer, then the release is published.
-
-Tsunagi always carries the newest published App (`.github/scripts/bundle_app.ps1`): `release.yaml` puts it in every
-package, and again when a Tsunagi release is published.
-
-The exe stays the same signed file while `VCAPP_EXE_VERSION` is the last published App's: the workflow uses that release's
-exe again and only the DLL is new. Raise `VCAPP_EXE_VERSION` when the exe has to change, and always with
-`VANACOREAPP_API` (the workflow stops if the API changed and the exe's version didn't).
+The App has no releases of its own: every Tsunagi release has the App built from the same commit in it
+(`tools/release.ps1`; [A release](../docs/reference.md#a-release)). The splash's check for App releases (`app-v<version>`)
+finds none and carries on. Raise `VCAPP_DLL_VERSION` in `shared/version.h` when the App changes, and `VCAPP_EXE_VERSION` with
+it when the exe or `VANACOREAPP_API` does.
 
 ## Servers
 

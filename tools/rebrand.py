@@ -35,8 +35,7 @@ CODE = ["src", "app", "addons/vanacore"]
 NOT_CODE = ("/test/", "addons/vanacore/libs/ashita", "addons/vanacore/libs/windower", "addons/vanacore/libs/gamedata")
 # whole files, comments too: what's shipped or shown as text, and what builds it
 TEXT = ["src/core/VanaCore.Core.rc", "app/dll/VanaCoreApp.Dll.rc", "app/exe/VanaCoreApp.rc", "installer/vanacore.iss", "build-release.bat",
-        ".github/workflows/app.yaml", ".github/workflows/installer.yaml", ".github/workflows/release.yaml",
-        ".github/scripts/bundle_app.ps1", ".github/scripts/push_build.py", "vanacore.example.ini", "scripts/boot.txt",
+        "vanacore.example.ini", "scripts/boot.txt",
         "docs/html/vanacore-addon-docs.html", "docs/one-time-password.md", "docs/reference.md", "app/README.md", "app/res/server_directory.json",
         "plugins/vanacore/README.md", "plugins/mods/README.md", "addons/vanacore/apiexplorer/README.md"]
 TEXT_DIRS = ["docs/addons", "docs/plugins"]

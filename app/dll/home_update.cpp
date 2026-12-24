@@ -13,8 +13,8 @@
 //
 // The installer replaces VanaCoreApp.exe and .dll too, which this app has open: they're moved aside first (VanaCoreApp.exe.old,
 // VanaCoreApp.dll.old: Windows lets a running file be renamed, not written), so it never has to close the app; the new ones
-// run from the next start. An unsigned app (a developer's build), or one newer than the installer carries, keeps its own:
-// they go back over the installer's. Nothing
+// run from the next start. An app newer than the installer carries keeps its own: they go back over the
+// installer's. An unsigned app downloads nothing: it says a newer version is out, for the player to get. Nothing
 // here stops the player: anything that fails gives the profile and START back, with a line.
 
 #include "home.h"
@@ -360,6 +360,10 @@ void Home::update_vanacore(const std::shared_ptr<Update>& state, bool fresh, con
     if (url.empty())
         return set(Update::kNone); // (a release without its installer yet: next start)
     const std::wstring version = tag.substr(tag[0] == L'v' ? 1 : 0);
+    // an unsigned app has no signer to hold the installer to: the player is told, and gets it from GitHub
+    const std::wstring mine = net::signer_of(dir + L"\\TsunagiApp.exe");
+    if (mine.empty())
+        return set(Update::kFailed, L"Tsunagi " + version + (picked.empty() ? L" is out" : L" is picked") + L": download its installer from GitHub");
     if (vanacore_in_use(dir))
         return set(Update::kFailed, picked.empty() ? L"Tsunagi " + version + L" is out: close the game and open this again to update"
                                                    : L"Tsunagi " + version + L" is picked: close the game and open this again to change to it");
@@ -386,9 +390,8 @@ void Home::update_vanacore(const std::shared_ptr<Update>& state, bool fresh, con
         return set(Update::kFailed, L"Couldn't save Tsunagi " + version + L"'s installer");
     data.clear();
     data.shrink_to_fit();
-    // signed, and by whoever signed this app (an unsigned app, a developer's: any valid signature)
-    const std::wstring mine = net::signer_of(dir + L"\\TsunagiApp.exe");
-    if (!net::signature_valid(setup) || (!mine.empty() && net::signer_of(setup) != mine)) {
+    // signed, and by whoever signed this app
+    if (!net::signature_valid(setup) || net::signer_of(setup) != mine) {
         DeleteFileW(setup.c_str());
         return set(Update::kFailed, L"Tsunagi " + version + L"'s installer isn't signed as it should be");
     }
@@ -398,8 +401,8 @@ void Home::update_vanacore(const std::shared_ptr<Update>& state, bool fresh, con
         MoveFileExW((dir + f).c_str(), (dir + f + L".old").c_str(), MOVEFILE_REPLACE_EXISTING);
     const long code = run_setup(setup, dir);
     // the two back over the installer's when this app is newer than the one it carries (an older version picked brings the
-    // App of its day), and always for an unsigned app, a developer's build
-    const bool keep_own = mine.empty() || version_newer(product_version(dir + L"\\TsunagiApp.dll.old"), product_version(dir + L"\\TsunagiApp.dll"));
+    // App of its day)
+    const bool keep_own = version_newer(product_version(dir + L"\\TsunagiApp.dll.old"), product_version(dir + L"\\TsunagiApp.dll"));
     for (const wchar_t* f : kOwn)
         if (keep_own || !exists(dir + f))
             MoveFileExW((dir + f + L".old").c_str(), (dir + f).c_str(), MOVEFILE_REPLACE_EXISTING);
