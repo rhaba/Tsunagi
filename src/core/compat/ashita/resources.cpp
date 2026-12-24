@@ -127,6 +127,7 @@ Layout record_layout(uint32_t id, Layout dat)
 constexpr size_t kLegacyStride = 0xC00;
 constexpr size_t kRetailStride = 0x1400;
 constexpr size_t kIconOffset = 0x280; // the icon: u32 size, then the image
+constexpr size_t kNamed = 1 + 16;     // the image's type and name, before its DIB
 
 // An item DAT is read in blocks, never whole: the biggest are 60 to 130 MB, and a block that size can't be found in a
 // 32-bit game's address space once its textures are loaded (the C++ exception that ended GetItemById for equipmon and
@@ -465,7 +466,7 @@ std::vector<std::string> record_strings_at(const Place& place, bool japanese, st
 uint32_t icon_size(const uint8_t* record, size_t stride)
 {
     const uint32_t icon = u32(record + kIconOffset);
-    return icon > 0 && icon <= sizeof(sdk::IItem::Bitmap) && kIconOffset + 4 + icon <= stride ? icon : 0;
+    return icon > kNamed && icon <= sizeof(sdk::IItem::Bitmap) && kIconOffset + 4 + icon <= stride ? icon : 0;
 }
 
 // With the lock held: `item` (zeroed) filled in as item `id`, from its records, with its Bitmap if `icon`. False if the
@@ -478,9 +479,16 @@ bool fill_item(uint32_t id, sdk::IItem& item, bool icon)
         return false;
     const DatFile& numbers = g_items.files[0][stub.fields.dat];
     fill_fields(item, record.data(), record_layout(id, kItemDats[stub.fields.dat].layout), numbers.retail);
+    // As Ashita has them: Bitmap is the DIB alone, its type and name in their own fields, and ImageSize counts all three. A
+    // plugin with its own D3DX (FarplaneUI) can't read a DIB with the name still before it.
     item.ImageSize = icon_size(record.data(), numbers.stride);
-    if (icon)
-        std::memcpy(item.Bitmap, record.data() + kIconOffset + 4, item.ImageSize);
+    if (item.ImageSize != 0) {
+        const uint8_t* image = record.data() + kIconOffset + 4;
+        item.ImageType = image[0];
+        std::memcpy(item.ImageName, image + 1, sizeof(item.ImageName));
+        if (icon)
+            std::memcpy(item.Bitmap, image + kNamed, item.ImageSize - kNamed);
+    }
     const std::vector<std::string> english = record_strings_at(stub.text, false, record);
     item.Name[2] = stub.name[1];
     item.LogNameSingular[2] = english.size() > 2 ? keep(english[2]) : nullptr;
@@ -561,7 +569,7 @@ sdk::IItem* item_by_id(uint32_t id, bool whole = true)
 }
 
 // Item `id`'s icon (its Bitmap's bytes, ImageSize of them), read from its record: an addon's item's Bitmap. Empty for
-// none.
+// none. ImageSize counts the type and name, which aren't in it, so it ends in zeros: an addon reads ImageSize bytes.
 std::string item_icon(uint32_t id)
 {
     if (id >= 65536)
@@ -575,7 +583,11 @@ std::string item_icon(uint32_t id)
         if (stub.fields.dat < 0 || !read_record(stub.fields, false, record))
             return {};
         const uint32_t size = icon_size(record.data(), g_items.files[0][stub.fields.dat].stride);
-        return std::string(reinterpret_cast<const char*>(record.data() + kIconOffset + 4), size);
+        if (size == 0)
+            return {};
+        std::string icon(reinterpret_cast<const char*>(record.data() + kIconOffset + 4 + kNamed), size - kNamed);
+        icon.resize(size);
+        return icon;
     } catch (const std::exception&) {
         return {};
     }
@@ -977,7 +989,6 @@ struct StatusIcons {
 void fill_icon(sdk::IStatusIcon& icon, const uint8_t* record)
 {
     const uint32_t size = u32(record + kIconOffset);
-    constexpr size_t kNamed = 1 + 16; // its type and name, before the DIB
     if (size <= kNamed + sizeof(BITMAPINFOHEADER) || kIconOffset + 4 + size > kStatusStride)
         return;
     const uint8_t* image = record + kIconOffset + 4;
