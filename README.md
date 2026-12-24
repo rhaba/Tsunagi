@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>A launcher and client for FINAL FANTASY XI, based on <a href="https://github.com/CatsAndBoats/VanaCore">VanaCore</a>.</b>
+  <b>A launcher and client for FINAL FANTASY XI by Spongeh, based on <a href="https://github.com/CatsAndBoats/VanaCore">VanaCore</a>.</b>
 </p>
 
 > **Tsunagi is a modified version of VanaCore**, by [Vekien](https://github.com/vekien) and
@@ -62,6 +62,7 @@ Enix.
 
 ## Credits
 
+- **Tsunagi:** Spongeh ([rhaba](https://github.com/rhaba) on GitHub)
 - **VanaCore, which Tsunagi is based on:** [Vekien](https://github.com/vekien) and [Carver](https://github.com/CarverXI)
 - **GM icons:** Ramtough and Ark
 - **Action, Ambient and Interface Sounds Volume:** Settra

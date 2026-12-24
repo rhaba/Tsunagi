@@ -29,7 +29,7 @@ AppId={{70DA631F-1376-4AD4-9144-0277B273580C}
 AppName=Tsunagi
 AppVersion={#Version}
 AppVerName=Tsunagi {#Version}
-AppPublisher=Tsunagi
+AppPublisher=Spongeh
 AppPublisherURL=https://github.com/rhaba/Tsunagi
 DefaultDirName={code:DefaultDir}
 DisableProgramGroupPage=yes
@@ -77,8 +77,8 @@ Filename: "{app}\TsunagiApp.exe"; Description: "Open Tsunagi"; Flags: nowait pos
 [Messages]
 SetupWindowTitle=Install Tsunagi
 FinishedHeadingLabel=Tsunagi is installed!
-FinishedLabel=Thank you for installing Tsunagi! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Tsunagi's makers (github.com/rhaba/Tsunagi), not VanaCore's. Once in game, type /vana to get started!
-FinishedLabelNoIcons=Thank you for installing Tsunagi! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Tsunagi's makers (github.com/rhaba/Tsunagi), not VanaCore's. Once in game, type /vana to get started!
+FinishedLabel=Thank you for installing Tsunagi by Spongeh! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Spongeh (github.com/rhaba/Tsunagi), not VanaCore's makers. Once in game, type /vana to get started!
+FinishedLabelNoIcons=Thank you for installing Tsunagi by Spongeh! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Spongeh (github.com/rhaba/Tsunagi), not VanaCore's makers. Once in game, type /vana to get started!
 ; the folder page: one line by the folder, the box under it
 SelectDirLabel3=Tsunagi will be installed in this folder. Click Next to go on, or Browse to pick another.
 SelectDirBrowseLabel=

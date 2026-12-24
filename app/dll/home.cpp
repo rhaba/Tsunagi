@@ -301,7 +301,7 @@ void Home::draw_head()
             canvas_.text(dash, ui::Font::Small, bx, sy, ui::rgb(ui::pal::dim));
             bx += canvas_.text_width(dash, ui::Font::Small);
         }
-        canvas_.text(L"based on VanaCore by Vekien & Carver", ui::Font::Small, bx, sy, ui::rgb(ui::pal::text2));
+        canvas_.text(L"by Spongeh, based on VanaCore by Vekien & Carver", ui::Font::Small, bx, sy, ui::rgb(ui::pal::text2));
     } else {
         canvas_.text(canvas_.fit(line, ui::Font::Small, room, false), ui::Font::Small, tx, 46, ui::rgb(ui::pal::text2));
     }

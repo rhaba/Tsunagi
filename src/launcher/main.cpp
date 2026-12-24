@@ -937,7 +937,7 @@ int wmain(int argc, wchar_t** argv)
     // A click in the console window starts a text selection ("Select" in its title), which freezes every write to the
     // console until a key is pressed: VanaCore.exe would then never print or exit. Selection by click is off.
     vanacore::prompt::no_selection();
-    say(stdout, L"Welcome to Tsunagi!", kMagenta);
+    say(stdout, L"Welcome to Tsunagi by Spongeh!", kMagenta);
     const int result = run(argc, argv, settings_ini);
     note(L"exiting with code " + describe_exit(static_cast<DWORD>(result)));
     // A window VanaCore owns would close now and take any error with it: wait for a key first.

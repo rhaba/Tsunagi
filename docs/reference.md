@@ -1112,7 +1112,7 @@ file it downloads against the manifest's size and hash, and makes the package it
 License texts for code Tsunagi includes are in `THIRD_PARTY_NOTICES.md`. Addons and libraries copied from elsewhere keep their own licenses (the CatsEyeXI client's Ashita addons and libraries are GPL-3.0; Windower's libraries are BSD-3-Clause, and its addons their authors' licenses); they're files Tsunagi loads, not part of its source.
 
 ## Licence
-Tsunagi is Copyright (C) 2026 Vekien, free software under the GNU General Public License v3 or later (`LICENSE`), with additional permissions for linking NVIDIA's DLSS SDK and AMD's FSR SDK and for the game and the plugins and addons Tsunagi loads, and terms for its name and logo: `LICENSING.md`, which also says which licence covers which file. FINAL FANTASY XI is a registered trademark of Square Enix Holdings Co., Ltd.; Tsunagi isn't made or endorsed by Square Enix, and a player needs their own copy of the game.
+Tsunagi is based on VanaCore, Copyright (C) 2026 Vekien, with changes Copyright (C) 2026 Spongeh: free software under the GNU General Public License v3 or later (`LICENSE`), with additional permissions for linking NVIDIA's DLSS SDK and AMD's FSR SDK and for the game and the plugins and addons Tsunagi loads, and terms for its name and logo: `LICENSING.md`, which also says which licence covers which file. FINAL FANTASY XI is a registered trademark of Square Enix Holdings Co., Ltd.; Tsunagi isn't made or endorsed by Square Enix, and a player needs their own copy of the game.
 # Big Head
 
 **/vana > Mods > ??? > Big Head** enlarges player characters' heads and headgear to 2.2× on your screen. Off by default (`[client] bighead=0`).

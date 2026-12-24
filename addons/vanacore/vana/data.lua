@@ -4251,7 +4251,7 @@ local TABS = {
             return {
                 -- (its heading not drawn: the banner says it; a search still shows it. vana.lua's draw_section)
                 (function (row) row.bare = true return row end)(header('Tsunagi')),
-                banner('A launcher and client for FINAL FANTASY XI, based on VanaCore by Vekien & Carver.'),
+                banner('A launcher and client for FINAL FANTASY XI by Spongeh, based on VanaCore by Vekien & Carver.'),
                 subheader('Info'),
                 -- the version first, its value larger (big: vana.lua's info row); Window scale after it
                 (function (row) row.big = true return row end)(info('Version', function () return 'v' .. tostring(vana.version) end)),
