@@ -1,7 +1,7 @@
 # 17. HTTP, WebSockets and promises
 
 An addon can fetch web pages, call web APIs, download files and keep a WebSocket open, and **none of it stops the game**.
-A call returns at once with a promise (or runs a callback you give it); the request itself runs on VanaCore's own worker
+A call returns at once with a promise (or runs a callback you give it); the request itself runs on Tsunagi's own worker
 threads, many at a time, and the answer is handed to your code on the game's thread, in the next frame that has it. You
 never wait, never lock, and never share a variable with another thread: your Lua is still one thread, and everything
 `vana` offers is still safe to call from your callback.

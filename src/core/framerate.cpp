@@ -106,9 +106,9 @@ void apply(int divisor)
 void notice_addons()
 {
     if (g_patched && !g_aside) {
-        addons::notice("fps", "VanaCore sets the frame rate itself (/vana > Graphics > Display > Max FPS), so /fps <divisor> "
-                              "has no effect. VanaCore has its own FPS counter on the same page. You can unload fps.");
-        addons::notice("fastcs", "VanaCore sets the frame rate itself, so FastCS's cutscene speed-up has no effect. "
+        addons::notice("fps", "Tsunagi sets the frame rate itself (/vana > Graphics > Display > Max FPS), so /fps <divisor> "
+                              "has no effect. Tsunagi has its own FPS counter on the same page. You can unload fps.");
+        addons::notice("fastcs", "Tsunagi sets the frame rate itself, so FastCS's cutscene speed-up has no effect. "
                                  "Cutscene speed (/vana > Graphics > Display) plays cutscenes faster. You can unload FastCS.");
     } else {
         addons::clear_notice("fps");
@@ -191,7 +191,7 @@ void patch()
         return;
     }
     g_wait_off = true;
-    log::write(L"FPS: the game's own frame rate wait is off (FFXiMain.dll+0x%X): VanaCore holds the rate",
+    log::write(L"FPS: the game's own frame rate wait is off (FFXiMain.dll+0x%X): Tsunagi holds the rate",
                static_cast<unsigned>(wait - reinterpret_cast<std::uintptr_t>(game)));
 }
 
@@ -364,10 +364,10 @@ void apply_max(int max)
         }
         if ((!quiet || smooth_changed) && speeding())
             log::write(L"FPS: %ls=%d with cutscene.speed=%d: the event at %dx the game's speed with TrueFPS's timing, %ls", key,
-                       max, g_speed, g_speed, max > 0 ? L"held to that many FPS by VanaCore" : L"unlocked");
+                       max, g_speed, g_speed, max > 0 ? L"held to that many FPS by Tsunagi" : L"unlocked");
         else if (!quiet || smooth_changed)
             log::write(max > 0 ? L"FPS: %ls=%d with framepacing.smooth: the game at its normal speed with TrueFPS's timing, "
-                                 L"uncapped and held to %d FPS by VanaCore"
+                                 L"uncapped and held to %d FPS by Tsunagi"
                                : L"FPS: %ls=%d with framepacing.smooth: the game at its normal speed with TrueFPS's timing, "
                                  L"unlocked",
                        key, max, max);
@@ -400,7 +400,7 @@ void apply_max(int max)
     }
     if (!quiet)
         log::write(L"FPS: %ls=%d: the game capped at %d FPS (divisor %d)%ls", key, max, kGameRate / g_divisor, g_divisor,
-                   g_limit > 0 ? L", then limited by VanaCore" : L"");
+                   g_limit > 0 ? L", then limited by Tsunagi" : L"");
 }
 
 // [graphics] vsync.cutscene: said in the log when it changes
@@ -500,9 +500,9 @@ void set_aside(bool aside)
     if (g_patched)
         apply(aside ? g_requested : wanted());
     notice_addons();
-    log::write(aside ?L"FPS: TrueFPS is loaded and holds the frame rate: VanaCore's divisor, limit and wait are out until "
+    log::write(aside ?L"FPS: TrueFPS is loaded and holds the frame rate: Tsunagi's divisor, limit and wait are out until "
                        L"it's unloaded (fps.max, fps.cutscene and fps.background wait till then)"
-                     : L"FPS: TrueFPS isn't loaded: the frame rate is VanaCore's again (fps.max)");
+                     : L"FPS: TrueFPS isn't loaded: the frame rate is Tsunagi's again (fps.max)");
 }
 
 // The TrueFPS plugin held off (plugins::hold, as framepacing.cpp holds FrameFix) while VanaCore's smooth timing is wanted
@@ -513,7 +513,7 @@ void hold_truefps(bool hold)
         return;
     g_truefps_held = hold;
     if (hold)
-        plugins::hold(plugins::kTrueFps, "VanaCore keeps the game's timing above 60 FPS itself, with TrueFPS's engine "
+        plugins::hold(plugins::kTrueFps, "Tsunagi keeps the game's timing above 60 FPS itself, with TrueFPS's engine "
                                          "([client] fps.max above 60, framepacing.smooth, or cutscene.speed in a "
                                          "cutscene); it loads again with fps.max at 60 or below, outside a sped-up "
                                          "cutscene");

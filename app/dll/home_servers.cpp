@@ -186,7 +186,7 @@ std::wstring seal(const std::wstring& text)
     if (text.empty())
         return {};
     DATA_BLOB in{static_cast<DWORD>(text.size() * sizeof(wchar_t)), reinterpret_cast<BYTE*>(const_cast<wchar_t*>(text.data()))}, out{};
-    if (!CryptProtectData(&in, L"VanaCore server", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
+    if (!CryptProtectData(&in, L"Tsunagi server", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out))
         return {};
     static const wchar_t kHex[] = L"0123456789abcdef";
     std::wstring hex;
@@ -475,7 +475,7 @@ bool Home::lists_text(std::wstring& lists, unsigned long wait) const
     };
     if (!ini_file::readable(app_ini_, wait))
         return false;
-    for (const wchar_t* section : {L"app.profiles", L"app.autostart", L"app.servers"})
+    for (const wchar_t* section : {L"app.profiles", L"app.servers"})
         add(app_ini_, section);
     for (const std::wstring& key : keys_of(app_ini_, L"app.servers")) {
         const std::wstring id = trimmed(read_ini(app_ini_, L"app.servers", key.c_str()));
@@ -496,7 +496,7 @@ bool Home::lists_text(std::wstring& lists, unsigned long wait) const
 bool Home::refresh_servers()
 {
     std::wstring now;
-    if (!IsWindowEnabled(window_) || auto_.running || !lists_text(now, 0) || (!unread_ && now == lists_))
+    if (!IsWindowEnabled(window_) || !lists_text(now, 0) || (!unread_ && now == lists_))
         return false;
     load_servers();
     show_settings();
@@ -529,23 +529,13 @@ void Home::load_servers()
     }
     if (std::none_of(retail.accounts.begin(), retail.accounts.end(), [](const Account& a) { return same(a.file, L"vanacore.ini"); }))
         retail.accounts.insert(retail.accounts.begin(), Account{L"Default", L"", L"vanacore.ini"});
-    // each one's PlayOnline slot (its own file's), and those Multi-Account starts ([app.autostart] <n>=<file>)
-    std::vector<std::wstring> autos;
-    for (const std::wstring& key : keys_of(app_ini_, L"app.autostart"))
-        autos.push_back(trimmed(ini_get(L"app.autostart", key.c_str())));
-    for (Account& a : retail.accounts) {
+    // each one's PlayOnline slot (its own file's)
+    for (Account& a : retail.accounts)
         a.slot = trimmed(read_ini(dir_ + L"\\" + a.file, L"client", L"retail.slot"));
-        a.autostart = std::any_of(autos.begin(), autos.end(), [&](const std::wstring& file) { return same(file, a.file); });
-    }
     const std::wstring profile = ini_get(L"app", L"profile");
     for (std::size_t i = 0; i < retail.accounts.size(); ++i)
         if (same(retail.accounts[i].user, profile))
             retail.account = static_cast<int>(i);
-    // Multi-Account picked ([app] multi, 1 or 0; only offered with two profiles or more): never picked or not, two profiles
-    // or more with Multi Start on (AUTO START's, before it was Multi-Account)
-    const std::wstring many = trimmed(ini_get(L"app", L"multi"));
-    retail.multi = many.empty() ? std::count_if(retail.accounts.begin(), retail.accounts.end(), [](const Account& a) { return a.autostart; }) >= 2
-                                : many == L"1";
     servers_.push_back(retail);
     std::vector<std::wstring> ids;
     std::vector<std::wstring> old; // (the App 0.1.5 test build's host|user|version|password lines: made into folders)
@@ -653,22 +643,18 @@ void Home::save_servers()
 }
 
 // Its server.ini as it is now (its icon by its file's name when the file's in its folder); Retail's profiles in
-// [app.profiles] (the section's notes stay), [app] profile the one picked, [app.autostart] the files of those with Multi Start
-// on ([app] multi is pick_multi's). All in one write: half a list is never there
+// [app.profiles] (the section's notes stay), [app] profile the one picked. All in one write: half a list is never there
 void Home::save_server(const Server& s)
 {
     if (unread_)
         return;
     if (s.retail()) {
-        ini_file::Section profiles{L"app.profiles", {}, true}, autos{L"app.autostart", {}, true}, app{L"app", {}};
-        for (const Account& a : s.accounts) {
+        ini_file::Section profiles{L"app.profiles", {}, true}, app{L"app", {}};
+        for (const Account& a : s.accounts)
             profiles.keys.push_back({std::to_wstring(profiles.keys.size()), a.user + L"|" + a.file});
-            if (a.autostart)
-                autos.keys.push_back({std::to_wstring(autos.keys.size()), a.file});
-        }
         if (!s.accounts.empty())
             app.keys.push_back({L"profile", s.accounts[s.account].user});
-        write_ini(app_ini_, {profiles, autos, app});
+        write_ini(app_ini_, {profiles, app});
         lists_saved();
         return;
     }
@@ -803,7 +789,7 @@ void Home::make_shortcut(int index)
         link->SetArguments(args.c_str());
         link->SetWorkingDirectory(dir_.c_str());
         link->SetIconLocation(game_.c_str(), 0);
-        link->SetDescription((L"FINAL FANTASY XI with VanaCore: the " + p.user + L" profile").c_str());
+        link->SetDescription((L"FINAL FANTASY XI with Tsunagi: the " + p.user + L" profile").c_str());
         made = SUCCEEDED(link->QueryInterface(IID_PPV_ARGS(&file))) && SUCCEEDED(file->Save(path.c_str(), TRUE));
     }
     if (file != nullptr)
@@ -827,6 +813,30 @@ void Home::open_add()
     field_ = -1;
     menu_ = false;
     drop_ = -1;
+}
+
+// The form filled in from the directory's listing `listing`
+void Home::fill_form(int listing)
+{
+    const directory::Listing& l = directory::list()[listing];
+    form_ = Server{};
+    form_.name = l.name, form_.host = l.host, form_.version = l.version, form_.link = l.link, form_.icon = l.icon, form_.own = l.own;
+    form_.signin = l.signin;
+    source_ = L"the directory";
+    import_.reset();
+    add_tab_ = kByHand;
+    field_ = -1;
+}
+
+// Nothing picked yet, not even Retail: the directory's first server (Phoenix) ready to add, its client's folder left to choose
+void Home::offer_default()
+{
+    const std::vector<std::wstring> keys = keys_of(app_ini_, L"app");
+    if (unread_ || servers_.size() > 1 || directory::list().empty() ||
+        std::any_of(keys.begin(), keys.end(), [](const std::wstring& key) { return same(key, L"server"); }))
+        return;
+    open_add();
+    fill_form(0);
 }
 
 // The Config tab's form: the server picked as it's saved
@@ -917,7 +927,7 @@ void Home::close_form(bool save)
         }
         // what another launcher's install brought: its Pivot overlays on, its addons copied over (after, in the background)
         if (fresh && import_ != nullptr) {
-            if (!import_->pivot_root.empty()) {
+            if (!import_->pivot_root.empty() && (s.own || !import_->installs.empty())) { // (its client's alone: not on the retail install)
                 const std::wstring on = L"1";
                 set_in(ini, L"pivot", L"enabled", &on);
                 set_in(ini, L"pivot", L"rootfolder", &import_->pivot_root);
@@ -963,7 +973,7 @@ void Home::delete_server()
         return;
     const Server s = servers_[editing_];
     const std::wstring ask = L"Delete the server \x201C" + s.name + L"\x201D?\n\nIts accounts and settings (servers\\" + s.id + L") go to the Recycle Bin.";
-    if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
+    if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
         return;
     if (is_folder(server_dir(s)) && !recycle(server_dir(s)))
         return;
@@ -1260,6 +1270,45 @@ bool Home::launch_signed_in(const Server& s, const std::string& user, const std:
 
 // --- another launcher's install ----------------------------------------------------------------------------------------
 
+// The Pivot overlays an Ashita install at `root` has on: the ones its Pivot plugin's settings list (config\pivot\pivot.ini), in
+// their order, else every folder in its polplugins\DATs. `dats` stays empty when there are none
+static void find_overlays(const std::wstring& root, std::wstring& dats, std::vector<std::wstring>& overlays)
+{
+    const auto folder = [](const std::wstring& path) {
+        const DWORD attributes = GetFileAttributesW(path.c_str());
+        return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    };
+    const std::wstring ini = root + L"\\config\\pivot\\pivot.ini";
+    std::wstring at = root + L"\\polplugins\\DATs";
+    if (exists(ini)) {
+        const std::wstring own = trimmed(read_ini(ini, L"settings", L"root_path"));
+        at = own.size() > 2 && own[1] == L':' && folder(own) ? own : at;
+        std::vector<std::pair<int, std::wstring>> order;
+        for (const std::wstring& key : keys_of(ini, L"overlays")) {
+            const std::wstring name = trimmed(read_ini(ini, L"overlays", key.c_str()));
+            if (std::iswdigit(key[0]) && !name.empty() && folder(at + L"\\" + name))
+                order.push_back({_wtoi(key.c_str()), name});
+        }
+        std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (const auto& [index, name] : order)
+            overlays.push_back(name);
+    } else {
+        WIN32_FIND_DATAW f{};
+        const HANDLE find = FindFirstFileW((at + L"\\*").c_str(), &f);
+        if (find == INVALID_HANDLE_VALUE)
+            return;
+        do {
+            const std::wstring name = f.cFileName;
+            if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && name != L"." && name != L"..")
+                overlays.push_back(name);
+        } while (FindNextFileW(find, &f));
+        FindClose(find);
+        std::sort(overlays.begin(), overlays.end(), [](const std::wstring& x, const std::wstring& y) { return _wcsicmp(x.c_str(), y.c_str()) < 0; });
+    }
+    if (!overlays.empty())
+        dats = at;
+}
+
 // What's in `root`: its game files (FFXiMain.dll's folder), its XI Loader (xiloader.exe's version), its server (Ashita's boot
 // configs' --server), its Pivot overlays (Ashita's polplugins\DATs), its Ashita and Windower (migrate.h: their addons)
 void Home::scan_install(const std::wstring& root)
@@ -1301,20 +1350,7 @@ void Home::scan_install(const std::wstring& root)
                 } while (FindNextFileW(find, &f));
                 FindClose(find);
             }
-            // its Pivot overlays: the folders in polplugins\DATs
-            const std::wstring dats = found->root + L"\\polplugins\\DATs";
-            const HANDLE overlays = FindFirstFileW((dats + L"\\*").c_str(), &f);
-            if (overlays != INVALID_HANDLE_VALUE) {
-                do {
-                    const std::wstring name = f.cFileName;
-                    if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && name != L"." && name != L"..")
-                        scan->overlays.push_back(name);
-                } while (FindNextFileW(overlays, &f));
-                FindClose(overlays);
-                std::sort(scan->overlays.begin(), scan->overlays.end(), [](const std::wstring& x, const std::wstring& y) { return _wcsicmp(x.c_str(), y.c_str()) < 0; });
-                if (!scan->overlays.empty())
-                    scan->pivot_root = dats;
-            }
+            find_overlays(found->root, scan->pivot_root, scan->overlays);
         }
         if (!found->addons.empty() || !found->plugins.empty() || !found->lines.empty())
             scan->installs.push_back(found);
@@ -1332,11 +1368,29 @@ void Home::choose_client()
         return;
     const std::wstring main = find_under(at, L"FFXiMain.dll", 4);
     if (main.empty()) {
-        MessageBoxW(window_, L"There's no FINAL FANTASY XI (FFXiMain.dll) in that folder.", L"VanaCore", MB_OK | MB_ICONWARNING);
+        MessageBoxW(window_, L"There's no FINAL FANTASY XI (FFXiMain.dll) in that folder.", L"Tsunagi", MB_OK | MB_ICONWARNING);
         return;
     }
     form_.folder = parent(main);
     form_.own = true;
+    if (editing_ >= 0) // (a server that's there: its Pivot is the Pivot tab's)
+        return;
+    // the Pivot overlays of the install it's in, up to three folders above FINAL FANTASY XI; an install picked on From an install
+    // keeps its addons
+    auto scan = import_ != nullptr ? std::make_shared<Scan>(*import_) : std::make_shared<Scan>();
+    scan->pivot_root.clear();
+    scan->overlays.clear();
+    std::wstring above = form_.folder;
+    for (int k = 0; k < 3 && scan->pivot_root.empty(); ++k) {
+        above = parent(above);
+        if (above.empty())
+            break;
+        find_overlays(above, scan->pivot_root, scan->overlays);
+    }
+    if (scan->pivot_root.empty() && scan->installs.empty())
+        import_.reset();
+    else
+        import_ = scan;
 }
 
 // The form's icon: a picture file (PNG, JPEG, BMP, ICO), copied into the server's folder when it's saved
@@ -1526,20 +1580,9 @@ void Home::page_accounts(const D2D1_RECT_F& r)
         const float name_room = profiles ? 170 : buttons - 12 - nx;
         canvas_.text(canvas_.fit(s.accounts[i].user, ui::Font::Body, name_room, false), ui::Font::Body, nx, cy - 1,
                      ui::rgb(picked || over ? ui::pal::white : ui::pal::text2));
-        if (profiles) { // its settings file, then (two profiles or more) its Multi Start switch before the buttons
+        if (profiles) { // its settings file, before the buttons
             const Account& p = s.accounts[i];
-            const std::wstring label = L"Multi Start";
-            const bool several = count >= 2;
-            const float lw = canvas_.text_width(label, ui::Font::Small), sx = several ? buttons - 14 - lw - 36 : buttons;
-            const bool lit = hover_ == id + 5;
-            canvas_.text(canvas_.fit(p.file, ui::Font::Small, sx - 16 - (nx + 182), true), ui::Font::Small, nx + 182, cy, ui::rgb(ui::pal::faint));
-            if (several) {
-                canvas_.toggle(sx, cy, p.autostart, lit);
-                canvas_.text(label, ui::Font::Small, sx + 36, cy, ui::rgb(p.autostart || lit ? ui::pal::white : ui::pal::dim));
-                hits_.add(id + 5, D2D1::RectF(sx - 4, cy - 12, sx + 36 + lw + 4, cy + 12));
-                tip(id + 5, p.slot.empty() ? L"Multi-Account (beside START) starts it too (no PlayOnline slot: PlayOnline asks which member)"
-                                           : L"Multi-Account (beside START) starts it too, logged in to PlayOnline slot " + p.slot);
-            }
+            canvas_.text(canvas_.fit(p.file, ui::Font::Small, buttons - 16 - (nx + 182), true), ui::Font::Small, nx + 182, cy, ui::rgb(ui::pal::faint));
         }
         hits_.add(id, D2D1::RectF(r.left - 6, cy - row / 2, buttons - 4, cy + row / 2));
         // a profile's desktop shortcut and duplicate, then edit, graphics, delete (not vanacore.ini's)
@@ -1632,7 +1675,7 @@ void Home::page_directory(const D2D1_RECT_F& r)
 void Home::page_install(const D2D1_RECT_F& r)
 {
     float y = r.top;
-    const float h = canvas_.paragraph(L"Pick another launcher's folder. VanaCore finds its game files, server, XI Loader, Pivot overlays and "
+    const float h = canvas_.paragraph(L"Pick another launcher's folder. Tsunagi finds its game files, server, XI Loader, Pivot overlays and "
                                       L"addons, and copies the addons it doesn't have.",
                                       ui::Font::Small, r.left, y, r.right - r.left, ui::rgb(ui::pal::text2));
     y += h + 22;
@@ -1665,7 +1708,7 @@ void Home::page_install(const D2D1_RECT_F& r)
             {!s.version.empty(), L"XI Loader", s.version.empty() ? (s.xiloader.empty() ? L"Not found: Auto" : L"Its version isn't known: Auto") : s.version + L"  (" + s.xiloader + L")"},
             {!s.overlays.empty(), L"Pivot", s.overlays.empty() ? L"No overlays" : std::to_wstring(s.overlays.size()) + L" overlays" + overlays},
             {s.addons + s.plugins > 0, L"Addons",
-             s.addons + s.plugins == 0 ? L"None" : std::to_wstring(s.addons) + L" addons, " + std::to_wstring(s.plugins) + L" plugins: copied into VanaCore when it's saved (none replaced)"},
+             s.addons + s.plugins == 0 ? L"None" : std::to_wstring(s.addons) + L" addons, " + std::to_wstring(s.plugins) + L" plugins: copied into Tsunagi when it's saved (none replaced)"},
         };
         float fy = y + 10;
         for (const auto& row : rows) {
@@ -1720,7 +1763,7 @@ void Home::page_server_form(const D2D1_RECT_F& r)
         if (same(c.value, form_.version))
             shown = c.label;
     draw_field(kLoginVersion, D2D1::RectF(x0, r.top + 74, x0 + w, r.top + 104), shown);
-    tip(kDrop + kLoginVersion, L"Auto: VanaCore's, or the one the server asks for");
+    tip(kDrop + kLoginVersion, L"Auto: Tsunagi's, or the one the server asks for");
     draw_text_field(kFieldLink, D2D1::RectF(x1, r.top + 74, x1 + w, r.top + 104), L"Optional: https://", false);
     // its game files: the retail install, or its own client (Choose its folder)
     canvas_.text(L"GAME FILES", ui::Font::Label, r.left, r.top + 124, ui::rgb(ui::pal::dim));
@@ -1765,7 +1808,8 @@ void Home::page_server_form(const D2D1_RECT_F& r)
     if (!ready)
         note = trimmed(form_.name).empty() || trimmed(form_.host).empty() ? L"A name and a host to save it" : L"Choose its client's folder";
     else if (!source_.empty())
-        note = L"From " + source_ + (import_ ? L": its Pivot and addons come too" : L""), tone = ui::pal::teal;
+        note = L"From " + source_ + (!import_ ? L"" : !import_->installs.empty() ? L": its Pivot and addons come too" : form_.own ? L": its Pivot overlays come too" : L""),
+        tone = ui::pal::teal;
     else if (!note_.empty())
         note = note_, tone = ui::pal::teal; // (Config: Saved)
     canvas_.text(canvas_.fit(note, ui::Font::Small, c.left - 12 - nx, false), ui::Font::Small, nx, by, ui::rgb(tone));
@@ -1941,22 +1985,14 @@ bool Home::press_servers(int hit)
         return true;
     }
     if (hit >= kDirRow && hit < kDirRow + static_cast<int>(directory::list().size())) {
-        const directory::Listing& l = directory::list()[hit - kDirRow];
-        form_ = Server{};
-        form_.name = l.name, form_.host = l.host, form_.version = l.version, form_.link = l.link, form_.icon = l.icon, form_.own = l.own;
-        form_.signin = l.signin;
-        source_ = L"the directory";
-        import_.reset();
-        add_tab_ = kByHand;
-        field_ = -1;
+        fill_form(hit - kDirRow);
         return true;
     }
     if (hit >= kAccountRow && hit < kDrop) {
         const int i = (hit - kAccountRow) / kAccountParts, part = (hit - kAccountRow) % kAccountParts;
         if (i >= static_cast<int>(s.accounts.size()))
             return true;
-        if (part == 0) { // (as a pick beside START: START starts this one, not Multi-Account's)
-            pick_multi(false);
+        if (part == 0) { // (as a pick beside START)
             use_account(i);
         } else if (part == 1 || part == 6) {
             account_form_ = i;
@@ -1969,11 +2005,6 @@ bool Home::press_servers(int hit)
             field_ = part == 6 ? -1 : s.retail() ? kFieldUser : kFieldPassword;
         } else if (part == 3) {
             make_shortcut(i);
-        } else if (part == 5 && s.retail()) { // its Multi Start switch: the second one on picks Multi-Account
-            s.accounts[i].autostart = !s.accounts[i].autostart;
-            save_server(s);
-            if (s.accounts[i].autostart && auto_list().size() >= 2)
-                pick_multi(true);
         } else if (part == 4 && s.retail()) { // a profile's copy: its settings file copied, "<name> copy", under it (not picked)
             const Account p = s.accounts[i];
             const std::wstring file = free_profile_file(dir_, s.accounts);
@@ -1981,7 +2012,7 @@ bool Home::press_servers(int hit)
                 note_ = L"Couldn't copy " + p.file;
                 return true;
             }
-            s.accounts.insert(s.accounts.begin() + i + 1, {free_name(s.accounts, p.user + L" copy", -1), L"", file, p.slot}); // (Multi Start off)
+            s.accounts.insert(s.accounts.begin() + i + 1, {free_name(s.accounts, p.user + L" copy", -1), L"", file, p.slot});
             if (s.account > i)
                 ++s.account;
             save_server(s);
@@ -1990,7 +2021,7 @@ bool Home::press_servers(int hit)
             if (same(p.file, L"vanacore.ini"))
                 return true;
             const std::wstring ask = L"Delete the profile \x201C" + p.user + L"\x201D?\n\nIts settings (" + p.file + L") go to the Recycle Bin.";
-            if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
+            if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK)
                 return true;
             if (exists(dir_ + L"\\" + p.file) && !recycle(dir_ + L"\\" + p.file))
                 return true;
@@ -2003,7 +2034,7 @@ bool Home::press_servers(int hit)
             const bool own = !file.empty() && std::count_if(s.accounts.begin(), s.accounts.end(), [&](const Account& o) { return same(o.file, file); }) == 1;
             const std::wstring ask = L"Delete the account \x201C" + s.accounts[i].user + L"\x201D from " + s.name + L"?" +
                                      (own ? L"\n\nIts settings (" + file + L") go to the Recycle Bin." : L"");
-            if (MessageBoxW(window_, ask.c_str(), L"VanaCore", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) == IDOK) {
+            if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) == IDOK) {
                 if (own && exists(path) && !recycle(path))
                     return true;
                 std::wstring key;

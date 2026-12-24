@@ -151,7 +151,7 @@ void install()
     }
     g_installed = true;
     const auto base = reinterpret_cast<std::uintptr_t>(game);
-    log::write(L"Textures: the game's palette texture formats are chosen by VanaCore (FFXiMain.dll+0x%X, +0x%X)",
+    log::write(L"Textures: the game's palette texture formats are chosen by Tsunagi (FFXiMain.dll+0x%X, +0x%X)",
                static_cast<unsigned>(dxt3 + kStore - base), static_cast<unsigned>(dxt1 + kStore - base));
 }
 

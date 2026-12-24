@@ -59,7 +59,7 @@ void log_unchecked(Stream& stream)
     const std::string host = stream.host().empty() ? "the server" : stream.host();
     const std::string problem = stream.ca_problem().empty() ? "" : "; " + stream.ca_problem();
     log::write(L"ssl.wrap: %hs's certificate didn't check out (%hs%hs). The addon asked for it to be checked (verify "
-               L"'peer'), which LuaSec would refuse the connection for; VanaCore lets it carry on.%hs",
+               L"'peer'), which LuaSec would refuse the connection for; Tsunagi lets it carry on.%hs",
                host.c_str(), stream.certificate_reason().c_str(), problem.c_str(),
                line == kMostLines ? " (no more of these lines this session)" : "");
 }
@@ -416,7 +416,7 @@ void register_connection(lua_State* L)
         set_function(L, method.name, method.func);
     for (const char* name : {"getlocalcertificate", "getlocalchain", "getfinished", "getpeerfinished",
                              "exportkeyingmaterial", "setdane", "settlsa"}) {
-        lua_pushfstring(L, "%s isn't available in VanaCore", name);
+        lua_pushfstring(L, "%s isn't available in Tsunagi", name);
         lua_pushcclosure(L, not_here, 1);
         lua_setfield(L, -2, name);
     }

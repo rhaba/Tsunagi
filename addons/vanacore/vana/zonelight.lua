@@ -224,7 +224,7 @@ vana.events.on('command', function (e)
     else
         -- /ambient help (or a word it doesn't take): its commands, as /vana help lists /vana's
         local c = '\30\6/ambient'
-        print(table.concat({ '\30\81[\30\6VanaCore\30\81]\30\1 /ambient commands:',
+        print(table.concat({ '\30\81[\30\6Tsunagi\30\81]\30\1 /ambient commands:',
                              '  ' .. c .. '\30\1 - turn the ambient light off, or back on at its last level',
                              '  ' .. c .. ' on\30\1 / ' .. c .. ' off\30\1 - turn it on or off',
                              '  ' .. c .. ' <0-100>\30\1 - set its strength in percent (/ambient 50)',

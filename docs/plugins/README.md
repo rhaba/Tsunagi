@@ -1,13 +1,13 @@
-# VanaCore for Ashita plugins
+# Tsunagi for Ashita plugins
 
-What VanaCore does to the game's interface for an addon (`vana.gameui`, `vana.ui.game_on_top`: see
-[07-game-interface.md](../addons/07-game-interface.md)) an Ashita plugin can ask for too, through VanaCore's plugin API.
+What Tsunagi does to the game's interface for an addon (`vana.gameui`, `vana.ui.game_on_top`: see
+[07-game-interface.md](../addons/07-game-interface.md)) an Ashita plugin can ask for too, through Tsunagi's plugin API.
 **Built 6 November 2026, not yet tried in game.**
 
 ## Getting it
 
 Copy one header, [`src/shared/vanacore/plugin_api.h`](../../src/shared/vanacore/plugin_api.h), into your plugin. Nothing
-to link: the plugin finds VanaCore when it runs, so the same DLL works in Ashita, where it just gets `NULL`.
+to link: the plugin finds Tsunagi when it runs, so the same DLL works in Ashita, where it just gets `NULL`.
 
 ```cpp
 #include "plugin_api.h"
@@ -16,7 +16,7 @@ const VanaCorePluginApi* vana = nullptr;
 
 bool MyPlugin::Initialize(IAshitaCore* core, ILogManager* log, uint32_t id)
 {
-    vana = vanacore_plugin_api(); // NULL in Ashita, or in a VanaCore older than this header
+    vana = vanacore_plugin_api(); // NULL in Ashita, or in a Tsunagi older than this header
     if (vana != nullptr) {
         vana->gameui_hide("chat_input", 1); // the game's chat line off the screen: I draw my own
         vana->gameui_hide("chat_log", 1);   // the game's chat windows kept closed: I draw my own
@@ -29,7 +29,7 @@ bool MyPlugin::Initialize(IAshitaCore* core, ILogManager* log, uint32_t id)
 Two rules, as for addons:
 
 1. **Call it from your plugin's own callbacks, on the game's thread** (`Initialize`, `Direct3DPresent`,
-   `HandleCommand`, ...). That's how VanaCore knows which plugin is asking. From another thread a call does nothing and
+   `HandleCommand`, ...). That's how Tsunagi knows which plugin is asking. From another thread a call does nothing and
    returns `VANACORE_NOT_A_PLUGIN`.
 2. **Everything is put back when the plugin goes**: unloaded, reloaded or crashed, whether it undid it or not.
 
@@ -61,8 +61,8 @@ callbacks already use. Strings are UTF-8.
 | `backdrop(x, y, width, height, radius, strength)` | asks for the picture behind a rectangle of the plugin's ImGui window to be shown blurred under its fill (frosted glass, `strength` 0 to 1; every frame; 1 when the last frame's was drawn). [Below](#frosted-glass-behind-a-window) |
 
 What a call returns: `VANACORE_OK` (0), `VANACORE_HELD` (1, `holder` names who has it), `VANACORE_NOT_UP` and
-`VANACORE_BUSY` (2 and 3, `gameui_press`), `VANACORE_UNKNOWN` (an element or action VanaCore doesn't know),
-`VANACORE_BAD_ARGUMENT`, `VANACORE_NOT_A_PLUGIN`, `VANACORE_UNAVAILABLE` (VanaCore didn't find what it needs in the game). The elements and what each does are
+`VANACORE_BUSY` (2 and 3, `gameui_press`), `VANACORE_UNKNOWN` (an element or action Tsunagi doesn't know),
+`VANACORE_BAD_ARGUMENT`, `VANACORE_NOT_A_PLUGIN`, `VANACORE_UNAVAILABLE` (Tsunagi didn't find what it needs in the game). The elements and what each does are
 [07-game-interface.md's](../addons/07-game-interface.md#the-elements). The player's HUD Manager shows your hides with your
 plugin's name, as it does an addon's.
 
@@ -73,7 +73,7 @@ Not for plugins yet: `vana.gameui.add`, `replace`, `on`/`catch` and `watch` (the
 `watch`, read `gameui_window` every frame and look at its `changes`.
 
 The API's version is 4 (`backdrop`; 3 had `entity`, `entity_by_id`, `entity_vitals`, `entity_request_max_hp`; 2 since 0.8.205 had `gameui_window`, `gameui_windows`,
-`gameui_press`): a plugin built with this header gets `NULL` from an older VanaCore. Players get the new one from the
+`gameui_press`): a plugin built with this header gets `NULL` from an older Tsunagi. Players get the new one from the
 launcher.
 
 ## Frosted glass behind a window
@@ -115,13 +115,13 @@ if (vana != NULL && vana->entity_vitals(member_id, &v) == VANACORE_OK && v.hp_ma
 `VanaCoreMax.source`: `VANACORE_MAX_SELF` (the game's own, for the local player), `VANACORE_MAX_FULL` (the value seen while
 the percent read 100, within a percent of the maximum, usually exact), `VANACORE_MAX_ESTIMATE` (worked out from a value and
 its percent: the maximum is between `low` and `high`, and each sample narrows it) and `VANACORE_MAX_NONE` (not in the party
-or alliance: only `hpp` is known; for a monster VanaCore has no number to give either). How it is worked out, and what a
+or alliance: only `hpp` is known; for a monster Tsunagi has no number to give either). How it is worked out, and what a
 curse or a weakness ending does to it, is in [04-game-data.md](../addons/04-game-data.md#maximum-hp-and-mp). Call the
 entity functions from one of the plugin's callbacks on the game's thread, as every call; strings are UTF-8.
 
 ### Asking the server for a maximum HP
 
-A monster's maximum HP is nowhere in the game. CatsEyeXI's server will say it when asked (its "VanaCore modules", packet
+A monster's maximum HP is nowhere in the game. CatsEyeXI's server will say it when asked (its "Tsunagi modules", packet
 `0x1A7`), for you, your party and alliance, and the monsters, pets and trusts your client has been told about:
 
 ```c
@@ -146,14 +146,14 @@ also kept for a minute, its `hp_max` only, as the entity's `vitals.hp_max` (`VAN
 
 ## From the FancyChat addon to a plugin
 
-What VanaCore did for the FancyChat addon by reading its Lua, a plugin asks for itself:
+What Tsunagi did for the FancyChat addon by reading its Lua, a plugin asks for itself:
 
 | The addon | The plugin |
 |-----------|------------|
 | Enable input chat bar on: the game's chat line kept off the screen | `gameui_hide("chat_input", 1)` while the bar is on, `0` when it's off |
 | Its chat up (not Show with legacy chat, not hidden): the game's chat windows kept closed, no bounce at the chat line's opening | `gameui_hide("chat_log", 1)` while it is, `0` otherwise |
 | The game's menus drawn over its chat windows, tabs and input bar (`menus.ontop`) | `game_on_top(1, VANACORE_ON_TOP_NOT_CHAT_LOG)` for ImGui windows; `game_on_top_areas(...)` for what it draws itself |
-| Prevent obstructing FFXI UI: its chat held still (VanaCore swapped its `SetTargetPosX`) | don't slide while `game_on_top_active()` is 1 |
+| Prevent obstructing FFXI UI: its chat held still (Tsunagi swapped its `SetTargetPosX`) | don't slide while `game_on_top_active()` is 1 |
 | The auto-translate list over its input bar, at the phrase's column | `chat_input_caret(1, caret_x, bar_top, bar_bottom)` each frame the bar shows and the line is open; `0` when it's not ([example](#the-auto-translate-list-at-your-input-bar)) |
 | Clicks on a game window over its chat go to the game (ImGui windows don't take them) | ImGui windows: the same. Your own mouse callback: pass it on while `game_window_at(x, y)` is 1 |
 
@@ -161,9 +161,9 @@ Calling them every frame is fine: a hide asked again changes nothing, and vanaco
 
 ## The auto-translate list at your input bar
 
-The game puts its auto-translate list (Tab) over its own chat line, wherever that is, hidden or not. Tell VanaCore
+The game puts its auto-translate list (Tab) over its own chat line, wherever that is, hidden or not. Tell Tsunagi
 where your bar is and where the phrase starts in it, each frame, and the list opens there: over the bar, or under it
-when there's no room above, kept on the screen. VanaCore does the same for the FancyChat addon from its Lua
+when there's no room above, kept on the screen. Tsunagi does the same for the FancyChat addon from its Lua
 (`src/core/phraselist.cpp`'s `bar_place`).
 
 ```cpp
@@ -204,16 +204,16 @@ static void link_auto_translate(IChatManager* chat, const InputBar& bar)
 `InputBar` is whatever your plugin keeps for its bar; `measure` takes the text through the same steps your bar's own
 text goes through (Shift-JIS to UTF-8, colour codes out). A bar that already draws its caret from
 `GetInputTextRawCaretPosition` has `phrase_x` already: pass its caret's x. Don't take the caret from
-`GetInputTextDisplay`: while the list is open VanaCore draws that caret after the offered phrase, so the list would
+`GetInputTextDisplay`: while the list is open Tsunagi draws that caret after the offered phrase, so the list would
 open past it.
 
-### How it works inside VanaCore
+### How it works inside Tsunagi
 
-**The game moves the list, not VanaCore.** There's no "set the list's position" call, in VanaCore or in your plugin.
-VanaCore changes the answers the game gets when it asks where the list goes, and the game puts its own window there.
+**The game moves the list, not Tsunagi.** There's no "set the list's position" call, in Tsunagi or in your plugin.
+Tsunagi changes the answers the game gets when it asks where the list goes, and the game puts its own window there.
 
 **The list is the game's own window.** FFXI's class for it is `FsCandidateMenu`. The game makes it together with the
-chat line and keeps a pointer to it in a global. VanaCore finds that global by scanning the game's code
+chat line and keeps a pointer to it in a global. Tsunagi finds that global by scanning the game's code
 (`phraselist.cpp`'s `find()`) and keeps it as `g_list`. That's the list's window reference.
 
 **Writing a position into the window wouldn't stay.** Every frame the list's own update places the window again. It
@@ -228,11 +228,11 @@ asks the chat line three questions, through the line's vtable (FFXiMain `0x10335
 It then puts the window at (left + caret offset, top). A position written into the window would be put back the next
 frame. That's why the list always opened over the game's chat line, even with that line hidden or moved.
 
-**VanaCore answers two of the questions.** It swaps slots `[1]` and `[2]` for its own `top_hook` and `offset_hook`
+**Tsunagi answers two of the questions.** It swaps slots `[1]` and `[2]` for its own `top_hook` and `offset_hook`
 (`phraselist.cpp`'s `hook()`). Each frame:
 
-1. Your plugin calls `chat_input_caret(1, x, top, bottom)`. VanaCore keeps the values for your plugin (`pluginapi.cpp`).
-2. VanaCore's `phraselist::on_frame` turns them into the game's interface units. `place_at` reads the list's height
+1. Your plugin calls `chat_input_caret(1, x, top, bottom)`. Tsunagi keeps the values for your plugin (`pluginapi.cpp`).
+2. Tsunagi's `phraselist::on_frame` turns them into the game's interface units. `place_at` reads the list's height
    through `g_list` and puts the list's bottom a pixel over your bar's top, or under the bar when there's no room
    above, kept on the screen.
 3. The game's update asks top and caret offset. `top_hook` answers your bar's top; `offset_hook` answers your x minus
@@ -240,7 +240,7 @@ frame. That's why the list always opened over the game's chat line, even with th
 4. The game places its own window there, the way it always does.
 
 ```
-your plugin, each frame                     VanaCore                                  the game, each frame
+your plugin, each frame                     Tsunagi                                  the game, each frame
 -----------------------                     --------                                  --------------------
 chat_input_caret(1, x, top, bottom)  --->   on_frame: x, top -> interface units
                                             place_at: list's bottom over your bar
@@ -253,12 +253,12 @@ chat_input_caret(1, x, top, bottom)  --->   on_frame: x, top -> interface units
 With nobody calling `chat_input_caret` (and no FancyChat addon bar), the hooks answer the game's chat line's own
 window, so the list follows a line moved with `[client] input.move`.
 
-**VanaCore keeps the list over your drawing.** Your plugin draws after the game's interface, so it would draw over
-the list. VanaCore's `phraselist::on_draw` uses `g_list` to find the list's rectangle when the game draws it, copies
+**Tsunagi keeps the list over your drawing.** Your plugin draws after the game's interface, so it would draw over
+the list. Tsunagi's `phraselist::on_draw` uses `g_list` to find the list's rectangle when the game draws it, copies
 that area before plugins and addons draw, and puts it back after them. You don't need to do anything for that.
 
 **One more change: the caret goes after the offered phrase.** While the list is open, the game's display text
-(`GetInputTextDisplay`) holds the phrase at the caret, with the caret's mark before it. VanaCore moves the mark to
+(`GetInputTextDisplay`) holds the phrase at the caret, with the caret's mark before it. Tsunagi moves the mark to
 after the phrase (`phraselist.cpp`'s `display_hook`), so the game's own line draws its `|` after the phrase. That's
 why your x has to come from the raw caret, not the display text.
 
@@ -354,7 +354,7 @@ menu's Party list), `helpwind` (the help line), `partywin` (the party list).
 ## Giving your plugin to players
 
 A plugin can go out as one `.vcaddon` file, as an addon can: the player double-clicks it (or picks it with /vana >
-Plugins > **Install from file**), sees its name, version, author and where it came from, and VanaCore puts the DLL in
+Plugins > **Install from file**), sees its name, version, author and where it came from, and Tsunagi puts the DLL in
 `plugins\ashita\` and the plugin's other files in `plugins\ashita\<name>\`, loads it, and adds its `/plugin load` line
 to `scripts\boot.txt` if they ask. Put `<name>.dll`, a `plugin.json` with its `version`, `author` and `description`, and
 the files it reads in a folder `<name>\`, then:
@@ -363,7 +363,7 @@ the files it reads in a folder `<name>\`, then:
 python tools/vcaddon/pack.py <name> -o dist
 ```
 
-VanaCore tells an Ashita plugin from a Windower one by the DLL's exports. An update of a plugin a package installed
+Tsunagi tells an Ashita plugin from a Windower one by the DLL's exports. An update of a plugin a package installed
 keeps the files the plugin wrote in its folder. The whole format is in
 [tools/vcaddon/README.md](../../tools/vcaddon/README.md).
 

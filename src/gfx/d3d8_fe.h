@@ -1017,7 +1017,7 @@ static void fe_log_own(char* out, size_t size)
                 best = i;
         if (best < 0)
             break;
-        at += snprintf(out + at, size - (size_t)at, "%s%s %.2f %.3f ms", k ? ", " : "; VanaCore's: ", g_fe.own[best].by,
+        at += snprintf(out + at, size - (size_t)at, "%s%s %.2f %.3f ms", k ? ", " : "; Tsunagi's: ", g_fe.own[best].by,
             (double)g_fe.own[best].n / g_fe.frames, (double)g_fe.own[best].ns / 1e6 / g_fe.frames);
         g_fe.own[best].n = 0;
     }

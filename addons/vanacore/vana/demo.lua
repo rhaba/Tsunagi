@@ -36,7 +36,7 @@ local CLEAR_S = 1.5 -- seconds weather.snow.now stays 1 after a weather demo, so
 local ORBIT = { radius = 7, height = 2.5, speed = 15 } -- yalms out, yalms above your middle, degrees a second
 
 local function say(text)
-    print('VanaCore: ' .. text)
+    print('Tsunagi: ' .. text)
 end
 
 local function reload()

@@ -935,7 +935,7 @@ void install(const wchar_t* ini)
     // The macrofix addon (atom0s) searches the game's code for the bytes this file changes and changes them itself, so with
     // macrobar.mode or macrobar.nodelay on it finds nothing ("Failed to locate a required pointer"), and with both off it
     // would change them under this file, which then leaves them alone. Hold and nodelay are what it does: it's held off.
-    addons::hold("macrofix", "VanaCore has it built in and the two can't both change the game's macro keys. /vana > HUD > "
+    addons::hold("macrofix", "Tsunagi has it built in and the two can't both change the game's macro keys. /vana > HUD > "
                              "Macro Bar > Show: Hold is macrofix's way, Toggle shows the bar on a press and hides it on the next; "
                              "No delay speeds Ctrl and Alt alone");
     reload(ini);

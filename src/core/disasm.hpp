@@ -4,8 +4,7 @@
 #include <cstdint>
 #include <string>
 
-// A 32-bit x86 disassembler, Intel syntax, for the MCP server's disassemble and find_references
-// (mcp_tools.cpp): what FFXiMain.dll and its neighbours are made of - the integer instructions, x87,
+// A 32-bit x86 disassembler, Intel syntax, for imports.cpp's detours: what FFXiMain.dll and its neighbours are made of - the integer instructions, x87,
 // MMX and SSE/SSE2. Anything else (16-bit addressing, system instructions) is reported as not decoded
 // and shown as a byte.
 namespace vanacore::disasm {

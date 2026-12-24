@@ -33,7 +33,7 @@ void emit(const std::wstring& message)
     const std::wstring line = g_file.write(message);
     OutputDebugStringW(line.c_str());
     if (g_console)
-        write_console_line(GetStdHandle(STD_OUTPUT_HANDLE), L"VanaCore: " + message, kConsoleGrey);
+        write_console_line(GetStdHandle(STD_OUTPUT_HANDLE), L"Tsunagi: " + message, kConsoleGrey);
 }
 
 } // namespace

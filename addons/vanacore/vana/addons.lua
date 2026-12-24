@@ -155,7 +155,7 @@ local function list_rows(what, filtered)
     local plural = what == 'addon' and 'Addons' or 'Plugins'
     local loaded = loaded_now(what)
     if loaded == nil then
-        return { M.rows.header(plural), M.rows.note("This VanaCore can't say what is loaded: update it.", 'warning') }
+        return { M.rows.header(plural), M.rows.note("This Tsunagi can't say what is loaded: update it.", 'warning') }
     end
     local list = {}
     for _, entry in ipairs(installed(what)) do
@@ -252,11 +252,11 @@ end
 -- The filter row (vana.lua's draw_row): the search box, then the switches on the right: Active, and the kinds (plugins
 -- are Ashita's or Windower's; VanaCore has none of its own)
 local FILTER_KINDS = {
-    addon = { { 'windower', 'Windower' }, { 'ashita', 'Ashita' }, { 'vanacore', 'VanaCore' } },
+    addon = { { 'windower', 'Windower' }, { 'ashita', 'Ashita' }, { 'vanacore', 'Tsunagi' } },
     plugin = { { 'windower', 'Windower' }, { 'ashita', 'Ashita' } },
 }
 local FILTER_LABELS = {
-    addon = { 'Windower', 'Ashita', 'VanaCore' },
+    addon = { 'Windower', 'Ashita', 'Tsunagi' },
     plugin = { 'Windower', 'Ashita' },
 }
 
@@ -564,7 +564,7 @@ local function find_readme(row)
     return nil
 end
 
-local KIND_WORDS = { vanacore = 'VanaCore', ashita = 'Ashita', windower = 'Windower' }
+local KIND_WORDS = { vanacore = 'Tsunagi', ashita = 'Ashita', windower = 'Windower' }
 
 -- What its code says it is (the loaded addon's own answer first): its description, and the rest as { label, value } each
 local function details_of(row, text, entry)
@@ -895,7 +895,7 @@ local function draw_text(lines, open, w)
         if open.row.what == 'plugin' and open.row.source == 'ashita' and open.row.name:lower() == 'xiuiplus' then
             local x, y = imgui.GetCursorScreenPos()
             local dl = imgui.GetWindowDrawList()
-            M.text(dl, x, y, 'VanaCore settings', P.accent, fonts.semi, BODY)
+            M.text(dl, x, y, 'Tsunagi settings', P.accent, fonts.semi, BODY)
             local cy = y + S(34)
             M.text_mid(dl, x, cy, 'Hide game chat when XIUIplus chat is enabled', P.text, fonts.text, BODY)
             local on = tonumber(vana.config.get('client', 'xiuiplus.hidechat') or '1') ~= 0
@@ -1060,6 +1060,6 @@ function M.help_command(arg)
             end
         end
     end
-    print('VanaCore: no addon or plugin is named ' .. arg .. '.')
+    print('Tsunagi: no addon or plugin is named ' .. arg .. '.')
     return nil
 end

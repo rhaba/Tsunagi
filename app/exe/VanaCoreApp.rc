@@ -1,4 +1,4 @@
-// VanaCoreApp.exe's resources: its icon (VanaCore's, the lowest id is the one Windows shows), the logo the splash draws, and
+// TsunagiApp.exe's resources: its icon (Tsunagi's, the lowest id is the one Windows shows), the logo the splash draws, and
 // its version (what signing and Explorer's Details show).
 #include <windows.h>
 #include "version.h"
@@ -19,12 +19,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "VanaCore"
-            VALUE "FileDescription", "VanaCore App"
+            VALUE "CompanyName", "Spongeh"
+            VALUE "FileDescription", "Tsunagi App"
             VALUE "FileVersion", VCAPP_EXE_VERSION_STR
             VALUE "InternalName", "VanaCoreApp"
-            VALUE "OriginalFilename", "VanaCoreApp.exe"
-            VALUE "ProductName", "VanaCore App"
+            VALUE "OriginalFilename", "TsunagiApp.exe"
+            VALUE "ProductName", "Tsunagi App"
             VALUE "ProductVersion", VCAPP_EXE_VERSION_STR
         END
     END

@@ -24,13 +24,13 @@ namespace {
 struct Row {
     enum Kind { kHeading, kSwitch, kDropDown, kAbout } kind;
     const wchar_t *section, *key, *fallback, *label, *tip;
-    int needs = -1, drop = -1; // (drop: Home's Drop, kAddonFont 6, kVanaCoreVersion 8, kAutoGap 10)
+    int needs = -1, drop = -1; // (drop: Home's Drop, kAddonFont 6, kVanaCoreVersion 8)
 };
 constexpr Row kRows[] = {
     {Row::kHeading, nullptr, nullptr, nullptr, L"About", nullptr},
     {Row::kAbout, nullptr, nullptr, nullptr, nullptr, nullptr},
     // [app] vanacore.version (the App's own vanacore.ini): what home_update.cpp installs
-    {Row::kDropDown, L"app", L"vanacore.version", L"", L"VanaCore version", L"Auto: always the newest VanaCore. A version picked is installed, and kept until Auto is picked again", -1, 8},
+    {Row::kDropDown, L"app", L"vanacore.version", L"", L"Tsunagi version", L"Auto: always the newest Tsunagi. A version picked is installed, and kept until Auto is picked again", -1, 8},
     {Row::kHeading, nullptr, nullptr, nullptr, L"Addons", nullptr},
     // /vana's Client > ImGui: read once as the game starts, so it's set here
     {Row::kDropDown, L"client", L"imgui.font", L"", L"Addon windows font", L"The font addons' and plugins' windows use, from the game's next start", -1, 6},
@@ -55,8 +55,6 @@ constexpr Row kRows[] = {
     {Row::kSwitch, L"client", L"retail.largememory", L"1", L"Use 4 GB of memory", L"Retail: pol.exe is marked to use 4 GB in place of 2, as the 4GB Patch does"},
     // VanaCore.exe at Start Game (src\launcher\inject.cpp): off starts pol.exe with Windows' RunAsInvoker layer
     {Row::kSwitch, L"client", L"retail.admin", L"1", L"Run as administrator", L"Retail: Windows asks for administrator rights at each start. Off: no prompt"},
-    // [app] autostart.gap (the App's own vanacore.ini): home_autostart.cpp's gap between two starts
-    {Row::kDropDown, L"app", L"autostart.gap", L"2", L"Multi-Account delay", L"Retail: how long Multi-Account waits after one PlayOnline comes up before it starts the next", -1, 10},
 };
 constexpr int kRowCount = static_cast<int>(sizeof kRows / sizeof kRows[0]);
 // a heading's height, a switch row's, a drop-down's, the About facts' line, after a section, between the two columns
@@ -95,7 +93,7 @@ std::vector<Home::Choice> Home::font_choices() const
         const std::wstring own = _wdupenv_s(&local, &local_n, L"LOCALAPPDATA") == 0 && local != nullptr ? std::wstring(local) + L"\\Microsoft\\Windows\\Fonts" : L"";
         std::free(local);
         const std::pair<const wchar_t*, std::vector<std::wstring>> groups[] = {
-            {L"VanaCore's fonts", {dir_ + L"\\fonts\\imgui", dir_ + L"\\fonts"}},
+            {L"Tsunagi's fonts", {dir_ + L"\\fonts\\imgui", dir_ + L"\\fonts"}},
             {L"Windows fonts", {own, std::wstring(windows) + L"\\Fonts"}},
         };
         for (const auto& [name, folders] : groups) {
@@ -136,7 +134,7 @@ std::vector<Home::Choice> Home::font_choices() const
 
 void Home::page_settings(const D2D1_RECT_F& r)
 {
-    static_assert(kAddonFont == 6 && kVanaCoreVersion == 8 && kAutoGap == 10, "kRows' drop-down rows name Home's Drop by its number");
+    static_assert(kAddonFont == 6 && kVanaCoreVersion == 8, "kRows' drop-down rows name Home's Drop by its number");
     const auto on_of = [&](const Row& row) {
         const std::wstring v = trimmed(ini_get(row.section, row.key, row.fallback));
         return (v.empty() ? std::wstring(row.fallback) : v) != L"0";
@@ -210,7 +208,7 @@ void Home::page_settings(const D2D1_RECT_F& r)
                 if (!c.sep && !c.header && _wcsicmp(c.value.c_str(), shown.c_str()) == 0)
                     shown = c.label;
             if (!usable)
-                shown = L"Only with VanaCore's installer";
+                shown = L"Only with Tsunagi's installer";
             draw_field(row.drop, D2D1::RectF(fx, cy - 15, r.right, cy + 15), shown, false);
             if (usable)
                 add_hit(kDrop + row.drop, D2D1::RectF(fx, cy - 15, r.right, cy + 15));
@@ -220,8 +218,8 @@ void Home::page_settings(const D2D1_RECT_F& r)
         case Row::kAbout: { // VanaCore's version, the App's, FINAL FANTASY XI's date and region; GitHub at the right
             const char* const app_version = VCAPP_DLL_VERSION_STR;
             const std::pair<std::wstring, std::wstring> facts[kFacts] = {
-                {L"VanaCore", vanacore_.empty() ? L"not found" : L"v" + vanacore_},
-                {L"VanaCore App", L"v" + std::wstring(app_version, app_version + std::strlen(app_version))},
+                {L"Tsunagi", vanacore_.empty() ? L"not found" : L"v" + vanacore_},
+                {L"Tsunagi App", L"v" + std::wstring(app_version, app_version + std::strlen(app_version))},
                 {L"FINAL FANTASY XI", install_.ffxi.empty() ? L"not found" : install_.partial ? L"no FFXiMain.dll" : ffxi_date_.empty() ? L"installed" : L"updated " + ffxi_date_},
                 {L"Region", install_.ffxi.empty() ? L"-" : install_.region == L"jp" ? L"Japan" : install_.region == L"eu" ? L"Europe" : L"North America"},
             };

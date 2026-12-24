@@ -97,7 +97,7 @@ std::wstring account_key(const std::wstring& server, const std::wstring& user)
 std::wstring seal(std::string text)
 {
     DATA_BLOB in{static_cast<DWORD>(text.size()), reinterpret_cast<BYTE*>(text.data())}, out{};
-    const bool sealed = CryptProtectData(&in, L"VanaCore trust token", nullptr, nullptr, nullptr,
+    const bool sealed = CryptProtectData(&in, L"Tsunagi trust token", nullptr, nullptr, nullptr,
                                          CRYPTPROTECT_UI_FORBIDDEN, &out) != FALSE;
     SecureZeroMemory(text.data(), text.size());
     if (!sealed)

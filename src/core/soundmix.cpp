@@ -353,7 +353,7 @@ InstallState install()
         return InstallState::pending;
     std::uintptr_t ui = 0, request = 0, volume = 0;
     if (const wchar_t* missing = find_all(game, ui, request, volume)) {
-        log::write(L"Sound: %ls isn't as VanaCore knows it in FFXiMain.dll: Action, Ambient and Interface Sounds Volume do nothing", missing);
+        log::write(L"Sound: %ls isn't as Tsunagi knows it in FFXiMain.dll: Action, Ambient and Interface Sounds Volume do nothing", missing);
         return InstallState::failed;
     }
     const auto selector = scan::find(game, kTimedRamp);

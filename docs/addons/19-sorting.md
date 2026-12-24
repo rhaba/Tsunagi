@@ -87,7 +87,7 @@ While an addon holds it the main menu is one list, its second page (Missions ...
 The buttons added to the main menu (an addon's, with `vana.gameui.add('main_menu', ...)`; the player's own, `[client]
 mainmenu.add`) can be placed among them too: `'addon:<name>'` is that addon's button, `'button:<label>'` the player's,
 case aside. One that isn't there is passed over, and one that is there but isn't named goes last. Up to
-`vana.sort.menu_extras` of them (8); a VanaCore without that field takes only the game's names, and the added buttons go
+`vana.sort.menu_extras` of them (8); a Tsunagi without that field takes only the game's names, and the added buttons go
 last.
 
 ```lua
@@ -95,7 +95,7 @@ vana.gameui.add('main_menu', 'VanaSort', open_window)
 vana.sort.menu({ 'addon:vanasort', 'items', 'magic' }) -- VanaSort's button first
 ```
 
-VanaCore's Addons button (VanaStore) can't be named: it stays under Config wherever Config goes, and after the game's
+Tsunagi's Addons button (VanaStore) can't be named: it stays under Config wherever Config goes, and after the game's
 buttons when Config is hidden.
 
 ## `vana.sort.menu_items()`
@@ -139,4 +139,4 @@ on its row. The main menu takes a new order by itself, once it's closed.
 The name of the addon whose order the list is in, or `nil`. `list` is `'items'`, `'magic'`, `'abilities'`, `'menu'` or
 `'action'`.
 
-`vana.sort` is `nil` in a VanaCore without it: check for it before you use it.
+`vana.sort` is `nil` in a Tsunagi without it: check for it before you use it.

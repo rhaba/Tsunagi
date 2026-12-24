@@ -388,7 +388,7 @@ unsigned origin_colour(Origin origin)
 
 const char* origin_name(Origin origin)
 {
-    static constexpr const char* kNames[] = {"VanaCore", "VanaCore addons", "Ashita addons", "Windower addons",
+    static constexpr const char* kNames[] = {"Tsunagi", "Tsunagi addons", "Ashita addons", "Windower addons",
                                              "Ashita plugins", "Windower plugins", "Other"};
     return kNames[static_cast<int>(origin)];
 }
@@ -888,7 +888,7 @@ void from_chat(int mode, std::string_view raw, std::string_view flat, std::strin
 {
     if (t_mute > 0)
         return;
-    const bool own = source == "VanaCore";
+    const bool own = source == "Tsunagi";
     std::string_view name = source;
     Origin hint = Origin::Other;
     int kind = -1;
@@ -906,7 +906,7 @@ void from_chat(int mode, std::string_view raw, std::string_view flat, std::strin
                        : own                                                                    ? Kind::Info
                                                                                                 : Kind::Chat;
     std::string text = trim(readable(flat));
-    if (text.starts_with("[VanaCore] "))
+    if (text.starts_with("[Tsunagi] "))
         text.erase(0, 11);
     push(found, name, hint, std::move(text), {});
 }
@@ -944,7 +944,7 @@ void draw()
     ImGui::SetNextWindowSizeConstraints(ImVec2(480.0f, 220.0f), ImVec2(FLT_MAX, FLT_MAX));
     bool open = true;
     push_theme();
-    const bool shown = begin_window("VanaCore console");
+    const bool shown = begin_window("Tsunagi console");
     if (shown) {
         title_bar(kIconTerminal, "Console", nullptr, open);
         rebuild();

@@ -123,7 +123,7 @@ bool install_life(HMODULE game)
         log::write(L"Graphics: couldn't change how long the game keeps the numbers over characters ([graphics] damage.duration)");
         return false;
     }
-    log::write(L"Graphics: how long the numbers over characters stay is VanaCore's, at FFXiMain.dll+0x%X (and +0x%X, +0x%X) "
+    log::write(L"Graphics: how long the numbers over characters stay is Tsunagi's, at FFXiMain.dll+0x%X (and +0x%X, +0x%X) "
                L"([graphics] damage.duration)",
                static_cast<unsigned>(compare - reinterpret_cast<std::uintptr_t>(game)),
                static_cast<unsigned>(share_one - reinterpret_cast<std::uintptr_t>(game)),

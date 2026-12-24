@@ -1,7 +1,7 @@
-name: VanaCore Release
-run-name: VanaCore release (${{ inputs.deploy }})
+name: Tsunagi Release
+run-name: Tsunagi release (${{ inputs.deploy }})
 
-# Builds VanaCore as build-release.bat does (x86 Release, packaged as a player's VanaCore folder), signs it and publishes
+# Builds Tsunagi as build-release.bat does (x86 Release, packaged as a player's Tsunagi folder), signs it and publishes
 # it as a GitHub pre-release. A release run then gives it to players with nothing to approve: the same run pushes the
 # pre-release's files to the vanacore build on R2 (what the CatsEyeXI launcher installs) and marks the release latest
 # (the README's Download button, the launcher's GitHub fallback, the App).
@@ -10,14 +10,14 @@ run-name: VanaCore release (${{ inputs.deploy }})
 #             alone. A version already on GitHub (released or pre-released) isn't built again: a release run takes the
 #             next patch number (0.9.9 -> 0.9.10), commits it with a CHANGELOG.md section made from the commits, then
 #             builds. Minor and major are set by hand in version.hpp
-#   build     build-release.bat, the newest published VanaCore App, then signing
+#   build     build-release.bat, the newest published Tsunagi App, then signing
 #   deploy    "release" zips the package onto a GitHub pre-release (never latest) with its installer, then
 #             publishes it. "dry run" lists what the package would change on the vanacore build and releases nothing.
 #             "build" only builds and signs
 #   publish   the pre-release's own zip, the exact files released, to the vanacore build on R2 (what
 #             other repositories publish there, CatsEyeXI's plugins and addons, left alone: push_build.py's EXTERNAL),
 #             then the release marked latest, then the newest published App into both, then the installer made again.
-#             Older VanaCore pre-releases, never published, are deleted (their tags are kept)
+#             Older Tsunagi pre-releases, never published, are deleted (their tags are kept)
 #
 # A release never has an unsigned build: without the signing secrets it stops.
 #
@@ -93,10 +93,10 @@ jobs:
           }
           "bumped=$bumped" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
-          "## VanaCore $version" >> $env:GITHUB_STEP_SUMMARY
+          "## Tsunagi $version" >> $env:GITHUB_STEP_SUMMARY
 
   build:
-    name: VanaCore ${{ needs.version.outputs.version }}
+    name: Tsunagi ${{ needs.version.outputs.version }}
     needs: version
     # push_build.py (the dry run) compares the build's paths as Windows ones, as the Manager and the launcher do
     runs-on: windows-latest
@@ -142,7 +142,7 @@ jobs:
           }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -am "VanaCore $env:VERSION"
+          git commit -am "Tsunagi $env:VERSION"
           # someone pushing meanwhile: rebase the bump onto it and push again
           foreach ($try in 1..3) {
             git push origin "HEAD:${{ github.ref_name }}"
@@ -158,14 +158,14 @@ jobs:
         shell: cmd
         run: build-release.bat
 
-      # VanaCore App (app.yaml releases it on its own): its newest published VanaCoreApp.exe and .dll, signed as they
+      # Tsunagi App (app.yaml releases it on its own): its newest published TsunagiApp.exe and .dll, signed as they
       # were released, into the package. Never a draft or a pre-release (an App players don't have yet); publish puts
       # in a newer one if one is published by then.
-      - name: Bundle VanaCore App
+      - name: Bundle Tsunagi App
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/bundle_app.ps1 -Repo '${{ github.repository }}' -Folder build/package/VanaCore
+        run: .github/scripts/bundle_app.ps1 -Repo '${{ github.repository }}' -Folder build/package/Tsunagi
 
       - name: Sign
         shell: pwsh
@@ -185,7 +185,7 @@ jobs:
           $tools = Join-Path $env:RUNNER_TEMP tools
           dotnet tool install AzureSignTool --version 7.0.1 --tool-path $tools
           if ($LASTEXITCODE) { throw 'Could not install AzureSignTool' }
-          $package = Resolve-Path build/package/VanaCore
+          $package = Resolve-Path build/package/Tsunagi
           $binaries = { Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object Extension -in '.exe', '.dll' }
           # NVIDIA's DLLs and Microsoft's C++ runtime are signed already and left as they are
           $unsigned = @(& $binaries | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' } | ForEach-Object FullName)
@@ -221,23 +221,23 @@ jobs:
         run: |
           $flags = @('--dry-run')
           if ('${{ inputs.deletes }}' -eq 'true') { $flags += '--deletes' }
-          python .github/scripts/push_build.py vanacore/vanacore --folder build/package/VanaCore @flags
+          python .github/scripts/push_build.py vanacore/vanacore --folder build/package/Tsunagi @flags
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # ---- Pre-release
 
-      # The zip holds VanaCore\ at its top: unzipped into the game's folder (or anywhere), it's the whole install, and
+      # The zip holds Tsunagi\ at its top: unzipped into the game's folder (or anywhere), it's the whole install, and
       # it's what publish pushes to R2. No debug symbols, and none of what other repositories publish to R2 (CatsEyeXI's
       # plugins and addons), nor DLSS 5 (NVIDIA's, not released yet: the README says how a player adds it).
       - name: Zip
         if: inputs.deploy == 'release'
         shell: pwsh
         run: |
-          foreach ($file in 'VanaCore.exe', 'VanaCore.Core.dll') {
-            if (-not (Test-Path "build/package/VanaCore/$file")) { throw "The package has no $file" }
+          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll') {
+            if (-not (Test-Path "build/package/Tsunagi/$file")) { throw "The package has no $file" }
           }
-          if (Test-Path build/package/VanaCore/dlss/nvngx_dlssnr.dll) { throw 'The package has DLSS 5 in it: it must never be released here' }
-          Compress-Archive -Path build/package/VanaCore -DestinationPath "build/package/VanaCore-$env:VERSION.zip"
+          if (Test-Path build/package/Tsunagi/dlss/nvngx_dlssnr.dll) { throw 'The package has DLSS 5 in it: it must never be released here' }
+          Compress-Archive -Path build/package/Tsunagi -DestinationPath "build/package/Tsunagi-$env:VERSION.zip"
 
       - name: Pre-release
         if: inputs.deploy == 'release'
@@ -263,14 +263,14 @@ jobs:
           $notes | Set-Content -Path build/package/notes.md -Encoding utf8
           # a draft of this version (the old flow's, never released) gives way to this one
           gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json |
-            Where-Object { $_.draft -and $_.name -eq "VanaCore $version" } |
-            ForEach-Object { gh api -X DELETE "repos/${{ github.repository }}/releases/$($_.id)"; "Replaced the draft of VanaCore $version" }
-          gh release create $tag "build/package/VanaCore-$version.zip" --prerelease --latest=false `
-            --target (git rev-parse HEAD) --title "VanaCore $version" --notes-file build/package/notes.md
+            Where-Object { $_.draft -and $_.name -eq "Tsunagi $version" } |
+            ForEach-Object { gh api -X DELETE "repos/${{ github.repository }}/releases/$($_.id)"; "Replaced the draft of Tsunagi $version" }
+          gh release create $tag "build/package/Tsunagi-$version.zip" --prerelease --latest=false `
+            --target (git rev-parse HEAD) --title "Tsunagi $version" --notes-file build/package/notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          "Pre-release VanaCore $version made: it goes to players next." >> $env:GITHUB_STEP_SUMMARY
+          "Pre-release Tsunagi $version made: it goes to players next." >> $env:GITHUB_STEP_SUMMARY
 
-  # The pre-release's VanaCoreInstaller.exe (installer.yaml), made from the zip just put on it, so testers can install it
+  # The pre-release's TsunagiInstaller.exe (installer.yaml), made from the zip just put on it, so testers can install it
   installer:
     name: Installer
     needs: [version, build]
@@ -281,7 +281,7 @@ jobs:
     secrets: inherit
 
   publish:
-    name: VanaCore ${{ needs.version.outputs.version }} to players
+    name: Tsunagi ${{ needs.version.outputs.version }} to players
     needs: [version, build, installer]
     if: inputs.deploy == 'release'
     # push_build.py compares the build's paths as Windows ones
@@ -333,22 +333,22 @@ jobs:
               throw "$($latest.name) is newer and already latest: $($release.name) isn't published over it"
             }
           }
-          $asset = @($release.assets | Where-Object name -like 'VanaCore-*.zip')[0]
+          $asset = @($release.assets | Where-Object name -like 'Tsunagi-*.zip')[0]
           if (-not $asset) { throw "$($release.name) has no zip" }
           $zip = Join-Path $env:RUNNER_TEMP $asset.name
           Invoke-WebRequest -UseBasicParsing -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' } `
             -Uri "https://api.github.com/repos/${{ github.repository }}/releases/assets/$($asset.id)" -OutFile $zip
           $unzipped = Join-Path $env:RUNNER_TEMP release
           Expand-Archive -Path $zip -DestinationPath $unzipped
-          foreach ($file in 'VanaCore.exe', 'VanaCore.Core.dll') {
-            $path = Join-Path $unzipped "VanaCore/$file"
+          foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll') {
+            $path = Join-Path $unzipped "Tsunagi/$file"
             if (-not (Test-Path $path)) { throw "$($asset.name) has no $file" }
             if ((Get-AuthenticodeSignature -LiteralPath $path).Status -ne 'Valid') { throw "$($asset.name)'s $file has no valid signature" }
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "name=$($release.name)" >> $env:GITHUB_OUTPUT
-          "folder=$(Join-Path $unzipped VanaCore)" >> $env:GITHUB_OUTPUT
-          # VanaCore's older pre-releases, never published: this one supersedes them
+          "folder=$(Join-Path $unzipped Tsunagi)" >> $env:GITHUB_OUTPUT
+          # Tsunagi's older pre-releases, never published: this one supersedes them
           "older=$(($releases | Where-Object { $_.prerelease -and -not $_.draft -and $_.tag_name -match '^v\d' -and $_.tag_name -ne $tag -and
             [datetime]$_.created_at -lt [datetime]$release.created_at } | ForEach-Object id) -join ' ')" >> $env:GITHUB_OUTPUT
 
@@ -381,9 +381,9 @@ jobs:
           }
           "## ${{ steps.release.outputs.name }} released to players (vanacore build and latest release)" >> $env:GITHUB_STEP_SUMMARY
 
-      # VanaCore App: the newest published one into the vanacore build and the release just published. The build's
+      # Tsunagi App: the newest published one into the vanacore build and the release just published. The build's
       # copy is the App published when it was built, and app.yaml may have published a newer one since.
-      - name: Bundle VanaCore App
+      - name: Bundle Tsunagi App
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -397,7 +397,7 @@ jobs:
         run: |
           & .github/scripts/bundle_app.ps1 -Repo '${{ github.repository }}' -Build vanacore/vanacore -Release '${{ steps.release.outputs.tag }}'
 
-  # The published release's VanaCoreInstaller.exe made again (installer.yaml): its zip may have a newer App now
+  # The published release's TsunagiInstaller.exe made again (installer.yaml): its zip may have a newer App now
   installer-published:
     name: Installer (published)
     needs: publish

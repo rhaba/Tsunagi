@@ -88,7 +88,7 @@ void lost_buttons()
     static unsigned missed = 0; // (said from here, not the hook: Windows waits on that)
     if (const unsigned now_missed = g_hook_missed; now_missed != missed && missed < 20) {
         missed = now_missed;
-        log::write(L"Window: Windows sent a press over VanaCore's windows on without the mouse hook: its release let through (%u)",
+        log::write(L"Window: Windows sent a press over Tsunagi's windows on without the mouse hook: its release let through (%u)",
                    missed);
     }
     const unsigned held = hideui::game_mouse_buttons();

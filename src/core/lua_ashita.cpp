@@ -109,7 +109,7 @@ int ashita_win32(lua_State* L)
     else if (name == "GetSystemMetrics")
         lua_pushnumber(L, GetSystemMetrics(static_cast<int>(value)));
     else
-        return luaL_error(L, "ashita.win32: %s isn't one of VanaCore's", name.c_str());
+        return luaL_error(L, "ashita.win32: %s isn't one of Tsunagi's", name.c_str());
     return 1;
 }
 

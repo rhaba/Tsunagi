@@ -42,7 +42,7 @@ bool loopback(const Options& options)
 void remember(const Options& options, const std::string& known, const std::string& presented)
 {
     if (known.empty())
-        out::say(stdout, L"First login to " + options.server.host + L" from this VanaCore: its key, " + ascii(presented) +
+        out::say(stdout, L"First login to " + options.server.host + L" from this Tsunagi: its key, " + ascii(presented) +
                              L", is kept (login\\servers.ini), and later logins are held to it.",
                  out::kGrey);
     else
@@ -50,7 +50,7 @@ void remember(const Options& options, const std::string& known, const std::strin
                              (options.pinned_key.empty() ? L" (a server on this machine)." : L" ([server] fingerprint=)."),
                  out::kYellow);
     if (!trust::remember_key(options.dir, record_name(options), presented))
-        out::say(stderr, L"VanaCore: couldn't keep the server's key in " + trust::keys_file(options.dir) +
+        out::say(stderr, L"Tsunagi: couldn't keep the server's key in " + trust::keys_file(options.dir) +
                              L" (is the folder writable?).", out::kRed);
 }
 
@@ -67,13 +67,13 @@ bool changed_key(const Options& options, const std::string& known, const std::st
                         false)) {
             out::note(L"the player took the server's new key");
             if (!trust::remember_key(options.dir, record_name(options), presented))
-                out::say(stderr, L"VanaCore: couldn't keep the new key in " + trust::keys_file(options.dir) + L".",
+                out::say(stderr, L"Tsunagi: couldn't keep the new key in " + trust::keys_file(options.dir) + L".",
                          out::kRed);
             return true;
         }
     }
     message = L"The login server's key isn't the one on record, so nothing was sent to it. If the server has a new key, "
-              L"start VanaCore with --fingerprint " + ascii(presented) + L" (or set [server] fingerprint=), or take the "
+              L"start Tsunagi with --fingerprint " + ascii(presented) + L" (or set [server] fingerprint=), or take the "
               L"server's line out of " + trust::keys_file(options.dir) + L".";
     return false;
 }
@@ -150,7 +150,7 @@ void keep_trust(const Options& options, const Request& asked, const Result& resu
         return;
     if (!trust::keep_token(options.dir, record_name(options), asked.user, result.trust_token, result.trust_expires,
                            result.server_key)) {
-        out::say(stderr, L"VanaCore: couldn't keep this computer's trust token (login\\trust.ini).", out::kRed);
+        out::say(stderr, L"Tsunagi: couldn't keep this computer's trust token (login\\trust.ini).", out::kRed);
         return;
     }
     const long long now = static_cast<long long>(std::time(nullptr));
@@ -201,7 +201,7 @@ End log_in_asking(Options& options, Request& asked, Result& result)
     }
     if (result.outcome == Outcome::Refused && asked.otp.empty() &&
         (result.code == Code::Wrong || result.code == Code::TrustRefused) && !prompt::interactive())
-        result.message += L" If the account has a one-time password, start VanaCore with --otp <code>.";
+        result.message += L" If the account has a one-time password, start Tsunagi with --otp <code>.";
     return end_of(result);
 }
 
@@ -415,7 +415,7 @@ End log_in(Options& options, Result& result)
 {
     if (options.user.empty() || (options.password.empty() && options.login_token.empty())) {
         if (!prompt::interactive()) {
-            result.message = L"no username or password to log in with. Start VanaCore from the launcher, or set [server] "
+            result.message = L"no username or password to log in with. Start Tsunagi from the launcher, or set [server] "
                              L"user= and password= in vanacore.ini.";
             return End::Refused;
         }

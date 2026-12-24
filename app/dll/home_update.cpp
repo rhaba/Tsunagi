@@ -39,14 +39,14 @@ namespace {
 
 constexpr wchar_t kLatest[] = L"https://api.github.com/repos/" VCAPP_GITHUB_REPO L"/releases/latest";
 constexpr wchar_t kTag[] = L"https://api.github.com/repos/" VCAPP_GITHUB_REPO L"/releases/tags/v"; // + the version picked
-constexpr char kSetup[] = "VanaCoreInstaller.exe";
+constexpr char kSetup[] = "TsunagiInstaller.exe";
 constexpr std::size_t kMostJson = 4u << 20, kMostSetup = 512u << 20;
 constexpr std::uint32_t kUpdateColour = 0xF3DE9C; // the bar's line: the head's light yellow
 constexpr DWORD kMostInstall = 5 * 60 * 1000;     // ms the installer has
 
 const wchar_t* agent()
 {
-    return L"VanaCoreApp/" L"" VCAPP_DLL_VERSION_STR;
+    return L"TsunagiApp/" L"" VCAPP_DLL_VERSION_STR;
 }
 
 // "0.9.11" (a leading v allowed) into its three numbers; false when it isn't one
@@ -115,7 +115,7 @@ void log_line(const std::wstring& dir, const std::wstring& message)
 {
     vanacore::LogFile file;
     file.open(dir);
-    file.write(L"VanaCore App: " + message);
+    file.write(L"Tsunagi App: " + message);
     file.close();
 }
 
@@ -229,7 +229,7 @@ bool version_newer(const std::wstring& a, const std::wstring& b)
 // (LuaCore.dll, error 5, in a PlayOnline left running).
 bool vanacore_in_use(const std::wstring& dir)
 {
-    for (const wchar_t* f : {L"\\VanaCore.exe", L"\\VanaCore.Core.dll", L"\\LuaCore.dll"}) {
+    for (const wchar_t* f : {L"\\Tsunagi.exe", L"\\VanaCore.Core.dll", L"\\LuaCore.dll"}) {
         const HANDLE h = CreateFileW((dir + f).c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (h != INVALID_HANDLE_VALUE)
             CloseHandle(h);
@@ -243,7 +243,7 @@ bool vanacore_in_use(const std::wstring& dir)
 void Home::check_update()
 {
     // last update's moved-aside exe (the DLL's .old stays: VanaCoreApp.exe goes back to it when a new DLL won't load)
-    DeleteFileW((dir_ + L"\\VanaCoreApp.exe.old").c_str());
+    DeleteFileW((dir_ + L"\\TsunagiApp.exe.old").c_str());
     start_updates(updates_vanacore());
 }
 
@@ -361,8 +361,8 @@ void Home::update_vanacore(const std::shared_ptr<Update>& state, bool fresh, con
         return set(Update::kNone); // (a release without its installer yet: next start)
     const std::wstring version = tag.substr(tag[0] == L'v' ? 1 : 0);
     if (vanacore_in_use(dir))
-        return set(Update::kFailed, picked.empty() ? L"VanaCore " + version + L" is out: close the game and open this again to update"
-                                                   : L"VanaCore " + version + L" is picked: close the game and open this again to change to it");
+        return set(Update::kFailed, picked.empty() ? L"Tsunagi " + version + L" is out: close the game and open this again to update"
+                                                   : L"Tsunagi " + version + L" is picked: close the game and open this again to change to it");
     set(Update::kDownloading, {}, version);
     std::string data;
     int shown = -1;
@@ -376,36 +376,36 @@ void Home::update_vanacore(const std::shared_ptr<Update>& state, bool fresh, con
         return IsWindow(window) != FALSE; // (the app closed: stop)
     });
     if (!got)
-        return set(Update::kFailed, L"Couldn't download VanaCore " + version);
+        return set(Update::kFailed, L"Couldn't download Tsunagi " + version);
     set(Update::kInstalling); // (saved and its signature checked first: the marquee for that too, not a bar short of full)
     wchar_t temp[MAX_PATH] = {};
     GetTempPathW(MAX_PATH, temp);
-    const std::wstring folder = std::wstring(temp) + L"VanaCore", setup = folder + L"\\VanaCoreInstaller-" + version + L".exe";
+    const std::wstring folder = std::wstring(temp) + L"Tsunagi", setup = folder + L"\\TsunagiInstaller-" + version + L".exe";
     CreateDirectoryW(folder.c_str(), nullptr);
     if (!net::write_file(setup, data))
-        return set(Update::kFailed, L"Couldn't save VanaCore " + version + L"'s installer");
+        return set(Update::kFailed, L"Couldn't save Tsunagi " + version + L"'s installer");
     data.clear();
     data.shrink_to_fit();
     // signed, and by whoever signed this app (an unsigned app, a developer's: any valid signature)
-    const std::wstring mine = net::signer_of(dir + L"\\VanaCoreApp.exe");
+    const std::wstring mine = net::signer_of(dir + L"\\TsunagiApp.exe");
     if (!net::signature_valid(setup) || (!mine.empty() && net::signer_of(setup) != mine)) {
         DeleteFileW(setup.c_str());
-        return set(Update::kFailed, L"VanaCore " + version + L"'s installer isn't signed as it should be");
+        return set(Update::kFailed, L"Tsunagi " + version + L"'s installer isn't signed as it should be");
     }
     // this app's own files moved aside for the installer's (back again when it fails and left none)
-    static const wchar_t* const kOwn[] = {L"\\VanaCoreApp.exe", L"\\VanaCoreApp.dll"};
+    static const wchar_t* const kOwn[] = {L"\\TsunagiApp.exe", L"\\TsunagiApp.dll"};
     for (const wchar_t* f : kOwn)
         MoveFileExW((dir + f).c_str(), (dir + f + L".old").c_str(), MOVEFILE_REPLACE_EXISTING);
     const long code = run_setup(setup, dir);
     // the two back over the installer's when this app is newer than the one it carries (an older version picked brings the
     // App of its day), and always for an unsigned app, a developer's build
-    const bool keep_own = mine.empty() || version_newer(product_version(dir + L"\\VanaCoreApp.dll.old"), product_version(dir + L"\\VanaCoreApp.dll"));
+    const bool keep_own = mine.empty() || version_newer(product_version(dir + L"\\TsunagiApp.dll.old"), product_version(dir + L"\\TsunagiApp.dll"));
     for (const wchar_t* f : kOwn)
         if (keep_own || !exists(dir + f))
             MoveFileExW((dir + f + L".old").c_str(), (dir + f).c_str(), MOVEFILE_REPLACE_EXISTING);
     DeleteFileW(setup.c_str());
     if (code != 0) {
-        set(Update::kFailed, L"Couldn't install VanaCore " + version + L" (" + std::to_wstring(code) + L")");
+        set(Update::kFailed, L"Couldn't install Tsunagi " + version + L" (" + std::to_wstring(code) + L")");
         log_line(dir, L"the installer stopped with code " + std::to_wstring(code) + L": " + setup_code(code) + L". Its log: " +
                           setup_log(setup));
         for (const std::wstring& line : setup_failure(setup_log(setup)))
@@ -425,9 +425,9 @@ bool Home::draw_update(float x, float w, float bottom, float& mid)
     {
         std::lock_guard<std::mutex> lock(update_->mutex);
         stage = update_->stage;
-        line = stage == Update::kChecking      ? (update_->fresh ? L"Getting VanaCore\x2026" : L"Checking for updates\x2026")
-               : stage == Update::kDownloading ? L"Downloading VanaCore " + update_->version + L"\x2026"
-               : stage == Update::kInstalling  ? L"Installing VanaCore " + update_->version + L"\x2026"
+        line = stage == Update::kChecking      ? (update_->fresh ? L"Getting Tsunagi\x2026" : L"Checking for updates\x2026")
+               : stage == Update::kDownloading ? L"Downloading Tsunagi " + update_->version + L"\x2026"
+               : stage == Update::kInstalling  ? L"Installing Tsunagi " + update_->version + L"\x2026"
                                                : update_->note;
     }
     bool busy = stage == Update::kChecking || stage == Update::kDownloading || stage == Update::kInstalling;
@@ -486,8 +486,8 @@ void Home::updated()
         fresh = update_->fresh;
     }
     reload_version();
-    if (fresh && exists(dir_ + L"\\VanaCore.exe")) {
-        game_ = dir_ + L"\\VanaCore.exe";
+    if (fresh && exists(dir_ + L"\\Tsunagi.exe")) {
+        game_ = dir_ + L"\\Tsunagi.exe";
         vanacore::folders::make(dir_, [](const std::wstring&) {});
     }
 }

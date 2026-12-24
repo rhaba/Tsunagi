@@ -132,7 +132,7 @@ void describe(const Settings& settings, bool kept, wchar_t (&state)[512])
                                 : kept           ? L"over everything, the names too"
                                                  : L"over everything but the names";
     if (settings.sharp)
-        _snwprintf_s(state, _TRUNCATE, L"VanaCore's text, %ls%ls%ls; critical hits %ls; %ls%ls", settings.family.c_str(),
+        _snwprintf_s(state, _TRUNCATE, L"Tsunagi's text, %ls%ls%ls; critical hits %ls; %ls%ls", settings.family.c_str(),
                    settings.bold ? L" bold" : L"", settings.italic ? L" italic" : L"", crits, over, extras);
     else
         _snwprintf_s(state, _TRUNCATE, L"the game's glyphs; critical hits %ls; %ls%ls", crits, over, extras);

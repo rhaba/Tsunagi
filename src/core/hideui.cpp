@@ -299,7 +299,7 @@ void reload(const wchar_t* ini)
     g_key = binds::key_code(name);
     if (g_key == 0) {
         g_key = VK_F11;
-        log::write(L"Hide UI: [ui] hide.key=%ls isn't a key VanaCore knows (f11, scrolllock, numpad0, ...); F11", text);
+        log::write(L"Hide UI: [ui] hide.key=%ls isn't a key Tsunagi knows (f11, scrolllock, numpad0, ...); F11", text);
         return;
     }
     log::write(L"Hide UI: %ls hides the game's interface and shows it again ([ui] hide.key)", text);

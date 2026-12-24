@@ -65,7 +65,7 @@ bool held_minute(double& minute)
         const std::uintptr_t timer = scan::find(game, kTimer);
         const std::uintptr_t set = scan::find(game, kSet);
         if (timer == 0 || set == 0) {
-            log::write(L"Vana'diel clock: the game's own wasn't found in FFXiMain.dll: VanaCore's sun keeps the server's hour in "
+            log::write(L"Vana'diel clock: the game's own wasn't found in FFXiMain.dll: Tsunagi's sun keeps the server's hour in "
                        L"cutscenes and under the free camera's Time");
             return false;
         }

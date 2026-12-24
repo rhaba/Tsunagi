@@ -283,7 +283,7 @@ bool ui_has_mouse()
     g_was_down = down;
     const bool has = down ? g_press_on_ui : over;
     if (has)
-        once(g_logged_ui_mouse, L"the mouse over VanaCore's windows doesn't reach the game (DirectInput)");
+        once(g_logged_ui_mouse, L"the mouse over Tsunagi's windows doesn't reach the game (DirectInput)");
     return has;
 }
 
@@ -772,7 +772,7 @@ HRESULT get_device_data_kept(IDirectInputDevice8A* device, DWORD object_size, LP
             if ((state & 0x80) != 0) {
                 if ((flags & DIGDD_PEEK) == 0)
                     menulog::key(*reinterpret_cast<const DWORD*>(bytes + i * object_size), true,
-                                 "an ImGui window that has the keyboard (VanaCore's or an addon's)");
+                                 "an ImGui window that has the keyboard (Tsunagi's or an addon's)");
                 continue;
             }
             if (kept != i)
@@ -790,7 +790,7 @@ HRESULT get_device_data_kept(IDirectInputDevice8A* device, DWORD object_size, LP
             const auto* event = reinterpret_cast<const DWORD*>(bytes + i * object_size);
             const bool down = (event[1] & 0x80) != 0;
             const bool bound = event[0] < 256 && (g_hidden_keys[event[0]] || (down && hide[event[0]]));
-            menulog::key(event[0], down, bound ? "a key bind (VanaCore keeps its key from the game)" : nullptr);
+            menulog::key(event[0], down, bound ? "a key bind (Tsunagi keeps its key from the game)" : nullptr);
         }
     }
     if (keys && *count != 0)
@@ -847,7 +847,7 @@ HRESULT STDMETHODCALLTYPE create_device(IDirectInput8A* self, REFGUID guid, LPDI
             mouse = SUCCEEDED((*device)->GetCapabilities(&caps)) && GET_DIDEVICE_TYPE(caps.dwDevType) == DI8DEVTYPE_MOUSE;
         }
         if (mouse) {
-            once(g_logged_di_mouse, L"the game made a DirectInput mouse; over VanaCore's windows it reads no buttons");
+            once(g_logged_di_mouse, L"the game made a DirectInput mouse; over Tsunagi's windows it reads no buttons");
             g_mouse = *device;
             imports::hook_vtable(*device, kGetDeviceState, &get_device_state, g_get_device_state);
             imports::hook_vtable(*device, kGetDeviceData, &get_device_data, g_get_device_data);
@@ -1238,7 +1238,7 @@ HHOOK WINAPI set_windows_hook(int type, HOOKPROC proc, HINSTANCE module, DWORD t
                                        L"0, or Wine's default)");
         return slot.handle;
     }
-    once(g_logged_no_slot, L"the game installed more keyboard hooks than VanaCore wraps; the Windows keys may stay blocked");
+    once(g_logged_no_slot, L"the game installed more keyboard hooks than Tsunagi wraps; the Windows keys may stay blocked");
     return g_set_windows_hook(type, proc, module, thread);
 }
 

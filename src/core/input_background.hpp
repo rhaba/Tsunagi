@@ -107,7 +107,7 @@ const InactiveSwitch& inactive_switch()
         if (result == 1)
             found = read;
         else
-            log::write(L"Input: this client's gamepad \"works while inactive\" switch isn't where VanaCore knows it; the game "
+            log::write(L"Input: this client's gamepad \"works while inactive\" switch isn't where Tsunagi knows it; the game "
                        L"alone keeps its controllers from working in the background");
         state.store(result, std::memory_order_release);
     }

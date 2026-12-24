@@ -98,7 +98,6 @@
 #include "itemrarity.hpp"
 #include "itemslot.hpp"
 #include "log.hpp"
-#include "mcp.hpp"
 #include "helpbar.hpp"
 #include "targetwin.hpp"
 #include "mapwin.hpp"
@@ -757,7 +756,7 @@ void load_icons()
     g_big_icon = load(GetSystemMetrics(SM_CXICON));
     g_small_icon = load(GetSystemMetrics(SM_CXSMICON));
     if (g_big_icon == nullptr && g_small_icon == nullptr)
-        log::write(L"Overlay: couldn't load VanaCore's icon (error %lu); the window keeps the game's", GetLastError());
+        log::write(L"Overlay: couldn't load Tsunagi's icon (error %lu); the window keeps the game's", GetLastError());
 }
 
 void set_icon(HWND window)
@@ -1167,7 +1166,6 @@ HRESULT __stdcall present(void* device, const RECT* source, const RECT* dest, HW
     }
     entityhp::on_frame(); // the party's health sampled, for the addons' and plugins' maximum HP (before their frames)
     maxhp::on_frame();    // the server's answers to max HP requests reach their callbacks (maxhp_ask.hpp)
-    mcp::on_frame(); // what the MCP server's tools asked of the game's thread
     title_and_screenshots();
     game_features();
     begin_gui_frame(device, desc); // addons and plugins draw with ImGui in their Present events (it's open already when
@@ -1454,7 +1452,7 @@ void on_game_loaded(HMODULE module)
         log::write(L"FFXiMain.dll loaded, but its Direct3DCreate8 import could not be hooked: no title or overlay");
     const bool class_icon = imports::hook(module, "USER32.dll", "RegisterClassA", &register_class, g_register_class);
     if (!imports::hook(module, "USER32.dll", "ShowWindow", &show_window, g_show_window) || !class_icon)
-        log::write(L"Overlay: the game's window can't have VanaCore's icon before it's shown; it has it with the device");
+        log::write(L"Overlay: the game's window can't have Tsunagi's icon before it's shown; it has it with the device");
 }
 
 } // namespace

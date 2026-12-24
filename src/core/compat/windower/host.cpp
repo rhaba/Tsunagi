@@ -82,7 +82,7 @@ using plugin_fault::guarded;
 
 void say_error(const std::string& text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + chat::colour(chat::kError, text), "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + chat::colour(chat::kError, text), "Tsunagi");
 }
 
 // Calls into `plugin` (as the plugin being called), guarded: a fault disables it.
@@ -764,7 +764,7 @@ bool load(const std::string& display, const std::string& path, std::string& erro
     if (p.interface_version != abi::kInterfaceVersion && !legacy) {
         free_module();
         char text[160];
-        sprintf_s(text, "it's built for Windower plugin interface 0x%08X; VanaCore hosts 0x%08X (Windower 4) and 0x0004xxxx (Windower 3)",
+        sprintf_s(text, "it's built for Windower plugin interface 0x%08X; Tsunagi hosts 0x%08X (Windower 4) and 0x0004xxxx (Windower 3)",
                   p.interface_version, abi::kInterfaceVersion);
         error = text;
         return false;

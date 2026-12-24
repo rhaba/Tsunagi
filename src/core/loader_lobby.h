@@ -47,7 +47,7 @@ void lobby_key_check(const tls::Client& server, std::uint16_t port)
     static std::atomic<bool> said{false};
     if (!said.exchange(true))
         write_console_line(GetStdHandle(STD_ERROR_HANDLE),
-                           L"VanaCore: Note: this server's certificates don't all match (a server setup detail). "
+                           L"Tsunagi: Note: this server's certificates don't all match (a server setup detail). "
                            L"Nothing for you to do: the game carries on as normal.",
                            kConsoleYellow);
 }

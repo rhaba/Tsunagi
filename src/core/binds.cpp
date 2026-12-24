@@ -210,7 +210,7 @@ bool parse_key(const std::string& text, Bind& out)
 
 void say(const std::string& text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + text, "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + text, "Tsunagi");
 }
 
 void say_error(const std::string& text)
@@ -294,7 +294,7 @@ void bind(std::string_view line, size_t at)
         return;
     }
     if (!parse_key(word, bind)) {
-        say_error("/bind: \"" + word + "\" isn't a key VanaCore knows (f1, a, 1, numpad1, up, insert, mbutton, wheelup, ...)");
+        say_error("/bind: \"" + word + "\" isn't a key Tsunagi knows (f1, a, 1, numpad1, up, insert, mbutton, wheelup, ...)");
         return;
     }
     // Windower's "bind <key> [down|up] <command>" (bind f9 up gs c x): a flag after the key when a command follows it
@@ -589,7 +589,7 @@ bool set(const std::string& spec, bool up, const std::string& command, std::stri
 {
     Bind bind;
     if (!parse_key(spec, bind)) {
-        error = "\"" + spec + "\" isn't a key VanaCore knows (f1, a, 1, numpad1, up, insert, mbutton, wheelup, ...)";
+        error = "\"" + spec + "\" isn't a key Tsunagi knows (f1, a, 1, numpad1, up, insert, mbutton, wheelup, ...)";
         return false;
     }
     bind.up = up;

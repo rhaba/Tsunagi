@@ -215,7 +215,7 @@ const char* code_of(DWORD error)
     }
 }
 
-std::wstring g_agent = L"VanaCore";
+std::wstring g_agent = L"Tsunagi";
 std::mutex g_agent_lock;
 
 // The one session every request goes through (its connections are kept alive between requests), made when the first is.

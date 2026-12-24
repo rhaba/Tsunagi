@@ -686,7 +686,7 @@ const ImGuiWindow* popup_root(const ImGuiWindow* window)
 bool own_window(const ImGuiWindow* window)
 {
     const std::string_view name = popup_root(window)->Name;
-    if (name.rfind("VanaCore", 0) == 0)
+    if (name.rfind("Tsunagi", 0) == 0)
         return true;
     for (std::size_t at = name.find("##vana"); at != std::string_view::npos; at = name.find("##vana", at + 1)) {
         const std::size_t after = at + 6;

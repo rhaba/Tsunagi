@@ -981,7 +981,7 @@ LSTATUS open_stand_in(HKEY parent, LPCSTR subkey, REGSAM access, PHKEY result, L
         first = g_stand_in_logged.insert(stand_in).second;
     }
     if (first && !place->stand_in)
-        log::write(L"Registry: %ls is VanaCore's stand-in, HKCU\\%ls%ls", path.c_str(), stand_in.c_str(),
+        log::write(L"Registry: %ls is Tsunagi's stand-in, HKCU\\%ls%ls", path.c_str(), stand_in.c_str(),
                    created == REG_CREATED_NEW_KEY ? L" (made now)" : L"");
     return ERROR_SUCCESS;
 }
@@ -1066,7 +1066,7 @@ LSTATUS APIENTRY query_value(HKEY key, LPCSTR name, LPDWORD reserved, LPDWORD ty
             if (!g_mode_logged.exchange(true))
                 log::write(L"Game setting 0034 = %lu (window mode %d, %ls%ls)", served, mode, kNames[mode],
                            mode >= 2 || served != static_cast<DWORD>(mode)
-                               ? L": the game makes a window, VanaCore makes it borderless" : L"");
+                               ? L": the game makes a window, Tsunagi makes it borderless" : L"");
             return serve(value, reserved, type, data, size);
         }
     }
@@ -1424,12 +1424,12 @@ void install(const wchar_t* ini)
     bool via_import = false, via_export = false;
     check_hooks(via_import, via_export);
     log::write(L"Hooked the registry calls: [ffxi] and [ffxi.registry] apply to every DLL in the game process (each "
-               L"DLL's import table%ls, and %d of 5 in advapi32's); a call through a DLL's import table %ls VanaCore, "
+               L"DLL's import table%ls, and %d of 5 in advapi32's); a call through a DLL's import table %ls Tsunagi, "
                L"one through advapi32's export %ls",
                modules ? L"" : L": could not watch DLLs load, so those loaded already", advapi32 ? g_advapi32_hooked : 0,
                via_import ? L"reaches" : L"MISSES", via_export ? L"reaches" : L"misses");
     if (!via_import)
-        log::write(L"Registry: the game's own registry calls may not reach VanaCore: [ffxi] and [ffxi.registry] may be "
+        log::write(L"Registry: the game's own registry calls may not reach Tsunagi: [ffxi] and [ffxi.registry] may be "
                    L"ignored, and FFXI may not find its install folder");
 }
 

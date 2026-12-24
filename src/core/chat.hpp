@@ -14,7 +14,7 @@ inline constexpr int kDefaultMode = 1;
 // FFXI's inline text colours: "\x1E" and a colour number colour the text after them.
 std::string colour(int code, std::string_view text);
 // "[VanaCore] " in the colours addons use for their own name.
-std::string header(std::string_view name = "VanaCore");
+std::string header(std::string_view name = "Tsunagi");
 inline constexpr int kError = 68;   // red
 inline constexpr int kSuccess = 2;  // green
 inline constexpr int kWarning = 104; // yellow
@@ -55,7 +55,7 @@ void write(int mode, std::string_view text, std::string_view source = "Chat");
 // A line for the player alone: "[VanaCore] text" in the default colour, added to their own chat log (what /echo does).
 // It's never sent to the server, a party or another player, and it isn't run as a command, so no addon's command event
 // sees it either. What VanaCore tells the player itself (/vana debug, /vana abtest) goes through this, never /say.
-void echo(std::string_view text, std::string_view source = "VanaCore");
+void echo(std::string_view text, std::string_view source = "Tsunagi");
 
 // Runs `line` as if it were typed (mode 1), on the next frame. As injected (a script's, an addon's), unless `mode` has
 // kTyped: then as typed into the chat line (the console's command line, a typed //lua), as the player's own.

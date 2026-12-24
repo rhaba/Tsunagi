@@ -270,7 +270,7 @@ void opened(const wchar_t* path, HANDLE handle, bool game)
         ++g_timeline.files;
         g_timeline.bytes += size.QuadPart;
         note("open %s (%lld bytes)%s", utf8(path).c_str(), static_cast<long long>(size.QuadPart),
-             game ? "" : " (VanaCore)");
+             game ? "" : " (Tsunagi)");
     }
     if (game) {
         const std::string file = data_file(path);

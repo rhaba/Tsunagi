@@ -4,7 +4,7 @@ The most requested one: the game's chat windows (the main log and the second log
 arrives. The game keeps every line, and addons still see each one through their `text_in` event, so a chat addon can
 show them its own way.
 
-This is the same trick VanaCore already uses for fancychat: each frame, the chat windows are told they have no lines to
+This is the same trick Tsunagi already uses for fancychat: each frame, the chat windows are told they have no lines to
 show, so they never open. Nothing flickers or bounces when a line comes in or the chat line opens.
 
 ## 1. Make the folder
@@ -28,7 +28,7 @@ vana.events.on('load', function ()
 end)
 ```
 
-That's the whole addon. You don't need an `unload` handler: when hidechat unloads, VanaCore lets the chat log open
+That's the whole addon. You don't need an `unload` handler: when hidechat unloads, Tsunagi lets the chat log open
 again.
 
 ## 3. Say what it changes: `README.md`

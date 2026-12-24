@@ -1516,7 +1516,7 @@ static UINT node_marks(const D3D12_AUTO_BREADCRUMB_NODE1* node)
 
 static int node_ours(const D3D12_AUTO_BREADCRUMB_NODE1* node)
 {
-    return node->pCommandListDebugNameW && !wcscmp(node->pCommandListDebugNameW, L"VanaCore's frame");
+    return node->pCommandListDebugNameW && !wcscmp(node->pCommandListDebugNameW, L"Tsunagi's frame");
 }
 
 /* How many lists of ours were sent after the last one DRED holds. The loss is found at Present, so the lists sent
@@ -1678,9 +1678,9 @@ int vanacore_gfx_dred_notes_test(void (*out)(const char* line), int after)
     UINT d7 = 4, dx = 0, d8 = 0;
     D3D12_AUTO_BREADCRUMB_NODE1 n8, nx, n7;
     memset(&n8, 0, sizeof n8), memset(&nx, 0, sizeof nx), memset(&n7, 0, sizeof n7);
-    n7.pCommandListDebugNameW = n8.pCommandListDebugNameW = L"VanaCore's frame";
+    n7.pCommandListDebugNameW = n8.pCommandListDebugNameW = L"Tsunagi's frame";
     nx.pCommandListDebugNameW = L"Internal DXGI CommandList";
-    n7.pCommandQueueDebugNameW = nx.pCommandQueueDebugNameW = n8.pCommandQueueDebugNameW = L"VanaCore";
+    n7.pCommandQueueDebugNameW = nx.pCommandQueueDebugNameW = n8.pCommandQueueDebugNameW = L"Tsunagi";
     n7.BreadcrumbCount = 8, n7.pLastBreadcrumbValue = &d7, n7.pCommandHistory = h7, n7.pNext = &nx;
     nx.BreadcrumbCount = 1, nx.pLastBreadcrumbValue = &dx, nx.pCommandHistory = hx, nx.pNext = &n8;
     n8.BreadcrumbCount = 4, n8.pLastBreadcrumbValue = &d8, n8.pCommandHistory = h8;
@@ -4886,7 +4886,7 @@ static void present_draw(D3D12_CPU_DESCRIPTOR_HANDLE rtv, uint32_t w, uint32_t h
         bind[0] = (uint32_t)layer->srv;
         ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(l, ROOT_BIND, 16, bind, 0);
         set_pso(g_present_layer_pso);
-        dred_draw(l, "VanaCore's interface layer onto the window", 3);
+        dred_draw(l, "Tsunagi's interface layer onto the window", 3);
         ID3D12GraphicsCommandList_DrawInstanced(l, 3, 1, 0, 0);
     }
 #endif
@@ -4963,9 +4963,9 @@ static const char FX_HLSL_1[] =
     "  float4 sunsh;  // view space, toward the light the shadows fall from: the sun, or held over the horizon (sun_dusk)\n"
     "  float4 aoq;    // the occlusion's samples a pixel this frame; 1 for hard shadow edges (sun_soft 0); the depth's step;\n"
     "                 // 1 where the occlusion's pattern is held still, 2 where DLSS or FSR gathers the frames (the sun's too)\n"
-    "  float4 glow;   // VanaCore's glow: its tint (rgb), and alpha times how strong\n"
+    "  float4 glow;   // Tsunagi's glow: its tint (rgb), and alpha times how strong\n"
     "  float4 glow2;  // the input's level the pass reads, the blur's step in its texels, 1 to premultiply\n"
-    "  float4 zlc;    // VanaCore's zone lines: how many, how far they're drawn to, the line's height, their size\n"
+    "  float4 zlc;    // Tsunagi's zone lines: how many, how far they're drawn to, the line's height, their size\n"
     "  float4 zlcol;  // ... their colour, and how strongly\n"
     "  float4 zlp;    // ... their style (0 fill, 1 line, 2 dots, 3 stars), 1 for a glow, the time in seconds, how far their ends fade\n"
     "  float4 zl[64]; // ... each four: its centre in view space, then its axes (the second the world's up), w half its size along each\n"
@@ -4979,7 +4979,7 @@ static const char FX_HLSL_1[] =
     "  float4 post3;  // the grade's zones: midtones, whites, light tint, soft highlights\n"
     "  float4 clar;   // clarity: strength\n"
     "  float4 bounce; // bounce light's layer: its width and height (its own size, smaller than the occlusion's); w the reflections' lift (refl_lift)\n"
-    "  float4 elight; // VanaCore's light from the effects: strength, reach (world units), threshold, most gain\n"
+    "  float4 elight; // Tsunagi's light from the effects: strength, reach (world units), threshold, most gain\n"
     "  float4 elight2; // ... its first level's reach in scene pixels; y the reflections' fake bump (refl_bump); z how much of the lanterns' light is left out, w the dimmed effects' (el_run)\n"
     "  float4 elight3; // the characters' effects (spells, abilities): x their own strength (elight_actor), y 1 while any was drawn this frame; z 1 laid onto DLSS's output (fx_elc); w 1 while DLSS 5 has effects to leave out of its lights (fx_dlssg)\n"
     "  float4 aor;    // z: the shadows' rings (sun_rings) 1 on, w how far apart they are (world units); x how much of Stone Relief's depth takes no reflection (pom_refl); y how far from the camera a floor reflects in full (refl_range, 0 any; it fades out over a fifth more)\n"
@@ -4989,7 +4989,7 @@ static const char FX_HLSL_1[] =
     "  float4 aoc2;   // x how far the occlusion is smoothed across a character's own surface (ao_soft_chars, world units each way); y 1 on\n"
     "                 // fx_blur's second use, that smoothing alone, after the temporal pass; z the sun's parts turned off (sun_gate's SG_*\n"
     "                 // under 256: fx_ao, sun_map); w the zone's curved surfaces' target's heap slot + 1, 0 none (LIFT_AT)\n"
-    "  float4 spc;    // VanaCore's sparkles: how many places, their time in seconds (at their speed), their size, how many to a square unit\n"
+    "  float4 spc;    // Tsunagi's sparkles: how many places, their time in seconds (at their speed), their size, how many to a square unit\n"
     "  float4 spx;    // ... the world's x axis in view space\n"
     "  float4 spz;    // ... the world's other ground axis in view space\n"
     "  float4 spp;    // ... 1 for each the scene's colour where it was born (input 0), the time in seconds (their twinkle); z 1 where\n"
@@ -5000,7 +5000,7 @@ static const char FX_HLSL_1[] =
     "                 // grade's hue in radians (hue_turn)\n"
     "  float4 plight; // the player's light (player_light): their feet in view space, w the pool's radius (0: none)\n"
     "  float4 plight2; // ... its colour times its gain (0 by day), w the share of the light taken off round it (by day)\n"
-    "  float4 gmc;    // VanaCore's rings of light on the ground (vanacore_gfx_set_ground_marks): how many, the time in seconds\n"
+    "  float4 gmc;    // Tsunagi's rings of light on the ground (vanacore_gfx_set_ground_marks): how many, the time in seconds\n"
     "  float4 gmx;    // ... the world's x axis in view space\n"
     "  float4 gmz;    // ... the world's other ground axis in view space\n"
     "  float4 gm[64]; // ... each four: its centre in view space, w its radius; its colour, w how strongly; its shape (1 a\n"
@@ -5010,7 +5010,7 @@ static const char FX_HLSL_1[] =
     "  float4x4 lmatm; // the middle cascade (sun_mid, input 7): view space to its map\n"
     "  float4 smapm;  // its texel in world units, depth bias, penumbra, slope\n"
     "  float4 smapm2; // its depth units, 1 when it is there; z where the sharp map's fade starts (sun_handoff)\n"
-    "  float4 toon4;  // the lines on VanaCore's grass (toon3.z): share of toon.x (0 none), width, threshold, fade\n"
+    "  float4 toon4;  // the lines on Tsunagi's grass (toon3.z): share of toon.x (0 none), width, threshold, fade\n"
     "  float4 rtx;    // the ray-traced reflections: x the blur's radius in texels of their layer (0 none), y 1 with them traced; in fx_zlate the effects' level's plane\n"
     "  float4 rbf;    // the floor's relief by distance (refl_bump_near): the player's feet in view space, w how far from them it is whole (0: everywhere)\n"
     "  float4 lpos[76];  // the point lights (gfx_d3d12_lamp_hlsl.h): where each is in view space, w how far it reaches (0: off)\n"
@@ -8071,7 +8071,7 @@ static const char* fx_words(const char* entry)
         { "fx_depthup", "Interface depth" },
         { "fx_namez", "Names in frame generation's frames" },
         { "fx_skycol", "Sky colour" },
-        { "sky_ps", "VanaCore's sky" },
+        { "sky_ps", "Tsunagi's sky" },
         { "occl_test", "Occlusion test" },
     };
     for (size_t i = 0; i < sizeof WORDS / sizeof WORDS[0]; ++i)
@@ -8929,7 +8929,7 @@ static void fx_build(void)
         fprintf(stderr, "[recomp] gfx: the sky's colour for the fog didn't compile; the fog keeps the zone's colour\n");
     FX_AT(fx_words("sky_ps")); /* before the scene target's pipelines, which take its own */
     if (ok && !g_fx.truesky)
-        fprintf(stderr, "[recomp] gfx: VanaCore's sky didn't compile; the game's sky stays\n");
+        fprintf(stderr, "[recomp] gfx: Tsunagi's sky didn't compile; the game's sky stays\n");
     if (ok)
         sky_build();
     InterlockedIncrement(&g_fx.step);
@@ -9081,7 +9081,7 @@ static int show_init(void)
         return g_show.list = NULL, 0;
     ID3D12GraphicsCommandList_Close(g_show.list);
     if (g_dred)
-        ID3D12GraphicsCommandList_SetName(g_show.list, L"VanaCore's present");
+        ID3D12GraphicsCommandList_SetName(g_show.list, L"Tsunagi's present");
     return 1;
 }
 
@@ -9739,9 +9739,9 @@ static const char* fx_name(ID3D12PipelineState* p)
         if (p == g_fx.by_fmt[i].rcas)
             return "fx_rcas (FSR 1's sharpening)";
         if (p == g_fx.by_fmt[i].sky)
-            return "sky_ps (VanaCore's sky, in place of the game's dome)";
+            return "sky_ps (Tsunagi's sky, in place of the game's dome)";
         if (p == g_fx.by_fmt[i].skyobj)
-            return "skyobj_ps (the game's sun and moon, less VanaCore's clouds)";
+            return "skyobj_ps (the game's sun and moon, less Tsunagi's clouds)";
     }
     if (p == g_fx.skycol_pso)
         return "fx_skycol";
@@ -14227,7 +14227,7 @@ static const char* helper_exit_text(char* out, size_t size)
         snprintf(out, size, "the helper crashed (0x%08lX)", (unsigned long)code);
     else
         snprintf(out, size, "the helper ended (exit code %lu%s)", (unsigned long)code,
-            gfx_dlss_custom() ? ", the custom .exe: is it built for this VanaCore version?" : code == 2 ? ", it couldn't use what the game shares with it: usually a dlss\\VanaCore.Dlss.exe from another update than VanaCore.Core.dll, see logs\\dlss.log" : "");
+            gfx_dlss_custom() ? ", the custom .exe: is it built for this Tsunagi version?" : code == 2 ? ", it couldn't use what the game shares with it: usually a dlss\\VanaCore.Dlss.exe from another update than VanaCore.Core.dll, see logs\\dlss.log" : "");
     return out;
 }
 
@@ -17470,7 +17470,7 @@ int gfx_shutdown(void)
         &g_fx.rl, &g_fx.rlb[0], &g_fx.rlb[1], &g_fx.cmask, &g_fx.amask[0], &g_fx.amask[1], &g_fx.gi, &g_fx.gic, &g_fx.lz[0], &g_fx.lz[1], &g_fx.lz[2], &g_fx.lz[3], &g_fx.glow[0], &g_fx.glow[1],
         &g_fx.glow_kept, &g_fx.glow_far, &g_fx.cl[0], &g_fx.cl[1], &g_fx.nrl[0], &g_fx.nrl[1], &g_fx.nrl[2], &g_fx.nrm[0], &g_fx.nrm[1], &g_fx.pp,
         &g_fx.up1[0], &g_fx.up1[1], &g_fx.sky[0], &g_fx.sky[1], &g_skymap[0], &g_skymap[1], &g_fx.meas, &g_fx.d0, &g_fx.d1,
-        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
+        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_alb, &g_gear_t, &g_gear_r[0], &g_gear_r[1], &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
     for (size_t i = 0; i < sizeof fx / sizeof fx[0]; ++i)
         fx_tex_drop(fx[i]);
     for (int s = 0; s < 2; ++s)
@@ -17669,10 +17669,10 @@ int gfx_init(void* window, int vsync)
     ID3D12GraphicsCommandList_Close(g_list);
     if (g_dred && g_queue && g_list) /* their names in the GPU crash data */
     {
-        ID3D12CommandQueue_SetName(g_queue, L"VanaCore");
-        ID3D12GraphicsCommandList_SetName(g_list, L"VanaCore's frame");
+        ID3D12CommandQueue_SetName(g_queue, L"Tsunagi");
+        ID3D12GraphicsCommandList_SetName(g_list, L"Tsunagi's frame");
         if (g_pqueue)
-            ID3D12CommandQueue_SetName(g_pqueue, L"VanaCore's present");
+            ID3D12CommandQueue_SetName(g_pqueue, L"Tsunagi's present");
     }
     ID3D12Device_CreateFence(g_dev, 0, D3D12_FENCE_FLAG_NONE, &IID_ID3D12Fence, (void**)&g_fence);
     g_fence_event = CreateEventA(NULL, FALSE, FALSE, NULL);

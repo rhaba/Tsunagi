@@ -2,7 +2,7 @@
 
 Addons can draw their own windows. What they couldn't do safely on their own is change the **game's own** interface:
 hide the party list because they draw their own, put a button in the game's Config menu, take over a menu item, move
-the Target window. VanaCore knows how to do each of those, so an addon asks VanaCore and VanaCore does it.
+the Target window. Tsunagi knows how to do each of those, so an addon asks Tsunagi and Tsunagi does it.
 
 > **Call it and it's done.** There's no file to write and nothing for the player to allow: `vana.gameui.hide('party_list')`
 > hides the party list. In return, **say in your addon's README what it changes in the game's interface**, so the
@@ -10,12 +10,12 @@ the Target window. VanaCore knows how to do each of those, so an addon asks Vana
 
 Two rules hold throughout:
 
-1. **VanaCore does the change**, through the hook it already has. Two addons never patch the same window.
+1. **Tsunagi does the change**, through the hook it already has. Two addons never patch the same window.
 2. **Everything is put back when the addon goes.** Unloaded, crashed or reloaded, the game's interface is as it was.
 
-An Ashita plugin asks for the same through VanaCore's plugin API: [plugins/README.md](../plugins/README.md).
+An Ashita plugin asks for the same through Tsunagi's plugin API: [plugins/README.md](../plugins/README.md).
 
-`vana.gameui` needs **VanaCore 0.8.0.27 or later**; on an older one it's `nil`. Hiding the party list and moving the
+`vana.gameui` needs **Tsunagi 0.8.0.27 or later**; on an older one it's `nil`. Hiding the party list and moving the
 Target window have been seen working in game (2026-10-21); the other elements are built and work the same way but
 haven't each been tried in game yet.
 
@@ -35,7 +35,7 @@ vana.gameui.replace(item, fn)                 -- fn() instead of the game's acti
 vana.gameui.restore(item)                     -- the item given back to the game
 vana.gameui.image(element, file[, options])   -- your picture in place of the game's -> true | false, 'held by X'
 vana.gameui.image(element)                    -- the game's own picture again
-vana.gameui.elements()                        -- what VanaCore can change: { { id, name, actions = { 'hide', ... } }, ... }
+vana.gameui.elements()                        -- what Tsunagi can change: { { id, name, actions = { 'hide', ... } }, ... }
 vana.gameui.hidden(element)                   -- who has it hidden: 'yunaui, other' (addons' and plugins' names) | nil
 vana.gameui.stats_dump()                      -- the Equipment window's stats, each step, into the log (/vana statsdump)
 vana.gameui.hide(window)                      -- any of the game's windows by its name ('configwi'): drawn into nothing
@@ -51,8 +51,8 @@ What a call returns:
 | Returns | Means |
 |---------|-------|
 | `true` | Done. |
-| `false, 'held by X'` | `move` and `replace` have one holder at a time, the first addon to ask. VanaCore keeps that one's, and when it lets go, the next in line gets it. Ask once; yours takes effect then. |
-| an error | An element VanaCore doesn't know, an action that element doesn't take, a label that isn't letters that fit the button (`vana.gameui.label_fits`), a colour that isn't one of the names or `#RRGGBB`. That's a bug for the author to fix, so it fails loudly. |
+| `false, 'held by X'` | `move` and `replace` have one holder at a time, the first addon to ask. Tsunagi keeps that one's, and when it lets go, the next in line gets it. Ask once; yours takes effect then. |
+| an error | An element Tsunagi doesn't know, an action that element doesn't take, a label that isn't letters that fit the button (`vana.gameui.label_fits`), a colour that isn't one of the names or `#RRGGBB`. That's a bug for the author to fix, so it fails loudly. |
 
 `hide` is shared: any number of addons can hide the same element, and it's shown again once none of them do. Hiding
 doesn't remove: a hidden window isn't drawn, but the game still has it, so targeting, menus and macros that use it work
@@ -109,7 +109,7 @@ Usually hidden together.
   (`vana.ui.screen`'s): its left, top, right and bottom, for drawing by it (a mark beside the target's name). `nil` while
   it isn't open (nothing targeted) or is hidden. It follows the window wherever it is (the player's move, yours, the HUD
   Manager's), so read it each frame you draw. Only `target_window` has a place to give: any other element is an error.
-  Needs **VanaCore 0.8.218 or later** (`vana.gameui.rect` is `nil` before).
+  Needs **Tsunagi 0.8.218 or later** (`vana.gameui.rect` is `nil` before).
 
 ### `target_arrow`
 
@@ -129,7 +129,7 @@ vana.gameui.image('target_arrow')                               -- the game's ar
   game's size); `x` and `y` move it from the game's anchor, the arrow's point, which is at the picture's bottom middle
   (`y = -4` lifts it 4 units); `color` tints it (`'#RRGGBB'`); `opacity` 0 to 1. Like `move`, one addon holds it at a
   time (`false, 'held by X'` for the next, whose picture takes over when the first lets go), and yours goes before the
-  player's own `[client] target.arrow.image`. The picture is drawn in VanaCore's interface pass, over the game's
+  player's own `[client] target.arrow.image`. The picture is drawn in Tsunagi's interface pass, over the game's
   windows, where the game had the arrow; a picture that can't be read is said in vanacore.log and nothing is drawn.
   The player's **Show the arrow over the target** off hides it, picture or not.
 
@@ -149,17 +149,17 @@ Nameplates), so those names aren't shown twice.
 
 ### `config_menu`
 
-The game's Config menu (Main Menu > Config). VanaCore's own buttons are already below the game's 13: VanaCore (purple),
+The game's Config menu (Main Menu > Config). Tsunagi's own buttons are already below the game's 13: Tsunagi (purple),
 then HUD. `vana.gameui.add('config_menu', label, fn[, colour])` puts yours after them;
 `fn()` runs, on the next frame, when the player chooses it.
 
 - **Label:** 1 to 10 characters, drawn letter by letter in the game's own menu font. A to Z, a to z, 0 to 9 and spaces work;
   anything else shows as a gap. A label too wide is set a little tighter.
 - **Colour**, left out for the game's blue: `'blue'`, `'green'`, `'yellow'`, `'red'` (Monstrosity's), `'purple'`
-  (VanaCore's), `'grey'` (untinted), or `'#RRGGBB'` (tints a grey button, so bright colours read best). Anything else
+  (Tsunagi's), `'grey'` (untinted), or `'#RRGGBB'` (tints a grey button, so bright colours read best). Anything else
   raises an error.
-- **Room:** 4 buttons fit after VanaCore's, and its own HUD takes one, so three addons' buttons fit, the first to ask.
-  The rest aren't shown (VanaCore's log says so).
+- **Room:** 4 buttons fit after Tsunagi's, and its own HUD takes one, so three addons' buttons fit, the first to ask.
+  The rest aren't shown (Tsunagi's log says so).
 - **When it appears:** the list is rebuilt with your button the next time it's closed and opened.
 - **Help line:** the game's help line for your button names your addon, so the player knows whose it is.
 
@@ -246,7 +246,7 @@ The first window of that name that's up, as it stands, or `nil`:
 - **`pictures`** are the rest of what it drew, by the game's name for the picture (`'menu    keytop'`): icons, on/off
   boxes, arrows, its frame's pieces. What a picture means depends on the window: look at a window's once with
   `vana.gameui.window` and you'll see which names to look for.
-- **Reading starts the keeping.** `lines` and `pictures` come from the window's draws, which VanaCore keeps only for the
+- **Reading starts the keeping.** `lines` and `pictures` come from the window's draws, which Tsunagi keeps only for the
   windows addons watch (`watch`, below) or have asked about in the last 3 seconds. So the first `window()` of a window
   nobody watches has `drawn = false` and no lines. Use `watch` instead: its `e.window` is always whole.
 - Places are the screen's pixels. A window that isn't drawn still has its place, where the game would draw it.
@@ -266,7 +266,7 @@ from is the one that just happened), `nil` at `'close'`. `window` is a name, `'m
 `'config_menu'`, `'*'` for every window, or a list of those. Returns an id for `unwatch(id)`; a watch ends when your
 addon unloads too.
 
-- **No frame late.** The game draws its windows, then VanaCore runs the addons' frame, so `fn` runs in the frame the game
+- **No frame late.** The game draws its windows, then Tsunagi runs the addons' frame, so `fn` runs in the frame the game
   drew what it's given: draw from `e.window` in your own drawing that frame.
 - **Only on change.** A window that sits still calls `fn` once, at `'open'`. Keep the last `e.window` and draw from it
   every frame.
@@ -297,7 +297,7 @@ isn't one to choose.
 
 ## Checking for it
 
-An addon that should still load on an older VanaCore, or an Ashita or Windower addon that also runs in real Ashita or
+An addon that should still load on an older Tsunagi, or an Ashita or Windower addon that also runs in real Ashita or
 Windower (every addon has `vana` here, whatever API it's written for):
 
 ```lua
@@ -322,7 +322,7 @@ vana.events.on('load', function ()
     end
     vana.gameui.add('config_menu', 'Party', toggle)
 end)
--- no unload handler needed: VanaCore puts everything back
+-- no unload handler needed: Tsunagi puts everything back
 ```
 
 One example per task is in [examples](examples/README.md): hide the chat, add a button, hide the party list (from an
@@ -331,7 +331,7 @@ Ashita addon too), move a window, replace a menu item, catch the Equipment item 
 ## Triggers: `on`, `catch` and `off`
 
 Everything the player does in any of the game's menus goes from the menu's window to its handler as an event and the
-item under the cursor: select, cancel, the cursor moving, the menu key. VanaCore hooks that one hand-over (it covers
+item under the cursor: select, cancel, the cursor moving, the menu key. Tsunagi hooks that one hand-over (it covers
 the keyboard, the controller and the mouse), so an addon can hear any of it, in any menu, and keep it from the game:
 
 ```lua
@@ -346,8 +346,8 @@ vana.gameui.off(id)
 |----------|------|
 | `menu` | A window's name as `menu_open` gives it (`'menuwind'`, `'prty1'`, `'inventor'`), an alias (`'main_menu'`: both pages of the main menu, `menuwind` and `socialme`; `'party_menu'`: `prty1`; `'config_menu'`: `configwi`), `'*'` for every menu, or a list of those. `e.menu` is the window's own name, never the alias |
 | `event` | `'select'`, `'cancel'`, `'up'`, `'down'`, `'left'`, `'right'`, `'menu'` (the menu key while a menu is up), `'*'` for every one, or the game's number |
-| `items` | An item id, a name VanaCore knows, or a list of them: the trigger is for those items only. Left out: every item |
-| `fn` | Always last. `fn(e)`, at the next frame: `e.menu`, `e.event` (the event's name, or the game's number for one without a name), `e.key` (the number), `e.item` (the item's id), `e.name` (its name when VanaCore knows it, else `''`), `e.caught` (the game's action was kept from it, by your catch or another addon's) |
+| `items` | An item id, a name Tsunagi knows, or a list of them: the trigger is for those items only. Left out: every item |
+| `fn` | Always last. `fn(e)`, at the next frame: `e.menu`, `e.event` (the event's name, or the game's number for one without a name), `e.key` (the number), `e.item` (the item's id), `e.name` (its name when Tsunagi knows it, else `''`), `e.caught` (the game's action was kept from it, by your catch or another addon's) |
 
 `catch` is what a custom equipment screen wants: the player picks Equipment in the main menu, your window opens, the
 game's doesn't. The game's window has already moved its cursor, marked the item and played the select sound when the
@@ -363,7 +363,7 @@ vana.gameui.on('*', 'select', function (e)   -- every choice in every menu, for 
 end)
 ```
 
-The items VanaCore knows by name:
+The items Tsunagi knows by name:
 
 | Menu | Items |
 |------|-------|
@@ -377,7 +377,7 @@ prints them as you use the menu, and `menu_open` names the windows.
 
 A trigger lasts until `off(id)` or the addon unloads (`/addon reload` included: set them in your `load` handler).
 Several addons can hear the same event; one catch is enough for the game's action to be left out, and every listener's
-`e.caught` says so. Triggers don't fire for the windows VanaCore draws itself (ImGui) nor for the chat line: only for
+`e.caught` says so. Triggers don't fire for the windows Tsunagi draws itself (ImGui) nor for the chat line: only for
 the game's menus. How the hook works is in [16. The character, the menus and the game's tables](16-character-menus-and-tables.md#2-menu-triggers).
 
 ## The player's side
@@ -393,7 +393,7 @@ they like. What this gives is one place that does the changing (so two addons do
 and `replace` have one holder, `hide` is shared), everything put back when the addon goes, even after a crash, and an
 easy way that is also the safe way.
 
-## For VanaCore's own code
+## For Tsunagi's own code
 
 | File | What |
 |------|------|

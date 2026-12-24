@@ -99,7 +99,7 @@ return vana.game.entity(t.index)   -- position, heading, hpp, status, flags, mod
 --   status  'ok', 'not_found', 'disabled', 'too_fast', 'hidden' (a boss the server keeps secret) or 'no_answer'
 --           (a server without it). hp and hp_max are 0 unless it is 'ok'.
 -- In your own addon, in the callback: local a = answers[1]; if a.status == 'ok' then print(a.hp, a.hp_max) end
-if vana.game.request_max_hp == nil then return 'this VanaCore has no request_max_hp' end
+if vana.game.request_max_hp == nil then return 'this Tsunagi has no request_max_hp' end
 local t = vana.game.target()
 if t == nil or not t.active then return 'no target' end
 return vana.promise.new(function (resolve)   -- the answer comes in a following frame: the explorer waits for it
@@ -213,7 +213,7 @@ local listed = party and party.members[1].zone or 0
 return { world = vana.game.world(), zoning = vana.game.zoning(), zone = vana.game.player_zone(listed),
          clock = os.date('%H:%M:%S'), server_time = os.date('!%Y-%m-%d %H:%M:%S', vana.game.world().server_time) }]=] },
         { name = 'Screen size', code = [=[
-local width, height = vana.ui.screen()   -- VanaCore's interface size, the pixels vana.ui and vana.imgui draw in
+local width, height = vana.ui.screen()   -- Tsunagi's interface size, the pixels vana.ui and vana.imgui draw in
 return { width = width, height = height }]=] },
         { name = 'The last zone-in packet', code = [=[
 -- The last packet of an id the game received (true) or sent (false), header first. 0x00A is the zone-in.
@@ -412,7 +412,7 @@ end
 local glow = place(laid(1, 1, tint(0.1, 0x38)), { facing = 'ground', width = WIDTH * 2.6, pivot = 'center', up = 0.05 })
 if vana.world.placement(glow).facing == nil then
     destroy(beam)
-    return 'needs a newer VanaCore: one whose vana.world.place takes facing'
+    return 'needs a newer Tsunagi: one whose vana.world.place takes facing'
 end
 -- the rings: { yalms from the middle, dots, dot size, white, alpha, turns a second }
 local rings = {}
@@ -561,7 +561,7 @@ return { screen_x = sx, screen_y = sy, yalms_from_camera = distance, clear_line 
 -- vana.world.marks() takes them off). Each { x, y, z, radius, color, strength, shape ('round' or 'square'), height (a column of
 -- light rising from it), glyph ('A' to 'D', '1' to '4', over the column), glyph_size, glyph_height }. Here: a waymark A at your
 -- feet, a square waymark 1 four yalms ahead of you, and a red ring under your target. Needs the d3d11 or d3d12 renderer with its
--- scene effects (vana.graphics.info().active); shape, height and glyph need VanaCore 0.8.219 or later.
+-- scene effects (vana.graphics.info().active); shape, height and glyph need Tsunagi 0.8.219 or later.
 local party = vana.game.party()
 local me = party and party.members[1]
 if me == nil or not me.active or me.target_index == 0 then return 'not in the world' end
@@ -586,7 +586,7 @@ return { marks = #list, drawn = info ~= nil and info.active or false, note = 'Re
 -- where the camera's line through it first meets the zone's collision, as vana.game.entity has positions; nil when nothing is met
 -- within 150 yalms. The zone's collision, not what is drawn: a tree without collision isn't met, nor a monster or a player. Here
 -- a mouse handler picks under the pointer as it moves and keeps a green ring there (it replaces this addon's marks) until
--- Remove the widgets. VanaCore 0.8.219 or later.
+-- Remove the widgets. Tsunagi 0.8.219 or later.
 local last = 0
 vana.on('mouse', function (kind, x, y)
     if kind ~= 0 then return end   -- moves only
@@ -604,7 +604,7 @@ return 'Move the mouse over the ground: a green ring follows the pointer. Remove
 -- vana.world.name_at(index) -> x, top, bottom: where the game drew the name over target index lately, in the interface's pixels:
 -- the target's place across (its name is centred on it) and the letters' top and bottom. For drawing by a name with your own
 -- drawing: a mark just over top sits where the game puts the name, the right height for any model. nil when the name wasn't
--- drawn in the last moments (too far, hidden). Try "Run every second" and turn the camera. VanaCore 0.8.218 or later.
+-- drawn in the last moments (too far, hidden). Try "Run every second" and turn the camera. Tsunagi 0.8.218 or later.
 local t = vana.game.target()
 if t == nil or not t.active then return 'target something first' end
 local x, top, bottom = vana.world.name_at(t.index)
@@ -811,7 +811,7 @@ return list]=] },
         { name = 'Where the Target window is', code = [=[
 -- vana.gameui.rect('target_window') -> left, top, right, bottom: where the game's Target window is now, in the interface's
 -- pixels (vana.ui.screen's), wherever the player or an addon moved it, for drawing by it (a mark by the target's name). nil
--- while nothing is targeted or it's hidden. Only target_window has a place to give. VanaCore 0.8.218 or later.
+-- while nothing is targeted or it's hidden. Only target_window has a place to give. Tsunagi 0.8.218 or later.
 local left, top, right, bottom = vana.gameui.rect('target_window')
 if left == nil then return 'the Target window isn\'t up: target something' end
 return { left = left, top = top, right = right, bottom = bottom, width = right - left, height = bottom - top }]=] },
@@ -850,7 +850,7 @@ end
 return next(out) ~= nil and out or 'nothing is hidden by an addon or plugin']=] },
         { name = 'Hide the main menu for 5 seconds', code = [=[
 -- vana.gameui.hide(window): any window by its name, drawn into nothing; the keys still work it, the mouse doesn't.
--- Open the main menu first. vana.gameui.show gives it back (VanaCore does too when your addon unloads).
+-- Open the main menu first. vana.gameui.show gives it back (Tsunagi does too when your addon unloads).
 vana.gameui.hide('menuwind')
 vana.tasks.once(5, function () vana.gameui.show('menuwind') end)
 return 'menuwind hidden: it comes back in 5 seconds.']=] },
@@ -1198,7 +1198,7 @@ local function build_reference()
                     imgui_functions = true
                 else
                     e.extra = true
-                    e.desc = 'In this VanaCore, not in the API reference (docs/addons/15-api-reference.md) yet: what it takes and does isn\'t described.'
+                    e.desc = 'In this Tsunagi, not in the API reference (docs/addons/15-api-reference.md) yet: what it takes and does isn\'t described.'
                     e.call = fn and full .. '()' or nil
                 end
                 add(e)
@@ -1295,8 +1295,8 @@ local function run_remote(kind, text, id, name)
     local r = RUNNERS[kind]
     local started = vana.time.clock()
     if vana.addons.run == nil then
-        status = 'needs a newer VanaCore'
-        output[1] = ("-- %s\nvana.addons.run isn't in this VanaCore: update it to run %s calls here."):format(name, kind)
+        status = 'needs a newer Tsunagi'
+        output[1] = ("-- %s\nvana.addons.run isn't in this Tsunagi: update it to run %s calls here."):format(name, kind)
         return
     end
     local function finish(body, what)
@@ -2015,7 +2015,7 @@ local function draw_entry(e, x0)
         draw_fact(fact(m))
     end
     if e.missing then
-        para('Not in this VanaCore: the docs name it, the game\'s vana table hasn\'t it (an older VanaCore?).', P.rose,
+        para('Not in this Tsunagi: the docs name it, the game\'s vana table hasn\'t it (an older Tsunagi?).', P.rose,
              fonts.text, SMALL + 0.5)
     end
     for _, now in ipairs(e.now or {}) do
@@ -2114,7 +2114,7 @@ local function draw_ref_page()
         para(s.title or s.name, space_colour(s.name) or P.white, fonts.bold_italic or fonts.semi, BODY + 5)
         para(('%d entries, from docs/addons/%s'):format(#s.entries, s.page), P.dim, fonts.text, SMALL + 0.5)
         if s.absent then
-            para(('This VanaCore has no %s: it\'s newer than the game\'s VanaCore.'):format(s.name), P.rose)
+            para(('This Tsunagi has no %s: it\'s newer than the game\'s Tsunagi.'):format(s.name), P.rose)
         end
         if #s.notes > 0 then
             gap(4)

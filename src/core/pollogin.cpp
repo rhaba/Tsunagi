@@ -240,7 +240,7 @@ bool patch()
     std::uintptr_t now = 0;
     if (!read(reinterpret_cast<std::uintptr_t>(slot), now) || now != g_base + kCount || !readable(now, sizeof kCountBytes) ||
         std::memcmp(reinterpret_cast<const void*>(now), kCountBytes, sizeof kCountBytes) != 0) {
-        finish(L"this PlayOnline's member list isn't the one VanaCore knows (app.dll or appEU.dll 1.18.15f); PlayOnline asks as usual");
+        finish(L"this PlayOnline's member list isn't the one Tsunagi knows (app.dll or appEU.dll 1.18.15f); PlayOnline asks as usual");
         return false;
     }
     DWORD old = 0;
@@ -513,7 +513,7 @@ std::uintptr_t dialog_to_call(ULONGLONG now)
     if (dialog == 0) {
         if (now - g_since >= kDialogMs) {
             g_by_keys = true;
-            log::write(L"PlayOnline login (slot %d): Connect to PlayOnline isn't the dialog VanaCore knows; the password typed", g_slot);
+            log::write(L"PlayOnline login (slot %d): Connect to PlayOnline isn't the dialog Tsunagi knows; the password typed", g_slot);
         }
         return 0;
     }
@@ -523,7 +523,7 @@ std::uintptr_t dialog_to_call(ULONGLONG now)
         return 0;
     g_by_keys = true;
     if (!connect_known()) { // (first: otp_field calls app.dll's code too)
-        log::write(L"PlayOnline login (slot %d): this PlayOnline's Connect isn't the one VanaCore knows (app.dll 1.18.15f); the password typed", g_slot);
+        log::write(L"PlayOnline login (slot %d): this PlayOnline's Connect isn't the one Tsunagi knows (app.dll 1.18.15f); the password typed", g_slot);
         return 0;
     }
     const int otp = otp_field(dialog);
@@ -531,7 +531,7 @@ std::uintptr_t dialog_to_call(ULONGLONG now)
     g_otp = otp == 1 && slot_code(code);
     SecureZeroMemory(code, sizeof code);
     if (otp != 0 && !g_otp) {
-        log::write(L"PlayOnline login (slot %d): the account has a One-Time Password and the slot has no key for it (VanaCore App: "
+        log::write(L"PlayOnline login (slot %d): the account has a One-Time Password and the slot has no key for it (Tsunagi App: "
                    L"the profile's One-Time Password key); the password typed, the One-Time Password left to you", g_slot);
         return 0;
     }
@@ -619,7 +619,7 @@ void prompt(Stage stage, ULONGLONG now)
             return; // (the dialog still coming)
         std::wstring password;
         if (!slot_password(password)) {
-            finish(L"no password saved for this slot (VanaCore App: the profile's PlayOnline slot); PlayOnline asks for it");
+            finish(L"no password saved for this slot (Tsunagi App: the profile's PlayOnline slot); PlayOnline asks for it");
             return;
         }
         char code[8] = {};

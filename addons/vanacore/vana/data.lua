@@ -222,7 +222,7 @@ end
 local function font_browse(section, key)
     return { kind = 'action', label = key ~= nil and 'Font file' or 'Add a font', text = 'Browse', icon = 'folder', release = true, rebuild = true,
              source = key ~= nil and (section .. '.' .. key) or 'fonts.add', -- (its ImGui id's: one page has more than one Font file row)
-             tip = 'A .ttf or .otf font from anywhere on your PC. It is copied into VanaCore\'s fonts folder, so every font list has it.',
+             tip = 'A .ttf or .otf font from anywhere on your PC. It is copied into Tsunagi\'s fonts folder, so every font list has it.',
              run = function ()
                  if vana.ui == nil or vana.ui.add_font == nil then
                      return
@@ -239,9 +239,9 @@ local function font_browse(section, key)
                  if family ~= nil and key ~= nil then
                      vana.config.set(section, key, family)
                  elseif family ~= nil then
-                     print('VanaCore: ' .. family .. ' is in every font list now.')
+                     print('Tsunagi: ' .. family .. ' is in every font list now.')
                  elseif why ~= nil then
-                     print('VanaCore: that font can\'t be used: ' .. why)
+                     print('Tsunagi: that font can\'t be used: ' .. why)
                  end
              end }
 end
@@ -271,7 +271,7 @@ local function image_browse(label, section, key, tip)
                  if path ~= nil then
                      vana.config.set(section, key, path)
                  elseif why ~= nil then
-                     print('VanaCore: that picture can\'t be used: ' .. why)
+                     print('Tsunagi: that picture can\'t be used: ' .. why)
                  end
              end }
 end
@@ -282,8 +282,8 @@ local function dlss_exe_browse(panel)
     local function clear() vana.config.set('graphics', 'dlss.exe', nil) end
     return { kind = 'action', label = 'Custom .exe', text = 'Browse', icon = 'folder', release = true, rebuild = true,
              restart = true, restart_red = true, source = 'dlss.exe.' .. panel,
-             tip = 'A program that runs DLSS, FSR and frame generation in place of VanaCore\'s own. DLSS and FSR both use it. Needs a restart.',
-             clear_tip = 'Back to VanaCore\'s own',
+             tip = 'A program that runs DLSS, FSR and frame generation in place of Tsunagi\'s own. DLSS and FSR both use it. Needs a restart.',
+             clear_tip = 'Back to Tsunagi\'s own',
              parts = { { section = 'graphics', key = 'dlss.exe' } }, reset = clear, clear = clear,
              value = function () return (vana.config.get('graphics', 'dlss.exe') or ''):match('([^\\/]*)$') or '' end,
              run = function ()
@@ -838,7 +838,7 @@ end
 local function advanced_warning()
     return { kind = 'callout', title = 'At your own discretion', tone = 'warning', show_if = advanced_on,
              text = 'You change these at your own risk. If something looks wrong, reset them '
-                    .. 'first (Client > VanaCore > Reset ALL Advanced Settings).' }
+                    .. 'first (Client > Tsunagi > Reset ALL Advanced Settings).' }
 end
 -- a sub-panel switched as an effect panel's heading is (effect): off writes <key>.enabled=0 and keeps the strength; on takes
 -- that out and sets the strength to `on` where it's 0. Marked an effect, so a reset keeps an effect that's on, on
@@ -1204,7 +1204,7 @@ local function overlay(name, on, index, count, server)
 end
 
 -- Addons and plugins: what VanaCore's folders hold, and which of them are loaded now.
-local KIND_NAMES = { vanacore = 'VanaCore', ashita = 'Ashita', windower = 'Windower' }
+local KIND_NAMES = { vanacore = 'Tsunagi', ashita = 'Ashita', windower = 'Windower' }
 
 -- 'source\0name' (the name lower case) of each one loaded, or nil when this VanaCore can't say.
 local function loaded_extensions(what)
@@ -1260,7 +1260,7 @@ local function extension_rows(what)
     local plural = what == 'addon' and 'Addons' or 'Plugins'
     local loaded = loaded_extensions(what)
     if loaded == nil then
-        return { header(plural), note("This VanaCore can't say what is loaded: update it.") }
+        return { header(plural), note("This Tsunagi can't say what is loaded: update it.") }
     end
     -- first in their list whatever the name; vana (always on) and the ones CatsEyeXI requires have no switch
     local first = { addon = { vana = 1, keybinds = 2, customcolors = 3 }, plugin = { cexidats = 1, cexislots = 2 } }
@@ -1322,7 +1322,7 @@ local layout = {
     signature = nil,  -- the windows the page was built with: built again when they change
     next = 0,         -- when the page looks at the windows again
     lives = {},       -- functions that read a live row's value again (as build_control made them)
-    KINDS = { ashita = 'Ashita', windower = 'Windower', vanacore = 'VanaCore', plugin = 'Plugin' },
+    KINDS = { ashita = 'Ashita', windower = 'Windower', vanacore = 'Tsunagi', plugin = 'Plugin' },
 }
 
 function layout.windows()
@@ -1519,7 +1519,7 @@ function layout.rows()
     local rows = {}
     if vana.layout == nil then
         layout.signature = nil
-        rows[#rows + 1] = note("This VanaCore can't move addons' windows: update it.")
+        rows[#rows + 1] = note("This Tsunagi can't move addons' windows: update it.")
         return rows
     end
     local list = layout.windows()
@@ -1592,11 +1592,11 @@ end
 -- with the account's own places ([addons] layout.account), its settings file is, to config\settings-before-reset-<...>.ini.
 function layout.reset_command(what)
     if what == nil or what:lower() ~= 'ui' then
-        print('VanaCore: /vana reset ui moves every addon\'s and plugin\'s window to the top-left corner of the screen (0,0).')
+        print('Tsunagi: /vana reset ui moves every addon\'s and plugin\'s window to the top-left corner of the screen (0,0).')
         return
     end
     if vana.layout == nil then
-        print("VanaCore: this VanaCore can't move addons' windows: update it.")
+        print("Tsunagi: this Tsunagi can't move addons' windows: update it.")
         return
     end
     local dir = vana.paths.install .. '\\config\\'
@@ -1616,7 +1616,7 @@ function layout.reset_command(what)
         end
         kept = ok and name or nil
         if kept == nil then
-            print('VanaCore: ' .. source .. ' couldn\'t be copied, so nothing was moved.')
+            print('Tsunagi: ' .. source .. ' couldn\'t be copied, so nothing was moved.')
             return
         end
     end
@@ -1629,10 +1629,10 @@ function layout.reset_command(what)
         end
     end
     if count == 0 then
-        print('VanaCore: no addon or plugin has a window to move.')
+        print('Tsunagi: no addon or plugin has a window to move.')
         return
     end
-    print('VanaCore: ' .. count .. (count == 1 and ' window' or ' windows') .. ' moved to the top-left corner (0,0). Drag '
+    print('Tsunagi: ' .. count .. (count == 1 and ' window' or ' windows') .. ' moved to the top-left corner (0,0). Drag '
           .. (count == 1 and 'it' or 'them') .. ' back, or place ' .. (count == 1 and 'it' or 'them') .. ' on /vana layout.'
           .. (kept ~= nil and (own and ' The settings before are in config\\' or ' The layout before is in config\\') .. kept .. '.' or ''))
 end
@@ -2355,7 +2355,7 @@ TIPS.rows = {
     ['client.framepacing.smooth'] = 'Above 60 FPS (Max FPS 120, 144 and so on, or Unlocked), keeps the game at its normal speed: animations, effects, the camera and the interface. TrueFPS\'s timing, by SQLCommit.\n'
         .. 'Off: above 60 is 60, and Unlocked runs the game fast.',
     ['client.autorun.walk'] = 'Keeps auto-run in walk mode (walk, then the auto-run key) playing the walk motion below 60 FPS, instead of a slow run.',
-    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did.',
+    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did. Turn it off if your server doesn\'t allow it.',
     ['client.simplelog.fix'] = 'Stops SimpleLog throwing away spells, weapon skills and abilities it wrongly takes for repeats, which left them with no animation and no chat line. Packets the server really sends twice are still caught.',
     ['client.packets.keepactions'] = 'When an addon blocks a spell, weapon skill or ability from the server, the game still gets it, so its animation always plays. Its chat line stays hidden, as the addon wanted.',
     ['client.sound.follow'] = 'Moves the game\'s sound to the new output when Windows\' default output changes, or a headset resets, instead of staying silent until the game is restarted.',
@@ -2378,14 +2378,14 @@ TIPS.rows = {
     ['client.fps.position'] = 'Which corner of the screen the counter sits in.',
     ['client.fps.padding'] = 'The gap between the counter and the screen edge.',
     ['client.font.family'] = 'The FPS counter\'s font.',
-    ['client.font.size'] = 'How big the counter\'s and the VanaCore label\'s text is.',
+    ['client.font.size'] = 'How big the counter\'s and the Tsunagi label\'s text is.',
     ['client.font.outline'] = 'A dark edge round the text so it is easier to read.',
     -- Client: VanaCore
-    ['screenshots.overlays'] = 'Includes VanaCore\'s text and windows in screenshots. Needs a restart.\n'
+    ['screenshots.overlays'] = 'Includes Tsunagi\'s text and windows in screenshots. Needs a restart.\n'
         .. '/screenshot hide takes one without them and /screenshot show one with them, whatever this says.',
     ['screenshots.clipboard'] = 'Each screenshot is also put on the clipboard, ready to paste into Discord or an image editor. '
         .. 'The chat log says so.',
-    ['client.attached'] = "VanaCore's console window opens as the game starts and stays open while you play, showing VanaCore's log.\n"
+    ['client.attached'] = "Tsunagi's console window opens as the game starts and stays open while you play, showing Tsunagi's log.\n"
         .. 'Closing it closes the game, and the other way round. Off, it only opens for an error or a question. Needs a restart.',
     ['client.ini.upstream'] = "Off: the game reads its settings file as it starts and only writes it after that. On: edits made to "
         .. 'the file by anything else (a hand edit, the launcher) apply while the game runs.',
@@ -2406,7 +2406,7 @@ TIPS.rows = {
         .. 'Game\'s thread: as the game sets it.\n'
         .. 'Auto: its own thread, except under Wine / Proton, where it is the game\'s.',
     ['client.imgui.font'] = "The font the text in addons' and plugins' ImGui windows draws in. Needs a restart.\n"
-        .. "Agave is Ashita's own. The others are the font files in VanaCore's fonts folder and in Windows' fonts.\n"
+        .. "Agave is Ashita's own. The others are the font files in Tsunagi's fonts folder and in Windows' fonts.\n"
         .. 'A full path to a .ttf, .otf or .ttc file works too, set in vanacore.ini ([client] imgui.font).',
     ['addons.silent'] = 'No "Loaded:" line in the chat log as an addon loads or unloads. Errors still show.',
     ['addons.plugins.silent'] = 'No "Loaded:" line in the chat log as a plugin loads or unloads. Errors still show.',
@@ -2420,7 +2420,7 @@ TIPS.rows = {
     ['client.doubleslash'] = '//name and /name are different commands, as in Windower and Ashita.\n'
         .. '/alias //dismount /dismount then runs only for //dismount, and its /dismount is the game\'s.\n'
         .. 'Off: /name and //name are the same alias.',
-    ['logging.enabled'] = 'Writes VanaCore\'s log file. Useful when reporting a bug.\n'
+    ['logging.enabled'] = 'Writes Tsunagi\'s log file. Useful when reporting a bug.\n'
         .. '/vana logs turns it off and on (/vana logs on, /vana logs off).',
     ['logging.crashdumps'] = 'What a crash leaves behind for debugging.\n'
         .. 'Off: one line in the log.\n'
@@ -2430,13 +2430,12 @@ TIPS.rows = {
     ['logging.gpu'] = 'DirectX 12: logs what the graphics card was doing if it crashes. Reduces FPS.',
     ['logging.mouse'] = 'Logs the mouse and cursor, for mouse bugs. Stops after 3000 lines.',
     ['pivot.log'] = 'Logs every file Pivot serves from an overlay.',
-    ['mcp.enabled'] = 'Lets an AI app on this PC look inside the game. Leave off unless you use one.',
     -- Graphics: General
     ['graphics.renderer'] = 'What draws the game. Needs a restart.\n'
-        .. 'DirectX 8 (game\'s): the game\'s own. No VanaCore effects.\n'
+        .. 'DirectX 8 (game\'s): the game\'s own. No Tsunagi effects.\n'
         .. 'DirectX 9: the game as it is, through DirectX 9. Works with ReShade or DXVK.\n'
-        .. 'DirectX 11: VanaCore\'s effects, without DLSS. Try it if DirectX 12 runs badly on your card.\n'
-        .. 'DirectX 12: VanaCore\'s effects, DLSS and the fastest frames.',
+        .. 'DirectX 11: Tsunagi\'s effects, without DLSS. Try it if DirectX 12 runs badly on your card.\n'
+        .. 'DirectX 12: Tsunagi\'s effects, DLSS and the fastest frames.',
     ['graphics.effects.drawthread'] = 'Shares the drawing with a second CPU core. More FPS in crowds when your CPU is the limit.\n'
         .. 'No change when your graphics card is. Turn it off if anything looks wrong.',
     ['graphics.antialias'] = 'Smooths jagged edges in the 3D world. Menus and text stay sharp.\n'
@@ -2542,7 +2541,6 @@ TIPS.rows = {
     ['graphics.crowd'] = 'The most characters shown at once. The game shows the nearest and leaves the rest of a crowd out. 50 is the game\'s.',
     ['graphics.crowd.fps'] = 'Shows fewer characters, the farthest first, while the game runs under this frame rate.',
     ['graphics.drawdistance.ship'] = 'How far away scenery is drawn on boats (the ferries, the Phanauet Channel barge, the Manaclipper), in place of Scenery. 1x is the game\'s.',
-    ['graphics.drawdistance.target'] = 'How far away you can target them. As far as drawn reaches NPCs and doors behind walls.',
     ['graphics.drawdistance.full'] = 'Draws every piece of the zone in view out to the Scenery distance, instead of the game\'s '
         .. 'own lists of what can be seen from where you are.\n'
         .. 'Fills in far ground that can be missing in a few places (trees standing on nothing).\n'
@@ -2747,9 +2745,9 @@ TIPS.rows = {
     ['graphics.water.detect'] = 'What counts as water: flat tiles, the game\'s water models, or all of it, with the water in the zone\'s own meshes told by where your footsteps splash.',
     ['graphics.water.pass'] = 'Draw the water after the world, so the bed shows through where it is shallow. Off, the water is a solid sheet.',
     ['graphics.water.horizon'] = 'Experimental: draw the sea on past the edge of the zone to the horizon, where the game paints its sea on the sky. Off by default: it is a different sea from the game\'s, darker, with a step where its rings meet. Needs the water pass.\n'
-        .. 'With VanaCore sea on, the sea goes past your draw distance, out to the horizon.',
-    ['graphics.water.sea'] = "Replace the game's sea with one VanaCore sea that runs across the zone and on to the horizon. Ponds, lakes and streams stay as they are. Needs the water pass.",
-    ['graphics.water.shadows'] = "Let the sun's shadows fall on VanaCore's water. Off, the water takes no shadow. Needs the water pass.",
+        .. 'With Tsunagi sea on, the sea goes past your draw distance, out to the horizon.',
+    ['graphics.water.sea'] = "Replace the game's sea with one Tsunagi sea that runs across the zone and on to the horizon. Ponds, lakes and streams stay as they are. Needs the water pass.",
+    ['graphics.water.shadows'] = "Let the sun's shadows fall on Tsunagi's water. Off, the water takes no shadow. Needs the water pass.",
     ['graphics.water.depth'] = 'How far into the water you can see, in yalms. Needs the water pass.',
     ['graphics.water.refraction'] = 'How much the waves bend what shows through the water. Needs the water pass.',
     ['graphics.water.shore'] = 'How wide the soft edge and the foam are where the water meets the shore, in yalms. Needs the water pass.',
@@ -2772,12 +2770,12 @@ TIPS.rows = {
     ['graphics.sand.wet'] = 'Darker, glossy sand along the water\'s edge and in the rain.',
     ['graphics.sand.quality'] = 'Off skips the parallax and the finest glints, for slower graphics cards.',
     ['graphics.water.relief'] = 'How much the wavelets are lit as slopes, crests bright and troughs dark, and bend what shows through. 0 is a flat sheet.',
-    ['graphics.rain'] = "VanaCore's own rain while it rains: streaks the world and the characters hide, splashes where the drops land, a wet sheen on the ground.",
+    ['graphics.rain'] = "Tsunagi's own rain while it rains: streaks the world and the characters hide, splashes where the drops land, a wet sheen on the ground.",
     ['graphics.rain.density'] = 'How much rain falls.',
     ['graphics.rain.splash'] = 'How strongly the drops splash where they land, on the ground and on the characters.',
     ['graphics.rain.range'] = 'How far round you the drops splash, in yalms: each 100 yalms out a little less. Further costs more.',
     ['graphics.rain.far'] = 'How far round you the rain falls, in yalms: each 100 yalms out a fifth fewer drops. Further costs more.',
-    ['graphics.rain.water'] = "The rings the drops make where they land on VanaCore's water. 0 is none. Needs the water pass.",
+    ['graphics.rain.water'] = "The rings the drops make where they land on Tsunagi's water. 0 is none. Needs the water pass.",
     ['graphics.rain.spatter'] = 'How big the spatter is that the drops throw off the characters where they hit. 0 is none.',
     ['graphics.rain.shelter'] = 'No rain under roofs, bridges and in caves, from the zone\'s collision.',
     ['graphics.rain.lens.on'] = 'Droplets on the lens while the rain reaches the camera. Off keeps the amount below for when they are back.',
@@ -2785,14 +2783,14 @@ TIPS.rows = {
     ['graphics.rain.puddles'] = 'How much of the ground is wet: patches, more of them the higher, and the dips. DirectX 12.',
     ['graphics.rain.ground'] = 'Wet patches on the ground in the rain, reflecting like a wet floor. Needs Reflections on.',
     ['graphics.rain.lens'] = 'Droplets on the lens while the rain reaches the camera: each lands as a hit and sits as a bead showing the scene upside down in it; the big ones slide off down a rivulet, the small ones dry. How many there are: 0 is none, 1 a wet windscreen.',
-    ['graphics.rain.game'] = "Keep the game's own faint rain drawn under VanaCore's. Off, VanaCore's rain is the only rain.",
+    ['graphics.rain.game'] = "Keep the game's own faint rain drawn under Tsunagi's. Off, Tsunagi's rain is the only rain.",
     ['graphics.rain.thunder'] = 'Rain during thunder weather too, in zones that have rain, as a look: the weather itself stays thunder.',
     ['graphics.rain.wet'] = 'Players, NPCs and monsters go glossy while it rains, the sky and the sun catching on them, less in their creases. Needs Reflections on.',
     ['graphics.rain.sheen'] = 'How glossy they get. 0 is none.',
     ['graphics.rain.dry'] = 'How many seconds they take to dry once the rain stops.',
     ['graphics.rain.force'] = 'Shows the rain and the wet look whatever the weather.',
-    ['graphics.weather'] = "VanaCore's own particles in the weathers other than rain, where the zone has that weather. None under roofs.",
-    ['graphics.weather.preview'] = "Shows a weather on your screen alone: the zone's own sky, fog and light for it, and VanaCore's rain or particles. Nothing goes to the server. For this session only.",
+    ['graphics.weather'] = "Tsunagi's own particles in the weathers other than rain, where the zone has that weather. None under roofs.",
+    ['graphics.weather.preview'] = "Shows a weather on your screen alone: the zone's own sky, fog and light for it, and Tsunagi's rain or particles. Nothing goes to the server. For this session only.",
     ['graphics.weather.sky'] = "A weather this zone has no sky for takes its sky, fog and light from a zone that has it: Xarcabard's snow, the Altepa deserts' sand storms. DirectX 12 for the sky.",
     ['graphics.weather.wind.fixed'] = 'Every weather blows the way Direction says. Off, each weather picks its own way as it comes, and again in each zone.',
     ['graphics.weather.wind.direction'] = 'Which way the snow, dust, leaves and ash blow with Fixed direction on, in degrees.',
@@ -2831,7 +2829,7 @@ TIPS.rows = {
     ['graphics.portfix.depth'] = 'Summons\' glows and other effects in front of or behind the model as on the PS2.',
     ['graphics.portfix.night'] = 'No moonlight at night in the zones where the PS2 has none.',
     ['graphics.portfix.mouse'] = 'portfix\'s fix for where the mouse points in the menus, in a window.\n'
-        .. 'VanaCore does this already. On, portfix\'s takes its place.',
+        .. 'Tsunagi does this already. On, portfix\'s takes its place.',
     ['graphics.weather.snow.zones'] = 'The snow lies only in zones that have snow or blizzards of their own, whatever the weather.',
     ['graphics.weather.snow.in.snow'] = 'The snow settles while it snows.',
     ['graphics.weather.snow.in.clear'] = 'Snow falls and settles in clear weather too.',
@@ -2873,7 +2871,7 @@ TIPS.rows = {
     ['graphics.water.glint'] = 'The sparkle of the sun and moon on the water.',
     ['graphics.water.glint.size'] = 'How big the sparkles are.',
     ['graphics.water.mirror'] = 'How strongly the world around the water is mirrored in it: the shore, trees, walls and cliffs. 0 is off. Custom needs the water pass.',
-    ['graphics.water.style'] = 'Custom: VanaCore\'s own water. Game: the game\'s own water, with the world and the sky mirrored in it (DirectX 12).',
+    ['graphics.water.style'] = 'Custom: Tsunagi\'s own water. Game: the game\'s own water, with the world and the sky mirrored in it (DirectX 12).',
     ['graphics.water.mirror.scale'] = 'How sharp the mirrored world is: its size as a share of the picture. Lower is softer and faster.',
     ['graphics.water.mirror.reach'] = 'How far from the camera things are still mirrored, in yalms. 0 mirrors everything drawn. Lower is faster.',
     ['graphics.water.mirror.waves'] = 'How much the waves break up the mirrored world. 0 is a still mirror.',
@@ -2992,7 +2990,7 @@ TIPS.rows = {
         .. 'Off: no glow. The character is drawn crisp.\n'
         .. '256 (game): the game\'s own glow. Blurry at high resolutions.\n'
         .. '512, 1024: the game\'s glow drawn bigger. Sharper, costs more.\n'
-        .. 'Custom: VanaCore\'s own glow. Sharp and quick; set it with the sliders below.',
+        .. 'Custom: Tsunagi\'s own glow. Sharp and quick; set it with the sliders below.',
     ['graphics.glow.strength'] = 'How bright the glow is.',
     ['graphics.glow.size'] = 'How far the glow spreads.',
     ['graphics.glow.quality'] = 'How smooth a big glow is.\n'
@@ -3101,7 +3099,7 @@ TIPS.rows = {
     ['client.chat.noindent'] = 'Wrapped chat lines start at the left edge instead of being pushed in.',
     ['client.chat.lineheight'] = 'The height of each chat line. Higher spaces them out.',
     ['client.chat.hold'] = 'How long a line stays held at the top of the chat log, for the channels set to Hold in Config > Chat Filters. The game\'s is 3 seconds.',
-    ['client.chat.scrollback'] = 'How many lines the chat window scrolls back through, since the game started. The game kept 1,000 a window; VanaCore keeps up to 12,500.',
+    ['client.chat.scrollback'] = 'How many lines the chat window scrolls back through, since the game started. The game kept 1,000 a window; Tsunagi keeps up to 12,500.',
     ['client.chat.history'] = 'How many lines you have sent that Up and Down bring back in the chat line. The game keeps 9.',
     ['client.chat.shadow'] = 'A dark shadow or outline behind the game font\'s chat text, so it reads over bright scenery. True Font has its own Outline.',
     ['client.chat.shadow.opacity'] = 'How dark the chat text shadow is.',
@@ -3110,7 +3108,7 @@ TIPS.rows = {
     ['client.truefont.japanese'] = 'The font for kana, kanji and other full-width letters in every True Font area. Each area\'s font uses Windows\' Japanese font where it has none.',
     ['client.truefont.outline'] = 'A black outline round True Font\'s letters, this many pixels wide. 0 is none. Each area\'s own Outline (under its font) once that is moved.',
     ['client.truefont.outline.opacity'] = 'How dark the outline is (every area\'s).',
-    ['client.truefont.gdi'] = 'Every True Font letter drawn with Windows\' GDI, none with DirectWrite: a font installed in Windows is drawn as one in VanaCore\'s fonts folder always is. Letters sit on whole pixels, so their spacing is a little uneven at small sizes. Takes effect at the next start.',
+    ['client.truefont.gdi'] = 'Every True Font letter drawn with Windows\' GDI, none with DirectWrite: a font installed in Windows is drawn as one in Tsunagi\'s fonts folder always is. Letters sit on whole pixels, so their spacing is a little uneven at small sizes. Takes effect at the next start.',
     ['client.chat.font'] = 'What draws the chat\'s letters: the game\'s own font, or True Font, a font on your PC drawn at the screen\'s own size so it stays sharp.',
     ['client.chat.font.size'] = 'The font\'s size, in pixels at the interface\'s size. The chat\'s rows are 16 apart.',
     ['client.chat.font.spacing'] = 'More room between the chat\'s letters, or less below 0.',
@@ -3319,7 +3317,7 @@ TIPS.rows = {
     ['client.menus.ontop'] = 'The game\'s windows (menus, the action menu, the macro bar, item details, shops) are drawn over fancychat\'s chat, and over the windows of any addon that asks. With fancychat\'s "Prevent obstructing FFXI UI" on, the chat also stays where it is.\n'
         .. 'Off: fancychat draws over them, or slides out of their way, as it does in Ashita.',
     ['client.menus.ontop.feather'] = 'Where a game window goes over an addon\'s window (Menus over fancychat), the addon\'s window fades into it over this many pixels in from its edge, instead of stopping at a straight edge. The fade follows the windows\' corners (Windows > Corners).\n'
-        .. '0: a straight edge. Needs VanaCore\'s Direct3D 12 or 11 renderer. Plugins\' drawing keeps the straight edge.',
+        .. '0: a straight edge. Needs Tsunagi\'s Direct3D 12 or 11 renderer. Plugins\' drawing keeps the straight edge.',
     ['client.items.rows'] = 'How many rows the Items list, the auction house\'s Sell list and the Mog House lists (View House) show before they scroll.',
     ['client.auction.rows'] = 'How many rows the auction house\'s item list shows before it scrolls.',
     ['client.shop.rows'] = 'How many rows a shop\'s list (buying or selling) shows before it scrolls.',
@@ -3452,7 +3450,7 @@ TIPS.rows = {
     ['client.target.bar.x'] = 'Moves the HP bar left or right inside the window.',
     ['client.target.bar.y'] = 'Moves the HP bar up or down inside the window.',
     ['client.target.bar.mask'] = 'The white outline with blue ends behind the HP bar. Off, only the colour bar shows.',
-    ['client.target.bar.outline'] = 'When the window is another width the game outline is left out and VanaCore draws a thin white one round the bar.',
+    ['client.target.bar.outline'] = 'When the window is another width the game outline is left out and Tsunagi draws a thin white one round the bar.',
     ['client.target.lock'] = 'What shows on a locked-on target: the game\'s picture, a glowing border, or nothing. Both follow the window\'s width and its cut or rounded corners.',
     ['client.target.lock.color'] = 'The glowing border\'s colour.',
     ['client.target.lock.pulse'] = 'The glow slowly brightens and dims.',
@@ -3696,7 +3694,7 @@ TIPS.panels = {
     ['Chat window'] = 'The chat window\'s background and border.',
     ['Compass'] = 'The compass near the chat.',
     ['Menus'] = 'Menus the game opens over the chat.',
-    ['Logging'] = 'What VanaCore writes to its log file.',
+    ['Logging'] = 'What Tsunagi writes to its log file.',
     ['Draw distance'] = 'How far away the game draws things.',
     ['Shadows'] = 'Shadows cast by the sun. Turns the game\'s own shadows off.',
     ['Ambient Occlusion'] = 'Darkens corners and creases to add depth.',
@@ -3731,7 +3729,7 @@ TIPS.panels = {
     ['Temperature'] = 'Tints the picture warmer by day and cooler at night, outdoors. It works through the Colour grade, so that must be on too.',
     ['Moon'] = 'The moon in the sky.',
     ['Texture Filtering'] = 'How sharp textures stay in the distance and at a slant.',
-    ['Water Shader'] = 'VanaCore\'s own moving water, with the bed showing through where it is shallow.',
+    ['Water Shader'] = 'Tsunagi\'s own moving water, with the bed showing through where it is shallow.',
     ['Mass Grass'] = 'Adds lots of grass and flowers on the ground. West Ronfaure so far.',
     ['Snow Trails'] = 'Footprints in the snow where characters walk. Shading only: the ground is not dug.',
     ['Snow Effects'] = 'Falling snow settles on rocks, roofs, ledges and players in the open, and thaws once it stops. Weather Effects must be on. DirectX 12.',
@@ -3757,10 +3755,9 @@ TIPS.panels = {
     ['EXP window'] = 'The level and EXP window under the Status window.',
     ['Nameplates'] = 'The names over characters\' heads.',
     ['Developer'] = 'Logs and tools for fixing problems. Most players can leave these alone.',
-    ['Commands'] = "VanaCore's own commands. Switch one off and your own addon or plugin with that name gets it instead.",
-    ['Boot.txt'] = 'scripts\\boot.txt: the commands VanaCore runs when the game starts.',
-    ['AI MCP'] = 'Lets an AI app on this PC look inside the game.',
-    ['Demo Showcase'] = 'Shows off what VanaCore can do while you play, on your screen only. Stopping one puts everything back.',
+    ['Commands'] = "Tsunagi's own commands. Switch one off and your own addon or plugin with that name gets it instead.",
+    ['Boot.txt'] = 'scripts\\boot.txt: the commands Tsunagi runs when the game starts.',
+    ['Demo Showcase'] = 'Shows off what Tsunagi can do while you play, on your screen only. Stopping one puts everything back.',
     ['Startup'] = 'What happens when the game starts.',
 }
 
@@ -3772,7 +3769,7 @@ local function grass_asset_rows(rows)
     local out = {}
     for _, row in ipairs(rows) do
         if row.grass_assets then
-            out[#out + 1] = note("What grows: the drawn blades, VanaCore's own plants and your own (//vana grass capture beside some grass or "
+            out[#out + 1] = note("What grows: the drawn blades, Tsunagi's own plants and your own (//vana grass capture beside some grass or "
                                  .. 'shrubs). Switch each on and set its share: 70 and 30 grow seven of the one for three of the other.')
             local ok, assets = pcall(vana.graphics.grass_assets)
             for _, a in ipairs(ok and assets or {}) do
@@ -3781,7 +3778,7 @@ local function grass_asset_rows(rows)
                 -- on when over 0; a DLL from before it says none, and Type 2's blades alone grew
                 local default = a.default or (a.id == 'blades' and 100 or 0)
                 local t = needs_dx(toggle(a.name, 'graphics', key, default > 0))
-                t.tip = (a.shipped and "VanaCore's own" or 'From your library (config\\grass\\' .. a.id .. '.json)') .. (a.kind ~= '' and (': ' .. a.kind) or '')
+                t.tip = (a.shipped and "Tsunagi's own" or 'From your library (config\\grass\\' .. a.id .. '.json)') .. (a.kind ~= '' and (': ' .. a.kind) or '')
                 out[#out + 1] = t
                 local share = needs_dx(slider('Share', 'graphics', key .. '.amount', default, 0, 100, 5, '%d'))
                 share.tip = 'Its share of the mix, against the others switched on.'
@@ -3800,7 +3797,7 @@ end
 -- command added to either goes here too. { name, label, tooltip }
 local COMMANDS = {
     { 'screenshot', 'Save a screenshot', "Saves a screenshot, as Print Screen does (its bind runs /screenshot).\n"
-                                        .. "/screenshot hide leaves VanaCore's own drawing out, show keeps it, open opens the folder." },
+                                        .. "/screenshot hide leaves Tsunagi's own drawing out, show keeps it, open opens the folder." },
     { 'copy', 'Copy the chat line', "Copies what's typed in the chat line to the clipboard (Ashita's /copy)." },
     { 'paste', 'Paste into the chat line', "Types the clipboard into the chat line where the caret is (Ashita's /paste)." },
     { 'cancel', 'Take an effect off you', '/cancel <status name or id> takes a status effect off you: /cancel invisible, /cancel 69.' },
@@ -3837,7 +3834,7 @@ local COMMANDS = {
     { 'ambient', 'Toggle the ambient light', '/ambient turns Ambient Light Strength off, or back on at the level it had.\n'
                                              .. '/ambient on, /ambient off, or a level: /ambient 50 for 50%.' },
     { sub = 'Always on' },
-    { 'vana', 'The VanaCore window', 'Opens and closes this window. /vana help lists what else it takes.', kept = true },
+    { 'vana', 'The Tsunagi window', 'Opens and closes this window. /vana help lists what else it takes.', kept = true },
     { 'addon', 'Load and unload addons', '/addon load, unload, reload and list.', kept = true },
     { 'plugin', 'Load and unload plugins', '/plugin load, unload and list.', kept = true },
     { 'exec', 'Run a script', '/exec <script> runs scripts\\<script>.txt.', kept = true },
@@ -3853,8 +3850,8 @@ local COMMANDS = {
 local function commands_rows()
     local rows = {
         header('Commands'),
-        note('Switch a command off and VanaCore leaves it to your own addons and plugins. /name and //name go together.', 'terminal'),
-        subheader('VanaCore'),
+        note('Switch a command off and Tsunagi leaves it to your own addons and plugins. /name and //name go together.', 'terminal'),
+        subheader('Tsunagi'),
     }
     for _, c in ipairs(COMMANDS) do
         if c.sub ~= nil then
@@ -3868,7 +3865,7 @@ local function commands_rows()
             if c.kept then
                 -- VanaCore needs it (commands.cpp's kKept ignores a key for it): shown on, locked, and no key to reset
                 row.get, row.lock_if, row.keep = function () return true end, function () return true end, true
-                row.tip = row.tip .. '\nVanaCore needs it, so it stays on.'
+                row.tip = row.tip .. '\nTsunagi needs it, so it stays on.'
             else
                 row.resets = true -- the section's reset turns every command back on
                 row.tip = row.tip .. '\nOff: /' .. c[1] .. ' and //' .. c[1] .. ' go to your own addons and plugins, and the game.'
@@ -4253,8 +4250,8 @@ local TABS = {
         rows = function ()
             return {
                 -- (its heading not drawn: the banner says it; a search still shows it. vana.lua's draw_section)
-                (function (row) row.bare = true return row end)(header('VanaCore')),
-                banner('A modern launcher and client for FINAL FANTASY XI.'),
+                (function (row) row.bare = true return row end)(header('Tsunagi')),
+                banner('A launcher and client for FINAL FANTASY XI by Spongeh, based on VanaCore by Vekien & Carver.'),
                 subheader('Info'),
                 -- the version first, its value larger (big: vana.lua's info row); Window scale after it
                 (function (row) row.big = true return row end)(info('Version', function () return 'v' .. tostring(vana.version) end)),
@@ -4323,7 +4320,7 @@ local TABS = {
     },
     {
         name = 'Client',
-        aliases = { 'developer', 'mcp', 'gamepad', 'gamepads', 'discord', 'commands', 'boot' }, -- (window, input, game, display: Graphics' and Game Options' since 2026-12-06)
+        aliases = { 'developer', 'gamepad', 'gamepads', 'discord', 'commands', 'boot' }, -- (window, input, game, display: Graphics' and Game Options' since 2026-12-06)
         buttons = { { 'Frame stats', function () vana.chat.run('/vana stats') end, 'account_tree', 'Frame stats: where a frame goes (/vana stats)' },
                     { 'Performance graph', function () vana.chat.run('/vana graph') end, 'show_chart', 'Performance graph: FPS and more, 1 minute (/vana graph)' } },
         rows = function ()
@@ -4406,17 +4403,17 @@ local TABS = {
                         local what = M.copy ~= nil and M.copy.NAMES[kind] or kind
                         local source = chars.from()
                         if M.copy == nil then
-                            print("VanaCore: couldn't copy the " .. what .. ": the copies (copy.lua) didn't load.")
+                            print("Tsunagi: couldn't copy the " .. what .. ": the copies (copy.lua) didn't load.")
                             return false
                         end
                         local sent, why = M.copy.send(kind, source, chars.to)
                         if sent == nil then
-                            print("VanaCore: couldn't copy " .. (source ~= '' and source .. "'s " or 'the ') .. what .. ': ' .. tostring(why) .. '.')
+                            print("Tsunagi: couldn't copy " .. (source ~= '' and source .. "'s " or 'the ') .. what .. ': ' .. tostring(why) .. '.')
                             return false
                         elseif sent == 0 then
-                            print('VanaCore: asked ' .. source .. ' for its ' .. what .. ' (to ' .. chars.to_text() .. ').')
+                            print('Tsunagi: asked ' .. source .. ' for its ' .. what .. ' (to ' .. chars.to_text() .. ').')
                         else
-                            print('VanaCore: ' .. source .. "'s " .. what .. ' ' .. M.copy.sent_text(sent) .. '.')
+                            print('Tsunagi: ' .. source .. "'s " .. what .. ' ' .. M.copy.sent_text(sent) .. '.')
                         end
                         return true
                     end }
@@ -4430,7 +4427,7 @@ local TABS = {
                 local windows = os.getenv('WINDIR') or os.getenv('SystemRoot') or 'C:\\Windows'
                 local own = os.getenv('LOCALAPPDATA')
                 for _, group in ipairs({
-                    { "VanaCore's fonts", { vana.paths.install .. '\\fonts\\imgui', vana.paths.install .. '\\fonts' } },
+                    { "Tsunagi's fonts", { vana.paths.install .. '\\fonts\\imgui', vana.paths.install .. '\\fonts' } },
                     { 'Windows fonts', { own and own .. '\\Microsoft\\Windows\\Fonts' or '', windows .. '\\Fonts' } },
                 }) do
                     local names = {}
@@ -4501,7 +4498,7 @@ local TABS = {
                     -- its own profile if it has one, else [ffxi]'s: mode, button map and the controller together
                     local ok, why = vana.gamepad.apply_profile(value)
                     if not ok then
-                        print('VanaCore: the gamepad is saved for the next start (' .. tostring(why) .. ').')
+                        print('Tsunagi: the gamepad is saved for the next start (' .. tostring(why) .. ').')
                     end
                 end
                 pick.rebuild = true -- the switches below are the picked controller's
@@ -4531,7 +4528,7 @@ local TABS = {
                 rows[#rows + 1] = fishing
                 -- the one switch for the addons' windows (Party Finder, the Auction House): [addons] gamepad, which
                 -- they read; off, a window is the mouse's and the keyboard's and the pad stays the game's
-                local addons = toggle('XInput gamepad support in VanaCore addons (experimental)', 'addons', 'gamepad', false)
+                local addons = toggle('XInput gamepad support in Tsunagi addons (experimental)', 'addons', 'gamepad', false)
                 addons.get = function () return (tonumber(vana.config.get('addons', 'gamepad') or '') or 0) ~= 0 end
                 addons.set = function (on) vana.config.set('addons', 'gamepad', on and '1' or '0') end
                 addons.lock_if = off
@@ -4700,11 +4697,11 @@ local TABS = {
                 local function off(key) return (tonumber(vana.config.get('discord', key) or '') or 1) == 0 end
                 local status_row = toggle('Discord status', 'discord', 'enabled', true)
                 status_row.rebuild = true -- the rows under it lock and unlock by it
-                -- the application the profile shows as the game; its default VanaCore's for PlayOnline as installed, else
-                -- CatsEyeXI's (src/core/discord.cpp's application()). Custom: the ID typed in the row under it
+                -- the application the profile shows as the game; its default CatsEyeXI's on its server, else none, as Tsunagi
+                -- has none of its own (src/core/discord.cpp's application()). Custom: the ID typed in the row under it
                 local app = choice('Discord app', 'discord', 'app',
-                                   vana.game ~= nil and vana.game.server ~= nil and (vana.game.server() or {}).retail and 'vanacore' or 'catseyexi',
-                                   { { 'vanacore', 'VanaCore' }, { 'catseyexi', 'CatsEyeXI' }, { 'custom', 'Custom' } })
+                                   vana.discord.preview().default or 'none',
+                                   { { 'none', 'None' }, { 'catseyexi', 'CatsEyeXI' }, { 'custom', 'Custom' } })
                 app.dropdown = true
                 app.lock_if = function () return off('enabled') end
                 -- what each of the status's lines shows, two side by side on Line 1 and Line 2 (row.also); the words
@@ -4769,9 +4766,7 @@ local TABS = {
             rows[#rows + 1] = toggle('Update boot.txt on addon load/unload', 'addons', 'boot.follow', true)
             rows[#rows + 1] = { kind = 'textfile', label = 'boot.txt', path = vana.paths.boot or vana.paths.install .. '\\scripts\\boot.txt' } -- (the boot script: [addons] boot=, a VanaCore App server's own)
             -- Developer: VanaCore's log and each kind of logging in it ([logging]: dllmain.cpp, crash.cpp, frametime.cpp,
-            -- graphics.cpp's DRED, mousediag.cpp), and the MCP server in the game ([mcp], src/core/mcp.cpp) for AI tools on
-            -- this PC (it starts and stops within 2 seconds of the switch)
-            local mcp_port = vana.config.get('mcp', 'port') or '47800'
+            -- graphics.cpp's DRED, mousediag.cpp)
             for _, row in ipairs({
                 warn(header('Developer')),
                 subheader('Tools'),
@@ -4847,60 +4842,7 @@ local TABS = {
             }) do
                 rows[#rows + 1] = row
             end
-            -- [mcp] available=0 (a server that doesn't want AI tools in its players' games): no AI MCP rows, and
-            -- mcp.cpp never starts the server
-            for _, row in ipairs((tonumber(vana.config.get('mcp', 'available') or '') or 1) == 0 and {} or {
-                subheader('AI MCP'),
-                note('Lets an AI app on this PC, such as Claude Code, look inside the game while you play and work in it: '
-                     .. 'it can read the game\'s memory and code, watch packets and the chat log, take screenshots, '
-                     .. 'and run commands and Lua. For modding and reverse engineering.', 'smart_toy'),
-                note('Only programs on this PC can reach it, and your chat log says when one connects. '
-                     .. 'Leave it off when no AI is using it.', 'lock'),
-                toggle('MCP server', 'mcp', 'enabled', false),
-                status('Server', function ()
-                    local on = (tonumber(vana.config.get('mcp', 'enabled') or '') or 0) ~= 0
-                    local info = vana.mcp and vana.mcp.info and vana.mcp.info()
-                    if info == nil then
-                        return on and 'on at the next start' or 'off'
-                    end
-                    if info.running then
-                        local text = 'on, http://127.0.0.1:' .. info.port .. '/mcp'
-                        if info.client ~= '' and info.idle >= 0 then
-                            text = text .. ' - ' .. info.client .. ', last used ' ..
-                                   (info.idle < 60 and math.floor(info.idle) .. 's ago' or math.floor(info.idle / 60) .. 'm ago')
-                        end
-                        return text
-                    end
-                    if info.failed then
-                        return "couldn't start: its port is taken (switch it off and on to try again)"
-                    end
-                    return on and 'starting...' or 'off'
-                end),
-                -- every chat that connected since the game started (an MCP session each), the 4 used most recently
-                status('Chats', function ()
-                    local info = vana.mcp and vana.mcp.info and vana.mcp.info()
-                    local list = info and info.sessions or {}
-                    if #list == 0 then
-                        return 'none yet'
-                    end
-                    table.sort(list, function (a, b) return a.idle < b.idle end)
-                    local parts = {}
-                    for i = 1, math.min(#list, 4) do
-                        local s = list[i]
-                        local ago = s.idle < 60 and math.floor(s.idle) .. 's' or math.floor(s.idle / 60) .. 'm'
-                        parts[#parts + 1] = '#' .. s.number .. ' ' .. (s.name ~= '' and s.name or s.client) .. ' (' .. ago .. ')'
-                    end
-                    if #list > 4 then
-                        parts[#parts + 1] = '+' .. (#list - 4) .. ' more'
-                    end
-                    return table.concat(parts, ', ')
-                end),
-                note('To connect Claude Code (or the Claude desktop app\'s Code tab), run this once in a terminal: '
-                     .. 'claude mcp add --scope user --transport http vanacore http://127.0.0.1:' .. mcp_port .. '/mcp'),
-            }) do
-                rows[#rows + 1] = row
-            end
-            -- Demo Showcase, after AI MCP (vana\demo.lua): a timelapse, snow, rain, a weather tour, a camera orbit to show
+            -- Demo Showcase (vana\demo.lua): a timelapse, snow, rain, a weather tour, a camera orbit to show
             -- VanaCore off while playing, each put back as it was when stopped
             for _, row in ipairs(M.demo ~= nil and M.demo.rows() or {}) do
                 rows[#rows + 1] = row
@@ -4914,7 +4856,7 @@ local TABS = {
                 end)(),
                 { kind = 'action', label = 'Reset all settings', text = 'Reset all settings', action = 'reset_all',
                   confirm = 'Click again to reset every setting',
-                  tip = "Every tab's settings back to VanaCore's defaults\nThe on/off switches, the renderer, the addons and plugins loaded, "
+                  tip = "Every tab's settings back to Tsunagi's defaults\nThe on/off switches, the renderer, the addons and plugins loaded, "
                         .. "Pivot's overlays and addon windows' places stay as they are" },
             }) do
                 rows[#rows + 1] = row
@@ -5043,7 +4985,7 @@ local TABS = {
                 { kind = 'action', label = 'Logs', text = 'Open DLSS log', action = 'open_dlss_log',
                   tip = "Opens logs\\dlss.log: everything the DLSS helper wrote (DLSS, DLSS 5, FSR, frame generation)",
                   more = { { kind = 'action', label = 'Open DLSS 5 log', text = 'Open DLSS 5 log', action = 'open_dlss5_log',
-                             tip = "Opens logs\\dlss5.log: DLSS 5's lines alone, out of the DLSS log and VanaCore's, "
+                             tip = "Opens logs\\dlss5.log: DLSS 5's lines alone, out of the DLSS log and Tsunagi's, "
                                    .. 'with why it did or didn\'t run' } } },
                 -- (the Resolution and Frame generation lines are on the Debug window's DLSS tab: debug.lua)
                 -- Advanced Settings, as Shadows' and Mass Grass's are: hidden unless Client > VanaCore > Shaders' Enable Advanced
@@ -5621,7 +5563,7 @@ local TABS = {
                                 switch = { get = function () return tonumber(vana.config.get('graphics', 'water') or '') == 1 end,
                                            set = function (on) vana.config.set('graphics', 'water', on and '1' or '0') end } })),
                 callout('Extremely beta', 'Being heavily tested and debugged right now. What you see is not the final look.', 'danger'),
-                note("Custom is VanaCore's own water in place of the game's: the zone's flat water tiles (Bastok Markets'), the game's level water models (the sea) and, with Find water at All, the ponds and streams in the zone's own meshes, wherever your footsteps say there's water. Waterfalls stay the game's. Game keeps the game's own water and mirrors the world and the sky in it (DirectX 12). Off, the game's water is drawn."),
+                note("Custom is Tsunagi's own water in place of the game's: the zone's flat water tiles (Bastok Markets'), the game's level water models (the sea) and, with Find water at All, the ponds and streams in the zone's own meshes, wherever your footsteps say there's water. Waterfalls stay the game's. Game keeps the game's own water and mirrors the world and the sky in it (DirectX 12). Off, the game's water is drawn."),
                 -- Water Style (water.style): Custom, VanaCore's own water (the rows below); Game, the game's own water given the
                 -- reflections (Direct3D 12's: gfx_d3d12_water_hlsl.h), as strong as World mirror, reaching Mirror reach, rippled by
                 -- Mirror ripple; the rows of VanaCore's own water locked (custom_water)
@@ -5630,7 +5572,7 @@ local TABS = {
                 subheader('Depth'),
                 custom_water(needs_dx(toggle('Water pass', 'graphics', 'water.pass', true))),
                 custom_water(needs_dx(toggle('Sea to the horizon (experimental)', 'graphics', 'water.horizon', false))),
-                custom_water(needs_dx(toggle('VanaCore sea', 'graphics', 'water.sea', true))),
+                custom_water(needs_dx(toggle('Tsunagi sea', 'graphics', 'water.sea', true))),
                 custom_water(needs_dx(toggle('Shadows on the water', 'graphics', 'water.shadows', false))),
                 note("The water drawn after the rest of the world, over it: the bed shows through where the water is shallow, its own colour takes over as it deepens, and the shore gets a soft edge and a line of foam. Off, the water is a solid sheet, as before."),
                 custom_water(needs_dx(slider('See-through depth', 'graphics', 'water.depth', 4, 0.5, 20, 0.5, '%.1f'))),
@@ -5643,7 +5585,7 @@ local TABS = {
                 -- VanaCore's rain (src/gfx/d3d8_rain.h, gfx_hlsl_rain.h): while the weather is rain
                 subheader('Rain'),
                 needs_dx(toggle('Rain', 'graphics', 'rain', true)),
-                note("VanaCore's own rain while the weather is rain: streaks that the world and the characters hide, no rain under roofs, bridges or in caves, splashes where the drops land on the ground and on the characters, and a wet sheen on the ground."),
+                note("Tsunagi's own rain while the weather is rain: streaks that the world and the characters hide, no rain under roofs, bridges or in caves, splashes where the drops land on the ground and on the characters, and a wet sheen on the ground."),
                 needs_dx(slider('Density', 'graphics', 'rain.density', 1, 0.2, 3, 0.05)),
                 needs_dx(slider('Splashes', 'graphics', 'rain.splash', 1, 0, 3, 0.05)),
                 needs_dx(slider('Splash Range', 'graphics', 'rain.range', 48, 8, 500, 1, '%.0f yalms')),
@@ -5870,7 +5812,7 @@ local TABS = {
                 callout('Experimental', 'Still being worked on. Expect it to change.', 'warning'),
                 needs_dx(status('Sand here', function ()
                     if vana.graphics.sand_here == nil then
-                        return 'needs a newer VanaCore'
+                        return 'needs a newer Tsunagi'
                     end
                     return vana.graphics.sand_here() and 'yes' or 'none in this zone'
                 end)),
@@ -5931,7 +5873,7 @@ local TABS = {
                 -- (a VanaCore.Core.dll from before Mass Birds has neither: the button does nothing, the line says so)
                 needs_dx(status('In the sky', function ()
                     if vana.graphics.birds_count == nil then
-                        return 'needs a newer VanaCore'
+                        return 'needs a newer Tsunagi'
                     end
                     local birds, flocks = vana.graphics.birds_count()
                     return string.format('%d birds in %d flocks', birds, flocks)
@@ -7117,9 +7059,9 @@ local TABS = {
                                    run = function ()
                                        local gone, why = vana.ui.remove_font(family)
                                        if gone then
-                                           print('VanaCore: ' .. family .. ' is deleted.')
+                                           print('Tsunagi: ' .. family .. ' is deleted.')
                                        else
-                                           print('VanaCore: ' .. family .. ' can\'t be deleted: ' .. tostring(why))
+                                           print('Tsunagi: ' .. family .. ' can\'t be deleted: ' .. tostring(why))
                                        end
                                    end }
                 end
@@ -7311,7 +7253,7 @@ local TABS = {
                 pair('Colour', nil, { colour_pick('Background', 'client', 'window.color', '#1A1D33'),
                                       colour_pick('Border', 'client', 'window.border.color', '#8A8FA6') }),
                 image_browse('Background image', 'client', 'window.image',
-                             'A .png or .jpg from anywhere on your PC, drawn in place of the windows\' background. It is copied into VanaCore\'s images folder.'),
+                             'A .png or .jpg from anywhere on your PC, drawn in place of the windows\' background. It is copied into Tsunagi\'s images folder.'),
                 (function (row) row.lock_if = function () return (vana.config.get('client', 'window.image') or '') == '' end return row end)(
                     choice('Image fit', 'client', 'window.image.fit', 'fill',
                            { { 'fill', 'Fill' }, { 'stretch', 'Stretch' }, { 'tile', 'Tile' }, { 'screen', 'Screen' } })),
@@ -7859,8 +7801,6 @@ local TABS = {
                 -- the target's arrow and lock-on (the HUD Manager's Target Window had them until 2026-11-05)
                 header('Target'),
                 toggle('Show the arrow over the target', 'client', 'target.arrow', true),
-                -- how far away it can be targeted ([graphics] drawdistance.target; was on Graphics > Draw distance)
-                choice('Targeting distance', 'graphics', 'drawdistance.target', 'game', { { 'game', "Game's distance" }, { 'drawn', 'As far as drawn' } }),
                 subheader('Lock-on'),
                 choice('Lock-on style', 'client', 'target.lock', 'game', { { 'game', 'Game' }, { 'glow', 'Glowing border' }, { 'none', 'None' } }),
                 colour_pick('Lock-on colour', 'client', 'target.lock.color', '#FF2A2A'),
@@ -8756,14 +8696,14 @@ function layers.command(words, quiet)
         for _, item in ipairs(#starts > 1 and starts or items) do
             names[#names + 1] = plain(item.label)
         end
-        print((name == '' and 'VanaCore: /vana toggle <name> [on|off] switches one of: '
-            or 'VanaCore: /vana toggle ' .. name .. (#starts > 1 and ' could be: ' or ' isn\'t one of: '))
+        print((name == '' and 'Tsunagi: /vana toggle <name> [on|off] switches one of: '
+            or 'Tsunagi: /vana toggle ' .. name .. (#starts > 1 and ' could be: ' or ' isn\'t one of: '))
             .. table.concat(names, ', ') .. '.')
         return
     end
     local why = found.why()
     if why ~= nil then
-        print('VanaCore: ' .. found.label .. ' can\'t be switched. ' .. why)
+        print('Tsunagi: ' .. found.label .. ' can\'t be switched. ' .. why)
         return
     end
     if want == nil then
@@ -8771,7 +8711,7 @@ function layers.command(words, quiet)
     end
     layers.switch({ found }, function () return want end)
     if not quiet then
-        print('VanaCore: ' .. found.label .. (want and ' on.' or ' off.'))
+        print('Tsunagi: ' .. found.label .. (want and ' on.' or ' off.'))
     end
 end
 
@@ -8787,7 +8727,7 @@ function M.reset_all()
         end
     end
     reset_rows(rows)
-    print('VanaCore: every setting is back to its default; the on/off switches are as they were.')
+    print('Tsunagi: every setting is back to its default; the on/off switches are as they were.')
 end
 
 -- Client > Developer > Reload settings: the settings file as it is on disk (the account's, else vanacore.ini) is taken up
@@ -8795,12 +8735,12 @@ end
 -- is on)
 function M.reload_settings()
     if vana.config.reload == nil or not vana.config.reload() then
-        print("VanaCore: couldn't take the settings file up.")
+        print("Tsunagi: couldn't take the settings file up.")
         return
     end
     vana.graphics.reload()
     M.rebuild()
-    print('VanaCore: the settings file taken up.')
+    print('Tsunagi: the settings file taken up.')
 end
 
 -- Graphics > DLSS > Logs: the DLSS helper's log (logs\dlss.log, every run appended: written only while logging is on), and
@@ -8822,7 +8762,7 @@ local function log_tail(path, bytes) -- a log's last `bytes` (a long one's whole
 end
 local function open_log(path)
     if M.open_path == nil then
-        print('VanaCore: ' .. path)
+        print('Tsunagi: ' .. path)
         return
     end
     M.open_path(path)
@@ -8831,7 +8771,7 @@ function M.open_dlss_log()
     local path = vana.paths.install .. '\\logs\\dlss.log'
     local file = io.open(path, 'rb')
     if file == nil then
-        print("VanaCore: there's no DLSS log yet (logs\\dlss.log): it's written while DLSS or FSR runs, with logging on "
+        print("Tsunagi: there's no DLSS log yet (logs\\dlss.log): it's written while DLSS or FSR runs, with logging on "
               .. '(Client > Developer > Logging).')
         return
     end
@@ -8864,14 +8804,14 @@ function M.open_dlss5_log()
         return lower:find('dlss helper: on ', 1, true) or lower:find("dlss helper: the game's gone", 1, true)
     end) + pick('vanacore.log')
     if found == 0 then
-        print("VanaCore: no DLSS 5 lines in the logs yet: they're written while DLSS 5 is on and DLSS runs, with logging on "
+        print("Tsunagi: no DLSS 5 lines in the logs yet: they're written while DLSS 5 is on and DLSS runs, with logging on "
               .. '(Client > Developer > Logging).')
         return
     end
     local path = logs .. 'dlss5.log'
     local file = io.open(path, 'wb')
     if file == nil then
-        print("VanaCore: couldn't write " .. path .. '.')
+        print("Tsunagi: couldn't write " .. path .. '.')
         return
     end
     file:write('DLSS 5 lines from logs\\dlss.log and logs\\vanacore.log, ', os.date('%Y-%m-%d %H:%M:%S'), '\r\n\r\n',
@@ -8908,7 +8848,7 @@ function M.open_apiexplorer()
         elseif frames < 120 then
             vana.tasks.oncef(1, show)
         else
-            print("VanaCore: API Explorer didn't load (addons\\vanacore\\apiexplorer).")
+            print("Tsunagi: API Explorer didn't load (addons\\vanacore\\apiexplorer).")
         end
     end
     vana.tasks.oncef(1, show)
@@ -8918,7 +8858,7 @@ end
 -- hit), placed by the settings
 local function damage_test(kind)
     if vana.graphics.damage_test == nil then
-        print('VanaCore: the damage number tests need a newer VanaCore.')
+        print('Tsunagi: the damage number tests need a newer Tsunagi.')
         return
     end
     vana.graphics.damage_test(kind)
@@ -8931,14 +8871,14 @@ function M.damage_test_barrage() damage_test('barrage') end
 -- are off till they're done; the Compiling shaders toast shows it)
 function M.recompile_shaders()
     if vana.graphics.recompile == nil then
-        print('VanaCore: Recompile shaders needs a newer VanaCore.')
+        print('Tsunagi: Recompile shaders needs a newer Tsunagi.')
         return
     end
     if not vana.graphics.recompile() then
-        print("VanaCore: the shaders can't be recompiled: the game isn't drawing with VanaCore's renderer.")
+        print("Tsunagi: the shaders can't be recompiled: the game isn't drawing with Tsunagi's renderer.")
         return
     end
-    print("VanaCore: compiling the scene effects' shaders again.")
+    print("Tsunagi: compiling the scene effects' shaders again.")
 end
 
 -- Client > VanaCore > Reset ALL Advanced Settings: every setting in the Advanced Settings groups (the Graphics tab's DLSS,
@@ -8950,7 +8890,7 @@ function M.reset_advanced()
     for _, name in ipairs({ 'graphics', 'effects' }) do
         local ok, rows = pcall(function () return M.tab_named(name).rows() end)
         if not ok then
-            print('VanaCore: the advanced settings could not be found: ' .. tostring(rows))
+            print('Tsunagi: the advanced settings could not be found: ' .. tostring(rows))
             return
         end
         local inside = false
@@ -8966,7 +8906,7 @@ function M.reset_advanced()
     end
     M.reset_rows(list, true)
     M.rebuild()
-    print('VanaCore: every advanced setting is back to its default.')
+    print('Tsunagi: every advanced setting is back to its default.')
 end
 
 -- Client > Gamepads > Rescan gamepads: the list of controllers searched again (a pad plugged in does the same by itself)
@@ -9068,7 +9008,7 @@ end
         put(guid, 'mode', mode)
         local ok, why = vana.gamepad.apply({ mode = mode })
         if not ok then
-            print('VanaCore: the gamepad setting is saved for the next start (' .. tostring(why) .. ').')
+            print('Tsunagi: the gamepad setting is saved for the next start (' .. tostring(why) .. ').')
         end
     end
 
@@ -9103,7 +9043,7 @@ end
         put(guid, 'buttons', buttons)
         local ok, why = vana.gamepad.apply({ buttons = buttons })
         if not ok then
-            print('VanaCore: the gamepad setting is saved for the next start (' .. tostring(why) .. ').')
+            print('Tsunagi: the gamepad setting is saved for the next start (' .. tostring(why) .. ').')
         end
     end
 
@@ -9218,10 +9158,10 @@ end)()
     local function finish(list)
         capture = nil
         if #list == 1 and trigger(list[1], playstation()) then
-            print('VanaCore: a trigger alone isn\'t a Switch Game button; hold it and press another.')
+            print('Tsunagi: a trigger alone isn\'t a Switch Game button; hold it and press another.')
         elseif #list > 0 then
             store(table.concat(list, '+'))
-            print('VanaCore: Switch Game is ' .. gp.switch_text() .. '.')
+            print('Tsunagi: Switch Game is ' .. gp.switch_text() .. '.')
         end
         if M.rebuild ~= nil then
             M.rebuild()
@@ -9333,7 +9273,7 @@ end)()
         if capture ~= nil then
             capture = nil
             store('')
-            print('VanaCore: Switch Game is cleared.')
+            print('Tsunagi: Switch Game is cleared.')
             return
         end
         listen()
@@ -9363,7 +9303,7 @@ end)()
             capture.frames = capture.frames - 1
             if capture.frames <= 0 then
                 capture = nil
-                print('VanaCore: Switch Game: no buttons pressed.')
+                print('Tsunagi: Switch Game: no buttons pressed.')
             end
         end
         if not pending then
@@ -9379,7 +9319,7 @@ end)()
             end
         end
         if #others == 0 then
-            print('VanaCore: Switch Game: no other game is running.')
+            print('Tsunagi: Switch Game: no other game is running.')
             return
         end
         table.sort(others)
@@ -9391,7 +9331,7 @@ end)()
             end
         end
         if vana.clients.front == nil or not vana.clients.front(target) then
-            print("VanaCore: Switch Game: the other game couldn't be brought in front.")
+            print("Tsunagi: Switch Game: the other game couldn't be brought in front.")
         end
     end, 'vana.switchgame')
 

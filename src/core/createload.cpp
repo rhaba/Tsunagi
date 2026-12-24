@@ -108,7 +108,7 @@ void install(HMODULE game)
     const std::uintptr_t resize = scan::find(game, kResize);
     const std::uintptr_t free = scan::find(game, kFree);
     if (set_zone == 0 || allocate == 0 || resize == 0 || free == 0) {
-        log::write(L"Character creation: its file loading isn't as VanaCore knows it in FFXiMain.dll: left as it is");
+        log::write(L"Character creation: its file loading isn't as Tsunagi knows it in FFXiMain.dll: left as it is");
         return;
     }
     InitializeCriticalSection(&g_lock);

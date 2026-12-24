@@ -738,7 +738,7 @@ local TIPS = {
     seq_label = 'The sequence shown. Click to open Save / Load and pick another.',
     dof = 'Depth of field: blurs what is nearer or farther than the focus. For the free camera only: yours comes back when it goes off.',
     grade = 'Colour grade: Saturation, Contrast, Brightness, Warmth and Hue. For the free camera only: yours comes back when it goes off.',
-    fx_off = "Needs VanaCore's effects running: /vana, Graphics > Effects (Direct3D 11 or 12).",
+    fx_off = "Needs Tsunagi's effects running: /vana, Graphics > Effects (Direct3D 11 or 12).",
     facing = 'Facing: turns your character on the spot, for a photo. On your screen only: it turns back when the free camera goes off.',
     nameplates = 'Nameplates: the names over heads, on or off. Put back as they were when the free camera goes off.',
     focus = 'Focus: what stays sharp.',
@@ -1480,7 +1480,7 @@ local GFX_ROWS = {
     { key = 'ao', label = 'Ambient occlusion', icon = 'cube', default = 1.0, on = 1.0, min = 0.05, max = 2, step = 0.05,
       tip = 'Ambient occlusion: how dark corners and creases get. Adds depth.' },
     { key = 'sun', label = 'Shadows', icon = 'half', default = 0.6, on = 0.6, min = 0.05, max = 1, step = 0.05,
-      tip = "Shadows: how dark VanaCore's sun shadows are. The game's own stay off while these are on." },
+      tip = "Shadows: how dark Tsunagi's sun shadows are. The game's own stay off while these are on." },
     -- (/vana's Lighting > Sun strength, asked for: off by default, 1 when it's turned on, up to 3; its slider goes
     -- down to 0, which is off, as /vana's does: the others stop at 0.05)
     { key = 'day_bright', label = 'Sun strength', icon = 'sun', default = 0, on = 1, min = 0, max = 3, step = 0.05,
@@ -2390,7 +2390,7 @@ end
 -- kept.
 -------------------------------------------------------------------------------
 
-local SAVED_NOTE = 'Sequences are saved as you change them, to settings\\addons\\freecam\\sequences.json in the VanaCore '
+local SAVED_NOTE = 'Sequences are saved as you change them, to settings\\addons\\freecam\\sequences.json in the Tsunagi '
     .. 'folder. Copy that file to another install to take them with you.'
 
 local function saveload_height(ctx, w)

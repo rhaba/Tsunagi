@@ -89,7 +89,7 @@ struct Common {
     static void frame(const char* what)
     {
         if (!g_logged_frame.exchange(true))
-            log::write(L"Ashita plugins: %hs called ImGui's %hs, which is VanaCore's to call; it did nothing", caller_name().c_str(), what);
+            log::write(L"Ashita plugins: %hs called ImGui's %hs, which is Tsunagi's to call; it did nothing", caller_name().c_str(), what);
     }
     static void NewFrame(void*) { frame("NewFrame"); }
     static void EndFrame(void*) { frame("EndFrame"); }
@@ -107,7 +107,7 @@ struct Common {
     static void set_allocators()
     {
         if (!g_logged_allocators.exchange(true))
-            log::write(L"Ashita plugins: %hs set ImGui's memory allocators; VanaCore keeps its own", caller_name().c_str());
+            log::write(L"Ashita plugins: %hs set ImGui's memory allocators; Tsunagi keeps its own", caller_name().c_str());
     }
     // Ashita's ImGui allocates with malloc and free (its SDK's note), so a plugin's ImVector can free what it gave
     static void* MemAlloc(void*, size_t size) { return std::malloc(size); }

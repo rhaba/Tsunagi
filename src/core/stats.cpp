@@ -529,7 +529,7 @@ Node part_node(const Window& w, int s, double fk)
 // Direct3D calls (at the scene's end; the sky at the world's first draw), each as named for its part of the GPU
 Node world_cpu(const Acc& a)
 {
-    Node world = leaf("VanaCore's world (True Sky, Mass Grass, water, the weather...), inside the above", 0.0);
+    Node world = leaf("Tsunagi's world (True Sky, Mass Grass, water, the weather...), inside the above", 0.0);
     for (int k = 0; k < VANA_GFX_WORKS; ++k) {
         Node work = leaf(vanacore_gfx_work_name(k), a.world[k] / a.gfx);
         if (k == VANA_GFX_WORK_GRASS && a.grass > 0.0)
@@ -551,7 +551,7 @@ void world_parts(Node& scope, std::vector<Node>& world)
             scope.children.push_back(std::move(n));
         return;
     }
-    Node group = leaf("VanaCore's world (True Sky, Mass Grass, water, the weather...)", 0.0);
+    Node group = leaf("Tsunagi's world (True Sky, Mass Grass, water, the weather...)", 0.0);
     for (const Node& n : world)
         group.ms += n.ms;
     group.children = std::move(world);
@@ -603,7 +603,7 @@ View build(const Window& w, const char* over)
 
     // VanaCore's own work, by part, with each addon
     Node vanacore;
-    vanacore.name = "VanaCore";
+    vanacore.name = "Tsunagi";
     vanacore.ms = a.vanacore * pk;
     double accounted = 0.0;
     for (int s = 0; s < kSectionCount; ++s) {
@@ -1144,7 +1144,7 @@ const char* state_name(const std::string& state)
 {
     if (state == "N") return "Compiled Lua (JIT)";
     if (state == "I") return "Interpreted Lua";
-    if (state == "C") return "C code (VanaCore's API, libraries, FFI)";
+    if (state == "C") return "C code (Tsunagi's API, libraries, FFI)";
     if (state == "G") return "Garbage collection";
     if (state == "J") return "The JIT compiling";
     return "Other";
@@ -1600,7 +1600,7 @@ void draw_plugin_detail(double frame_ms)
                 ImGui::TextDisabled("Memory it has allocated");
                 if (!counted) {
                     big_text("not counted");
-                    ImGui::TextWrapped("More plugins were loaded at once than VanaCore counts (the log says)");
+                    ImGui::TextWrapped("More plugins were loaded at once than Tsunagi counts (the log says)");
                 } else {
                     big_text(memory_words(use.heap_kb + use.virtual_kb).c_str());
                     if (g_plugin_memory.size() > 1) {
@@ -1622,7 +1622,7 @@ void draw_plugin_detail(double frame_ms)
                 ImGui::EndTable();
             }
             if (counted && use.counters == 0)
-                ImGui::TextColored(vec4(P::amber), "It imports none of the allocators VanaCore counts: its memory can't be seen");
+                ImGui::TextColored(vec4(P::amber), "It imports none of the allocators Tsunagi counts: its memory can't be seen");
             ImGui::PushTextWrapPos(0.0f);
             ImGui::TextDisabled("Counted from as it loads: its C runtime and Windows heap blocks, and the address space it reserves. "
                                 "Not what other DLLs allocate for it (Direct3D's textures, its runtime's own).");
@@ -2057,7 +2057,7 @@ void draw()
     ImGui::SetNextWindowPos(ImVec2(60.0f, 100.0f), ImGuiCond_FirstUseEver);
     bool open = true;
     push_theme();
-    const bool shown = begin_window("VanaCore stats");
+    const bool shown = begin_window("Tsunagi stats");
     if (!shown) {
         end_window(false);
         pop_theme();
@@ -2220,7 +2220,7 @@ bool command(const std::vector<std::string>& parts, bool typed)
         return true;
     }
     if (option != "" && option != "on" && option != "off") {
-        chat::echo("/vana stats [on|off|save|<seconds>]: where a frame's time goes, as a tree (CPU, Direct3D calls, VanaCore, addons, GPU)");
+        chat::echo("/vana stats [on|off|save|<seconds>]: where a frame's time goes, as a tree (CPU, Direct3D calls, Tsunagi, addons, GPU)");
         return true;
     }
     const bool open = option == "on" ? true : option == "off" ? false : !g_open || g_hidden;

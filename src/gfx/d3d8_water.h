@@ -571,7 +571,7 @@ static int water_additive_game(const float lo[3], const float hi[3])
         while (j < said_n && (said_x[j] != lo[0] || said_z[j] != lo[2]))
             ++j;
         if (j == said_n && said_n < 64)
-            said_x[said_n] = lo[0], said_z[said_n] = lo[2], ++said_n, rt_log("[recomp] water: additive level surface x %.0f..%.0f z %.0f..%.0f at %.2f: the floor under it at %d of 3 points, %.2f under on average (none: VanaCore's water)%.0s\n",
+            said_x[said_n] = lo[0], said_z[said_n] = lo[2], ++said_n, rt_log("[recomp] water: additive level surface x %.0f..%.0f z %.0f..%.0f at %.2f: the floor under it at %d of 3 points, %.2f under on average (none: Tsunagi's water)%.0s\n",
                 lo[0], hi[0], lo[2], hi[2], (lo[1] + hi[1]) * 0.5f, n, n ? under / (float)n : 0.0f, 0.0f);
     }
     return n > 0;
@@ -649,7 +649,7 @@ static int water_draw_surface(GfxDraw* d, uint32_t nverts, const float lo[3], co
     {
         static uint32_t said;
         if (said < 8)
-            ++said, rt_log("[recomp] water: a water model's surface x %.0f..%.0f z %.0f..%.0f made VanaCore's water in its place, not keepable: pass %d, kept %u, data %u bytes, indices %s\n",
+            ++said, rt_log("[recomp] water: a water model's surface x %.0f..%.0f z %.0f..%.0f made Tsunagi's water in its place, not keepable: pass %d, kept %u, data %u bytes, indices %s\n",
                 lo[0], hi[0], lo[2], hi[2], g_water_set.pass, g_water_kept_n, d->data[0] ? d->size[0] : 0, d->indices ? (d->ibuf ? "in a static buffer" : "the game's memory") : "none");
     }
     return keep ? 2 : 0;

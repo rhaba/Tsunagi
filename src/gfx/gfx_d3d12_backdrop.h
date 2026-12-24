@@ -69,7 +69,7 @@ static void bd_below(void)
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(l, ROOT_BIND, 16, bind, 0);
     set_pso(g_present_layer_pso);
     set_topology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    dred_draw(l, "VanaCore's interface below the glass onto the window", 3);
+    dred_draw(l, "Tsunagi's interface below the glass onto the window", 3);
     ID3D12GraphicsCommandList_DrawInstanced(l, 3, 1, 0, 0);
 }
 

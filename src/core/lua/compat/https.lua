@@ -85,7 +85,7 @@ local function winhttp_requests()
 
     return function (method, host, port, uri, headers, body, seconds)
         local ms = max(floor(min(seconds or 15, 20) * 1000), 1) -- 0 would be no limit at all
-        local session = winhttp.vc_WinHttpOpen(wide('VanaCore'), 0, nil, nil, 0)
+        local session = winhttp.vc_WinHttpOpen(wide('Tsunagi'), 0, nil, nil, 0)
         if session == nil then
             return nil, 'WinHTTP failed to open'
         end
@@ -200,7 +200,7 @@ local function make_https()
     local http, parser = require('socket.http'), require('socket.url')
 
     local perform = winhttp_requests()
-    local https = { _VERSION = '1.0.2', _COPYRIGHT = 'LuaSec 1.0.2 - Copyright (C) 2009-2021 PUC-Rio (WinHTTP in VanaCore)', PORT = 443, TIMEOUT = 60 }
+    local https = { _VERSION = '1.0.2', _COPYRIGHT = 'LuaSec 1.0.2 - Copyright (C) 2009-2021 PUC-Rio (WinHTTP in Tsunagi)', PORT = 443, TIMEOUT = 60 }
 
     -- The connection object socket.http uses (LuaSocket's tcp object's methods that it calls)
     local Connection = {}
@@ -385,11 +385,11 @@ do
             error(format('bad argument #2 to \'setmode\' (string expected, got %s)', type(cfg.mode)), 2)
         end
         if cfg.mode ~= 'client' then
-            return nil, cfg.mode == 'server' and 'server mode isn\'t available in VanaCore (ssl.wrap is a client\'s)'
+            return nil, cfg.mode == 'server' and 'server mode isn\'t available in Tsunagi (ssl.wrap is a client\'s)'
                 or 'invalid mode'
         end
         if cfg.key or cfg.certificate or cfg.certificates then
-            return nil, 'a key or certificate of the addon\'s own isn\'t available in VanaCore'
+            return nil, 'a key or certificate of the addon\'s own isn\'t available in Tsunagi'
         end
         local ctx = { min = versions[1], max = versions[2] }
         -- as LuaSec's order: the CA certificates (a cafile that can't be read doesn't stop it here: its servers just
@@ -436,7 +436,7 @@ do
         return x509
     end
 
-    local ssl = { _VERSION = '1.0.2', _COPYRIGHT = 'LuaSec 1.0.2 as VanaCore has it (TLS through Mbed TLS)', config = config,
+    local ssl = { _VERSION = '1.0.2', _COPYRIGHT = 'LuaSec 1.0.2 as Tsunagi has it (TLS through Mbed TLS)', config = config,
         newcontext = newcontext, wrap = wrap }
     local function load_ssl()
         ssl.loadcertificate = load_x509().load
@@ -446,7 +446,7 @@ do
     preload['socket.ssl'] = load_ssl
     preload['ssl.config'] = function () return config end
     preload['ssl.x509'] = load_x509
-    local reason = 'LuaSec\'s own C modules aren\'t in VanaCore: require \'ssl\' (ssl.wrap works)'
+    local reason = 'LuaSec\'s own C modules aren\'t in Tsunagi: require \'ssl\' (ssl.wrap works)'
     local function refuse() error(reason, 2) end
     preload['ssl.core'], preload['ssl.context'] = refuse, refuse
 end

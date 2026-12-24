@@ -349,7 +349,7 @@ void hand(configmenu::Menus::Payload function, void* list, const void* payload)
 
 void give_up(const wchar_t* what)
 {
-    log::write(L"Menu buttons: the game's Action Menu isn't the one VanaCore knows (%ls): it's left without buttons", what);
+    log::write(L"Menu buttons: the game's Action Menu isn't the one Tsunagi knows (%ls): it's left without buttons", what);
     g_action.failed = true;
 }
 
@@ -655,7 +655,7 @@ bool patch_in()
     g_action.patched = write_code(frames + kFrameNamesAt, &table, sizeof table) && call_at(label + kDrawLabelAt, &label_sprite) &&
                        call_at(text + kHelpLineAt, &help_line) && call_at(build + kBuildEndAt, &build_end, 6);
     if (g_action.patched)
-        log::write(L"Menu buttons: the Action Menu's list of commands takes VanaCore's (FFXiMain.dll+0x%X, +0x%X, +0x%X, +0x%X)",
+        log::write(L"Menu buttons: the Action Menu's list of commands takes Tsunagi's (FFXiMain.dll+0x%X, +0x%X, +0x%X, +0x%X)",
                    static_cast<unsigned>(build + kBuildEndAt - reinterpret_cast<std::uintptr_t>(game)),
                    static_cast<unsigned>(label + kDrawLabelAt - reinterpret_cast<std::uintptr_t>(game)),
                    static_cast<unsigned>(text + kHelpLineAt - reinterpret_cast<std::uintptr_t>(game)),
@@ -756,14 +756,14 @@ void put_in(const configmenu::Menus& menus, const Found& found)
     const std::vector<Button>& buttons = g_buttons[index_of(Menu::action)];
     make_layout(g_original, blocks, count, std::min(static_cast<int>(buttons.size()), kFramesMost));
     if (!make_sheet(buttons)) {
-        give_up(L"VanaCore's sheet is too big");
+        give_up(L"Tsunagi's sheet is too big");
         return;
     }
     if (!sheet_listed(menus.sheets))
         hand(menus.sheet_add, menus.sheets, g_sheet);
     g_action.sheet_in = sheet_listed(menus.sheets);
     if (!g_action.sheet_in) {
-        give_up(L"VanaCore's sheet wasn't taken");
+        give_up(L"Tsunagi's sheet wasn't taken");
         return;
     }
     frames_in(menus);

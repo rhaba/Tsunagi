@@ -13,7 +13,7 @@ const std::wstring& dlss_exe()
         const DWORD attributes = GetFileAttributesW(path.c_str());
         const bool there = path.size() < MAX_PATH && attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
         log::write(there ? L"Graphics: DLSS and FSR run in a custom .exe: %ls ([graphics] dlss.exe)"
-                         : L"Graphics: the custom DLSS .exe isn't there, or its path is too long: %ls ([graphics] dlss.exe); VanaCore's runs",
+                         : L"Graphics: the custom DLSS .exe isn't there, or its path is too long: %ls ([graphics] dlss.exe); Tsunagi's runs",
                    path.c_str());
         vanacore_gfx_set_dlss_custom(there ? 1 : 0);
         return there ? path : own;

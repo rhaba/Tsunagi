@@ -299,7 +299,7 @@ local function write()
     end
     vana.fs.create_dir(FOLDER)
     if not vana.fs.write(FILE, table.concat(lines, '\n') .. '\n') then
-        print('VanaCore: couldn\'t save the addon presets (' .. FILE .. ').')
+        print('Tsunagi: couldn\'t save the addon presets (' .. FILE .. ').')
     end
 end
 
@@ -480,7 +480,7 @@ function ap.look(now)
                         loaded[name] = true
                         owned[name] = true
                     elseif not have[name] then
-                        print('VanaCore: addon preset ' .. p.name .. ': there is no addon called ' .. name .. '.')
+                        print('Tsunagi: addon preset ' .. p.name .. ': there is no addon called ' .. name .. '.')
                     end
                 end
             end
@@ -572,14 +572,14 @@ function ap.command(args)
     local list = presets()
     if #words == 0 then
         if #list == 0 then
-            print('VanaCore: no addon presets yet: make one in /vana > Addons > Presets.')
+            print('Tsunagi: no addon presets yet: make one in /vana > Addons > Presets.')
             return
         end
         local parts = {}
         for i, p in ipairs(list) do
             parts[#parts + 1] = string.format('%d %s (%s)', i, p.name, p.on and 'on' or 'off')
         end
-        print('VanaCore: addon presets: ' .. table.concat(parts, ', ') .. '. /addons preset <number or name> [on|off]')
+        print('Tsunagi: addon presets: ' .. table.concat(parts, ', ') .. '. /addons preset <number or name> [on|off]')
         return
     end
     local want = nil
@@ -597,14 +597,14 @@ function ap.command(args)
         p = find(which)
     end
     if p == nil then
-        print('VanaCore: there is no addon preset ' .. which .. ' (/addons presets shows them).')
+        print('Tsunagi: there is no addon preset ' .. which .. ' (/addons presets shows them).')
         return
     end
     if want == nil then
         want = not p.on
     end
     ap.set_on(p, want)
-    print('VanaCore: addon preset ' .. p.name .. ' is ' .. (want and 'on' or 'off') .. '.')
+    print('Tsunagi: addon preset ' .. p.name .. ' is ' .. (want and 'on' or 'off') .. '.')
 end
 
 -------------------------------------------------------------------------------
@@ -978,7 +978,7 @@ local function draw_add(row, id, lx, right, cy, alpha)
         if ok then
             add_name[1] = ''
         else
-            print('VanaCore: couldn\'t add the preset: ' .. why .. '.')
+            print('Tsunagi: couldn\'t add the preset: ' .. why .. '.')
         end
     end
 end

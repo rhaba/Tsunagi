@@ -86,8 +86,6 @@ are only what the source's comments recorded for the 2025-12-26 CatsEyeXI build.
 To get from one form to another:
 
 - **Ghidra:** the image base is `0x10000000`, so `FUN_1015a2d0` is `FFXiMain.dll+0x15A2D0`.
-- **In game:** the MCP tools (`read_memory`, `disassemble`, `find_pattern`) take expressions like
-  `[[FFXiMain.dll+0x4A1234]+0x10]+4`.
 - **Lua:** `vana.memory.find('FFXiMain.dll', 0, pattern[, offset[, count]])` searches the module's whole image with the
   same pattern syntax, from a script ([`addons/11-memory-and-ffi.md`](addons/11-memory-and-ffi.md)).
 
@@ -588,7 +586,7 @@ under each.
 
 #### Target check for far characters (`src/core/distance.cpp`)
 
-**Setting:** `[graphics] drawdistance.target` (game vs drawn), only relevant with `drawdistance.mobs` above the game's.
+**Setting:** none: always on, and only relevant with `drawdistance.mobs` above the game's.
 **What it does:** Detours the game's "can this actor be targeted" check (cdecl: actor, player, types, refused, self; 5-byte prologue `sub esp,8; push ebx; push ebp`) so a character past the game's own (1x) draw distance is refused. Uses the game's character-distance function (thiscall on the config) to get the game's own distance, calling it with the multiplier temporarily put back. Installed first time wanted; stays and passes through when not needed.
 
 | Signature | Finds | Pattern | Then |

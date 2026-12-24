@@ -13,7 +13,7 @@ constexpr float kW = 360, kH = 232;
 constexpr float kLogo = 84, kTrackX = 48, kTrackY = 200, kTrackH = 4;
 constexpr UINT kStatus = WM_APP + 1, kClosing = WM_APP + 2;
 constexpr UINT_PTR kSweepTimer = 1;
-constexpr wchar_t kClass[] = L"VanaCoreApp.Splash";
+constexpr wchar_t kClass[] = L"TsunagiApp.Splash";
 
 } // namespace
 
@@ -62,7 +62,7 @@ void Splash::run()
     RegisterClassExW(&wc);
     POINT cursor{};
     GetCursorPos(&cursor); // made on the mouse's screen, so it has that screen's DPI from the start
-    HWND window = canvas_.start(instance_) ? CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"VanaCore", WS_POPUP | WS_SYSMENU,
+    HWND window = canvas_.start(instance_) ? CreateWindowExW(WS_EX_LAYERED | WS_EX_APPWINDOW, kClass, L"Tsunagi", WS_POPUP | WS_SYSMENU,
                                                              cursor.x, cursor.y, 1, 1, nullptr, nullptr, instance_, this)
                                            : nullptr;
     if (window == nullptr) {
@@ -102,7 +102,7 @@ void Splash::render()
     hits_.clear();
     canvas_.card(0);
     canvas_.logo((kW - kLogo) / 2, 26, kLogo);
-    canvas_.text_centred(L"VanaCore", ui::Font::Big, kW / 2, 136, ui::rgb(ui::pal::white));
+    canvas_.text_centred(L"Tsunagi", ui::Font::Big, kW / 2, 136, ui::rgb(ui::pal::white));
     canvas_.text_centred(canvas_.fit(text, ui::Font::Small, kW - kTrackX * 2 + 24, false), ui::Font::Small, kW / 2, 172,
                          ui::rgb(note ? ui::pal::amber : ui::pal::dim));
     // the bar: filled to the progress, or a sweep across it while there's none to show

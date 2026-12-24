@@ -818,9 +818,9 @@ end
 local function header(now)
     local out = {}
     local function line(text) out[#out + 1] = text end
-    line('VanaCore gamepad recording  ' .. os.date('%Y-%m-%d %H:%M:%S'))
+    line('Tsunagi gamepad recording  ' .. os.date('%Y-%m-%d %H:%M:%S'))
     line('')
-    line('The first column is milliseconds since the recording started (VanaCore\'s clock). Tags:')
+    line('The first column is milliseconds since the recording started (Tsunagi\'s clock). Tags:')
     line('  pad.poll   the controller read straight from Windows, once a frame (at its end)')
     line('  game.pad   the game\'s own read of a controller button (XInput or DirectInput)')
     line('  key.msg    a key message reaching the game\'s window, with how long it sat in the queue')
@@ -945,7 +945,7 @@ end
 function rec.start(now)
     local a = load_api()
     if not a.ok then
-        print('VanaCore: the gamepad recording needs Windows\' controller functions: ' .. tostring(a.why))
+        print('Tsunagi: the gamepad recording needs Windows\' controller functions: ' .. tostring(a.why))
         return
     end
     local dir = vana.paths.install .. '\\logs'
@@ -953,7 +953,7 @@ function rec.start(now)
     local path = dir .. '\\gamepad-' .. os.date('%Y%m%d-%H%M%S') .. '.log'
     local file, why = io.open(path, 'w')
     if file == nil then
-        print('VanaCore: the gamepad recording could not open ' .. path .. ': ' .. tostring(why))
+        print('Tsunagi: the gamepad recording could not open ' .. path .. ': ' .. tostring(why))
         return
     end
     rec.file, rec.path = file, path
@@ -974,7 +974,7 @@ function rec.start(now)
     install()
     rec.on, gt.recording = true, true
     rec.saved = nil
-    print('VanaCore: recording the gamepad test to ' .. path .. ' (Stop in the Gamepad Test window, or /gamepad record)')
+    print('Tsunagi: recording the gamepad test to ' .. path .. ' (Stop in the Gamepad Test window, or /gamepad record)')
 end
 
 function rec.stop(now, why)
@@ -996,7 +996,7 @@ function rec.stop(now, why)
     rec.file = nil
     gt.hold = rec.held_before
     rec.saved, rec.saved_at = rec.path, now
-    print('VanaCore: gamepad recording saved to ' .. rec.path)
+    print('Tsunagi: gamepad recording saved to ' .. rec.path)
 end
 
 function M.gamepadtest_record_toggle()

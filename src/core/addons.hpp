@@ -131,9 +131,8 @@ void queue_window(const std::string& key, const std::string& window, const char*
 // (the states left as they are: the process is ending).
 void shutdown(bool as_game_thread);
 
-// The MCP server's lua tool: runs `code` in loaded addon `name`'s Lua (as an expression first, else as statements), and
-// gives what it printed and what it returned (tables shown `depth` levels deep) in `output`. "mcp" (addons\vanacore\mcp)
-// is loaded the first time it's asked for, and again after a crash. False with `error` when the addon isn't loaded or the
+// /addon exec and vana.addons.run: runs `code` in loaded addon `name`'s Lua (as an expression first, else as statements), and
+// gives what it printed and what it returned (tables shown `depth` levels deep) in `output`. False with `error` when the addon isn't loaded or the
 // code fails. Game thread.
 bool eval(const std::string& name, const std::string& code, int depth, std::string& output, std::string& error);
 

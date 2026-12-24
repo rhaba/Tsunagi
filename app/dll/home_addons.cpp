@@ -79,7 +79,7 @@ struct Own {
 };
 constexpr Own kOwn[] = {{L"vana", true, true},        {L"vanastore", true, false},   {L"keybinds", true, false},
                         {L"freecam", false, false},   {L"loadscreen", false, false}, {L"actorscale", false, false},
-                        {L"apiexplorer", false, false}, {L"mcp", false, false},      {L"sendkey", false, false}};
+                        {L"apiexplorer", false, false}, {L"sendkey", false, false}};
 
 // Not on the list: what isn't an addon (libs)
 bool listed(const std::wstring& kind, const std::wstring& name)
@@ -390,7 +390,7 @@ void Home::start_migrate(migrate::Kind kind)
             return;
         std::wstring why;
         if (!migrate::find(kind, picked, dir_, *found, why)) {
-            MessageBoxW(window_, why.c_str(), L"VanaCore", MB_OK | MB_ICONWARNING);
+            MessageBoxW(window_, why.c_str(), L"Tsunagi", MB_OK | MB_ICONWARNING);
             return;
         }
     }
@@ -401,16 +401,16 @@ void Home::start_migrate(migrate::Kind kind)
     if (!found->configs.empty())
         ask += L", their settings (config\\)";
     if (!found->libs.empty())
-        ask += L", " + plural(static_cast<int>(found->libs.size()), L"library", L"libraries") + L" its addons use that VanaCore doesn't carry";
+        ask += L", " + plural(static_cast<int>(found->libs.size()), L"library", L"libraries") + L" its addons use that Tsunagi doesn't carry";
     if (!found->script.empty())
         ask += L"\n" + found->script.substr(found->script.find_last_of(L'\\') + 1) + L": " + plural(found->loads, L"addon or plugin", L"addons and plugins") +
                L" it loads, and its other lines, for " + current().name + L"'s " + boot;
-    ask += std::wstring(L"\n\nCopy them into VanaCore? They go in its ") + (kind == migrate::Kind::Ashita ? L"addons\\ashita and plugins\\ashita" : L"addons\\windower and plugins\\windower") +
-           L" folders. Nothing VanaCore has already is replaced, and " + boot + L" is kept as it was in " + boot + L".before-migrate.";
+    ask += std::wstring(L"\n\nCopy them into Tsunagi? They go in its ") + (kind == migrate::Kind::Ashita ? L"addons\\ashita and plugins\\ashita" : L"addons\\windower and plugins\\windower") +
+           L" folders. Nothing Tsunagi has already is replaced, and " + boot + L" is kept as it was in " + boot + L".before-migrate.";
     const bool restart = own && !found->lines.empty();
     if (restart)
         ask += L"\n\nYes: " + boot + L" starts over with " + current().name + L"'s own lines, as its launcher starts the game.\nNo: they're added to what " + boot + L" loads now.";
-    const int answer = MessageBoxW(window_, ask.c_str(), L"VanaCore", (restart ? MB_YESNOCANCEL : MB_OKCANCEL) | MB_ICONQUESTION);
+    const int answer = MessageBoxW(window_, ask.c_str(), L"Tsunagi", (restart ? MB_YESNOCANCEL : MB_OKCANCEL) | MB_ICONQUESTION);
     if (answer == IDCANCEL)
         return;
     if (restart && answer == IDYES) {
@@ -500,7 +500,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
     hits_.add(kOpenBoot, open);
     hits_.add(kOpenAddons, folder);
     tip(kOpenBoot, L"Open scripts\\" + boot + L": what " + s.name + L" runs at every start");
-    tip(kOpenAddons, L"Open VanaCore's addons folder: every server's");
+    tip(kOpenAddons, L"Open Tsunagi's addons folder: every server's");
     canvas_.text(L"ADDONS", ui::Font::Label, r.left, y, ui::rgb(ui::pal::dim));
     int on = 0;
     for (const Addon& a : addons_)
@@ -519,7 +519,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
     const float foot = r.bottom - 44, row = 28, top = y + 2;
     const int rows = std::max(1, static_cast<int>((foot - top) / row)), count = static_cast<int>(addons_.size());
     if (count == 0) {
-        canvas_.text(L"No addons or plugins in VanaCore yet: bring yours over from Ashita or Windower", ui::Font::Small, r.left, top + row / 2,
+        canvas_.text(L"No addons or plugins in Tsunagi yet: bring yours over from Ashita or Windower", ui::Font::Small, r.left, top + row / 2,
                      ui::rgb(ui::pal::dim));
     } else {
         addons_scroll_ = std::max(0, std::min(addons_scroll_, count - rows));
@@ -541,7 +541,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
                 canvas_.outline(wx, cy - 9, ww, 18, 9, ui::rgb(ui::pal::amber, 0.6f));
                 canvas_.text_centred(kNotForRetail, ui::Font::Label, wx + ww / 2, cy, ui::rgb(ui::pal::amber));
             }
-            const std::wstring kind = a.rank > 0 ? L"Bundled" : std::wstring(a.kind == L"ashita" ? L"Ashita" : a.kind == L"windower" ? L"Windower" : L"VanaCore") +
+            const std::wstring kind = a.rank > 0 ? L"Bundled" : std::wstring(a.kind == L"ashita" ? L"Ashita" : a.kind == L"windower" ? L"Windower" : L"Tsunagi") +
                                       (a.plugin ? L" plugin" : L" addon");
             const float kw = canvas_.text_width(kind, ui::Font::Small) + 14, kx = a.rank > 0 ? r.left + 150 : r.left + 272;
             canvas_.outline(kx, cy - 9, kw, 18, 9, ui::rgb(ui::pal::white, 0.14f));
@@ -549,7 +549,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
             if (a.bundled >= 0) // (its status first: it lies on the row)
                 draw_bundled(a.bundled, r.right, cy);
             hits_.add(kAddonRow + i, D2D1::RectF(r.left - 6, cy - row / 2, r.right + 6, cy + row / 2));
-            tip(kAddonRow + i, a.locked ? std::wstring(L"VanaCore's own window: always on")
+            tip(kAddonRow + i, a.locked ? std::wstring(L"Tsunagi's own window: always on")
                                : warned ? std::wstring(L"This addon won't work on retail. Retail development is still a work in progress.")
                                : a.on ? L"Loads when " + s.name + L" starts: click to stop it" : L"Click to load it when " + s.name + L" starts");
         }
@@ -567,7 +567,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
         canvas_.button(b, kFrom[k], ui::Button::Secondary, t_of(kFromAshita + k), !running, ui::icon::download);
         if (!running)
             hits_.add(kFromAshita + k, b);
-        tip(kFromAshita + k, k == 0 ? L"Copy an Ashita folder's addons and plugins into VanaCore" : L"Copy a Windower folder's addons and plugins into VanaCore");
+        tip(kFromAshita + k, k == 0 ? L"Copy an Ashita folder's addons and plugins into Tsunagi" : L"Copy a Windower folder's addons and plugins into Tsunagi");
         x = b.right + 8;
     }
     const float room = r.right - x - 8;
@@ -577,7 +577,7 @@ void Home::page_addons(const D2D1_RECT_F& r)
     } else if (done) {
         const bool bad = result.failed > 0 || result.boot_failed;
         const std::wstring line = result.addons + result.plugins + result.libs == 0 && result.lines == 0
-                                      ? L"Nothing new: VanaCore had it all already"
+                                      ? L"Nothing new: Tsunagi had it all already"
                                       : plural(result.addons, L"addon", L"addons") + L", " + plural(result.plugins, L"plugin", L"plugins") +
                                             (result.libs > 0 ? L", " + plural(result.libs, L"library", L"libraries") : L"") + L" copied" +
                                             (result.loads > 0 ? L", " + plural(result.loads, L"load", L"loads") + L" added" : L"") +

@@ -375,7 +375,7 @@ void report(double seconds)
     }
     g_direct3d = 0.0;
     log::write(L"Frames: %.0f fps; frame %.1f ms (%.1f-%.1f); in it: game %.1f, its Direct3D calls %.1f, its sleeps %.1f, "
-               L"VanaCore %.1f, FPS limit %.1f, Present %.1f ms; Direct3D per frame: %ls; sleeps on the render thread, per second: %ls; on other "
+               L"Tsunagi %.1f, FPS limit %.1f, Present %.1f ms; Direct3D per frame: %ls; sleeps on the render thread, per second: %ls; on other "
                L"threads: %.0f; system-wide timer %.2f ms",
                frames / seconds, average, g_frame_min, g_frame_max, game, direct3d, sleeping / frames, g_vanacore / frames,
                g_limit / frames, g_present / frames, methods.empty() ? L"not timed" : methods.c_str(),

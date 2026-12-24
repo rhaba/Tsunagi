@@ -155,7 +155,7 @@ bool kept(const ini::Value& value)
 {
     const std::wstring& section = value.section;
     const std::wstring& key = value.key;
-    if (named(section, L"server") || named(section, L"mcp") || named(section, L"characters") || ini::session_only(section, key))
+    if (named(section, L"server") || named(section, L"characters") || ini::session_only(section, key))
         return true;
     if (named(section, L"client"))
         return named(key, L"pol") || named(key, L"ffxi") || named(key, L"bootloader");

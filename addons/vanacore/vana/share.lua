@@ -144,14 +144,14 @@ end
 function share.unpack(text)
     local raw = share.b64decode(text or '')
     if raw == nil then
-        return nil, "That isn't a VanaCore preset string."
+        return nil, "That isn't a Tsunagi preset string."
     end
     local first = raw:match('^([^\n]*)\n')
     if first == nil or not first:match('^VCP%d+$') then
-        return nil, "That isn't a VanaCore preset string."
+        return nil, "That isn't a Tsunagi preset string."
     end
     if tonumber(first:match('%d+')) > tonumber(MAGIC:match('%d+')) then
-        return nil, 'That string is from a newer VanaCore: update this one to read it.'
+        return nil, 'That string is from a newer Tsunagi: update this one to read it.'
     end
     local body, sum = raw:match('^(.*\n)c\t(%x+)\n?$')
     if body == nil then

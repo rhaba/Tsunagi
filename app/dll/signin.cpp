@@ -37,10 +37,10 @@ bool post(const std::wstring& site, const wchar_t* action, const std::string& ke
     uc.lpszUrlPath = path, uc.dwUrlPathLength = 1024;
     if (!WinHttpCrackUrl(url.c_str(), 0, 0, &uc) || uc.nScheme != INTERNET_SCHEME_HTTPS)
         return false;
-    net::Handle session(WinHttpOpen(L"VanaCoreApp/" VCAPP_DLL_VERSION_STR, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+    net::Handle session(WinHttpOpen(L"TsunagiApp/" VCAPP_DLL_VERSION_STR, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                                     WINHTTP_NO_PROXY_BYPASS, 0));
     if (!session)
-        session.h = WinHttpOpen(L"VanaCoreApp/" VCAPP_DLL_VERSION_STR, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
+        session.h = WinHttpOpen(L"TsunagiApp/" VCAPP_DLL_VERSION_STR, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
                                 WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session)
         return false;
@@ -154,7 +154,7 @@ bool sign_in(const std::wstring& site, const std::atomic<bool>& stop, Session& o
     const std::string code = device["device_code"].str();
     const double interval = device["interval"].number, expires = device["expires_in"].number;
     if (!page_fine(site, page) || !code_like(code) || interval < 2 || interval > 60 || expires < 15 || expires > 600) {
-        error = L"The website's sign-in answer wasn't one VanaCore knows. It may have changed: try their own launcher.";
+        error = L"The website's sign-in answer wasn't one Tsunagi knows. It may have changed: try their own launcher.";
         return false;
     }
     ShellExecuteW(nullptr, L"open", page.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -215,7 +215,7 @@ bool play(const std::wstring& site, const std::string& key, std::string& user, s
     if (!fine) {
         SecureZeroMemory(token.data(), token.size());
         token.clear();
-        error = L"The website's game login wasn't one VanaCore knows. It may have changed: try their own launcher.";
+        error = L"The website's game login wasn't one Tsunagi knows. It may have changed: try their own launcher.";
         return false;
     }
     return true;

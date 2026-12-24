@@ -169,7 +169,7 @@ using plugin_fault::guarded;
 
 void say_error(const std::string& text)
 {
-    chat::write(chat::kDefaultMode, chat::header() + chat::colour(chat::kError, text), "VanaCore");
+    chat::write(chat::kDefaultMode, chat::header() + chat::colour(chat::kError, text), "Tsunagi");
 }
 
 // Calls into `plugin` (as the plugin being called), guarded: a fault disables it.
@@ -339,7 +339,7 @@ void unimplemented(const char* method)
         if (!g_unimplemented.insert(method).second)
             return;
     }
-    log::write(L"Ashita plugins: %hs called %hs, which VanaCore doesn't implement yet (it did nothing)",
+    log::write(L"Ashita plugins: %hs called %hs, which Tsunagi doesn't implement yet (it did nothing)",
                caller.empty() ? "a plugin" : caller.c_str(), method);
 }
 
@@ -482,7 +482,7 @@ bool load(const std::string& display, const std::string& path, const std::string
         free_module();
         char version[32];
         sprintf_s(version, "%.2f", p.interface_version);
-        error = std::string("it's built for Ashita interface ") + version + "; VanaCore hosts 4.16 and 4.30";
+        error = std::string("it's built for Ashita interface ") + version + "; Tsunagi hosts 4.16 and 4.30";
         return false;
     }
     if (!call_plugin(p, "expCreatePlugin", [&] { p.object = create(args.c_str()); }) || p.object == nullptr) {

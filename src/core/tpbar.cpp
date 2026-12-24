@@ -455,7 +455,7 @@ void apply()
         if (g_number_call != 0)
             write_offset(g_number_call,
                          static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&draw_number) - (g_number_call + 5)));
-        log::write(L"TP bar: the party list's MP bar call is VanaCore's ([client] party.tpbar=%d, party.tp=%d)", g_on ? 1 : 0,
+        log::write(L"TP bar: the party list's MP bar call is Tsunagi's ([client] party.tpbar=%d, party.tp=%d)", g_on ? 1 : 0,
                    g_every ? 1 : 0);
     } else {
         write_offset(g_call, g_original);

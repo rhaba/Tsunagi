@@ -255,8 +255,8 @@ void install(const std::wstring& copy)
                         imports::hook(self, "KERNEL32.dll", "GetPrivateProfileSectionW", &get_section, g_get_section) &&
                         imports::hook(self, "KERNEL32.dll", "GetPrivateProfileStringW", &get_string, g_get_string) &&
                         imports::hook(self, "KERNEL32.dll", "GetPrivateProfileIntW", &get_int, g_get_int);
-    log::write(hooked ? L"Settings: VanaCore reads %ls from memory, read whole again as it changes"
-                      : L"Settings: VanaCore's reads of %ls couldn't be pointed at memory; Windows reads each key from the file",
+    log::write(hooked ? L"Settings: Tsunagi reads %ls from memory, read whole again as it changes"
+                      : L"Settings: Tsunagi's reads of %ls couldn't be pointed at memory; Windows reads each key from the file",
                copy.c_str());
 }
 

@@ -5,7 +5,7 @@
     push_build.py vanacore/vanacore --folder <dir>    push the folder as the vanacore build (what every player gets)
     push_build.py vanacore/vanacore --folder <dir> --partial
                                                       push the folder's files into the build, nothing else listed or
-                                                      deleted (bundle_app.ps1: VanaCoreApp.exe and .dll alone)
+                                                      deleted (bundle_app.ps1: TsunagiApp.exe and .dll alone)
     push_build.py <build> --folder <dir> --externals-from vanacore/vanacore
                                                       ... and bring its EXTERNAL files up to vanacore's (another build,
                                                       such as the old vcdev test build, by hand)
@@ -63,7 +63,7 @@ PUBLIC_ORIGIN = "https://launcher.catseyexi.com"
 # deletes them; --externals-from copies them from another build on R2 (vcdev takes vanacore's):
 #   plugins\vanacore\              CatsEyeXI's plugins, released from their own repositories
 #   addons\ashita\                 the launcher repository's addon updater
-#   addons\vanacore\yunagearopt\   the addon updater's VanaCore native addons ("native": true in its addons.json)
+#   addons\vanacore\yunagearopt\   the addon updater's Tsunagi native addons ("native": true in its addons.json)
 #   addons\vanacore\<addon>\       every addon folder in CatsAndBoats/cexi-addons' addons/vanacore/ (its Publish to R2
 #                                  workflow), read from GitHub at each run (cexi_addons()), with CEXI_ADDONS_KNOWN
 EXTERNAL_FIXED = [
@@ -340,7 +340,7 @@ def cexi_addons():
     True), or (CEXI_ADDONS_KNOWN, False) when GitHub couldn't be read. GITHUB_TOKEN, when set, is sent: GitHub allows
     an anonymous caller 60 requests an hour."""
     url = f"https://api.github.com/repos/{CEXI_ADDONS_REPO}/contents/addons/vanacore?ref=main"
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "VanaCore-push-build"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "Tsunagi-push-build"}
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -455,7 +455,7 @@ def main():
             die(f"{source['tag']}/{source['name']} has no files on R2 to promote")
         # A whole build only: one that was never pushed whole (vcdev before its first release) would take every
         # file it hasn't from the build it's promoted to, with --deletes
-        lacking = [f for f in ("VanaCore.exe", "VanaCore.Core.dll") if f.lower() not in {k.lower() for k in wanted}]
+        lacking = [f for f in ("Tsunagi.exe", "VanaCore.Core.dll") if f.lower() not in {k.lower() for k in wanted}]
         if lacking:
             die(f"{source['tag']}/{source['name']} on R2 has no {', '.join(lacking)}: not a whole build, not promoted")
         log(f"Fetching {len(wanted)} file(s) of {source['tag']}/{source['name']} from R2 into {folder}...")
@@ -500,7 +500,7 @@ def main():
     # an addon moving to cexi-addons: the package may still have it, and cexi-addons' copy is the one players get
     for n in cexi:
         if os.path.isdir(os.path.join(folder, "addons", "vanacore", n)):
-            log(f"  note: addons\\vanacore\\{n} is cexi-addons' now: the package's copy isn't pushed (take it out of VanaCore)")
+            log(f"  note: addons\\vanacore\\{n} is cexi-addons' now: the package's copy isn't pushed (take it out of Tsunagi)")
     if not local:
         die(f"{folder} holds no files to push")
     with cf.ThreadPoolExecutor(max_workers=16) as pool:

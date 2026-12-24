@@ -38,7 +38,7 @@ local function partial(name, t, absent)
             if absent ~= nil and absent[key] then
                 return nil
             end
-            error(('%s.%s is not supported by VanaCore yet'):format(name, tostring(key)), 2)
+            error(('%s.%s is not supported by Tsunagi yet'):format(name, tostring(key)), 2)
         end,
     })
 end
@@ -2266,7 +2266,7 @@ function windower.register_event(...)
         hear(name)
         if not RAISED[name] and not noted[name] then
             noted[name] = true
-            vana.log(("listens for Windower's '%s' event, which VanaCore doesn't raise yet"):format(name))
+            vana.log(("listens for Windower's '%s' event, which Tsunagi doesn't raise yet"):format(name))
         end
     end
     return unpack(ids)
@@ -3233,7 +3233,7 @@ function windower.get_windower_settings()
     end
     return {
         x_res = width, y_res = height, ui_x_res = width, ui_y_res = height,
-        window_x_pos = 0, window_y_pos = 0, launcher_version = 'VanaCore ' .. vana.version,
+        window_x_pos = 0, window_y_pos = 0, launcher_version = 'Tsunagi ' .. vana.version,
         -- strings on Windower too: its release branch and its hook's version, and its profile's name and the game's
         -- version, which are the VanaCore App's here (the profile or server it started the game with, the install's
         -- version as its patch.cfg has it: "30261102_1"), nil when the game wasn't started by the App
@@ -4572,8 +4572,8 @@ do
                                     (#events > 8 and ', ...' or '') .. ')'
             end
             vana.log(name .. ' uses Windower ' .. table.concat(calls, ', ') .. (#events > 0 and ' | events: ' .. table.concat(events, ', ') or '') ..
-                     " that VanaCore doesn't have yet")
-            vana.chat.write('(Windower Addon) ' .. name .. " uses what VanaCore doesn't have yet: " .. table.concat(parts, ', '), 1)
+                     " that Tsunagi doesn't have yet")
+            vana.chat.write('(Windower Addon) ' .. name .. " uses what Tsunagi doesn't have yet: " .. table.concat(parts, ', '), 1)
         end
     end
 end

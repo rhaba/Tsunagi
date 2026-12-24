@@ -97,7 +97,7 @@ bool turn_off_cipher(HMODULE polcore)
     // push 1; push edx; lea eax,[ebx+8]; push edi; lea ecx,[esp+1Ch]; push eax; push ecx; call cipher
     const std::uintptr_t site = scan::find(polcore, "6A 01 52 8D 43 08 57 8D 4C 24 1C 50 51 E8");
     if (site == 0) {
-        report(L"this PlayOnline (polcore) isn't one VanaCore knows (not found: IRC cipher)");
+        report(L"this PlayOnline (polcore) isn't one Tsunagi knows (not found: IRC cipher)");
         return false;
     }
     const std::uintptr_t call_at = site + 13;

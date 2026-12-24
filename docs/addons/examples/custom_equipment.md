@@ -2,7 +2,7 @@
 
 The main menu's Equipment item opens the addon's window instead of the game's. `vana.gameui.catch` hears the choice and
 keeps it from the game; the window draws what `vana.game.equipment()` and `vana.game.container()` say is worn. It shows
-a trigger by item name, a window that opens from a game event, and `off` on unload (not needed: VanaCore drops an
+a trigger by item name, a window that opens from a game event, and `off` on unload (not needed: Tsunagi drops an
 addon's triggers when it goes, but it shows the call).
 
 ## `myequip.lua`

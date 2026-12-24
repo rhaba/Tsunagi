@@ -258,7 +258,7 @@ void show(const text::Style& letters, const text::Style& stroked, bool upper)
     pic.caret_lit = caret != std::wstring::npos && caret_lit(shown, caret) ? 1u : 0u;
     vanacore_gfx_set_input_line(&pic);
     if (!g.told)
-        g.told = true, log::write(L"True Font: the chat line is drawn as one picture in its font, with VanaCore's caret");
+        g.told = true, log::write(L"True Font: the chat line is drawn as one picture in its font, with Tsunagi's caret");
 }
 
 int __cdecl text_hook(int x, int y, const char* text, std::uint32_t colour)

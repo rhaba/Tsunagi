@@ -3,14 +3,14 @@
 ## Writing to the chat log
 
 ```lua
-print(...)                      -- the arguments joined with spaces, as a line in the chat log (and VanaCore's log)
+print(...)                      -- the arguments joined with spaces, as a line in the chat log (and Tsunagi's log)
 vana.chat.write(text[, mode])   -- a line (or lines: "\n" splits) in the chat log, in chat mode `mode`'s colour
-vana.log(...)                   -- VanaCore's log only (logs\vanacore.log), as "<addon>: ..."
+vana.log(...)                   -- Tsunagi's log only (logs\vanacore.log), as "<addon>: ..."
 ```
 
-`mode` is the game's chat mode number, which picks the line's colour. VanaCore uses these for its own lines:
+`mode` is the game's chat mode number, which picks the line's colour. Tsunagi uses these for its own lines:
 
-| mode | Colour | VanaCore uses it for |
+| mode | Colour | Tsunagi uses it for |
 |------|--------|----------------------|
 | 1 | White | The default: what `print` uses |
 | 2 | Green | Success ("Loaded: ...") |
@@ -34,7 +34,7 @@ vana.chat.run(line[, mode[, from_addon]])   -- runs `line` as if typed, on the n
 ```
 
 Anything the player could type: a game command (`'/ma "Cure IV" <t>'`, `'/p Pulling'`, `'/equip main "Excalibur"'`), a
-VanaCore command (`'/addon reload tparty'`, `'/bind ^f1 /ja "Provoke" <t>'`), or a line of chat. It goes through every
+Tsunagi command (`'/addon reload tparty'`, `'/bind ^f1 /ja "Provoke" <t>'`), or a line of chat. It goes through every
 addon's `command` handlers like a typed line, with `e.injected` true.
 
 `from_addon` true says the line is one the addon hands the game on its own account, as Windower's `input` and Ashita's
@@ -102,7 +102,7 @@ end)
 | `mode` | The three mode bytes: `bit.band(e.mode, 0xFF)` is the chat mode | The mode typed in |
 | `mode_modified` | Assign to change the colour | |
 | `indent`, `indent_modified` | Whether the line is indented (a continuation) | |
-| `injected` | VanaCore or an addon wrote it | |
+| `injected` | Tsunagi or an addon wrote it | |
 | `blocked` | An earlier addon blocked it | the same |
 
 Returning `true` or setting `e.blocked = true` drops the line. Changes to `*_modified` apply even when you don't block.

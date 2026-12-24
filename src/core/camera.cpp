@@ -1645,7 +1645,7 @@ void keep_shared()
         if (write_code(reinterpret_cast<std::uintptr_t>(shared), &kGame[value], sizeof kGame[value]) && !g_shared_said) {
             g_shared_said = true;
             log::write(L"Camera: the game's %g, which its walking animations read too, was %g (xicamera's? it sets the "
-                       L"camera's distance there, and the zoom is VanaCore's: unload it); put back",
+                       L"camera's distance there, and the zoom is Tsunagi's: unload it); put back",
                        kGame[value], was);
         }
     }
@@ -1701,7 +1701,7 @@ bool point_site(std::size_t i, bool ours)
         log::write(L"Camera: the game's code at FFXiMain.dll+0x%X isn't as it was found (another patch has it); [camera] zoom "
                    L"leaves its constant %ls there",
                    static_cast<unsigned>(at - 2 - reinterpret_cast<std::uintptr_t>(GetModuleHandleW(L"FFXiMain.dll"))),
-                   ours ? L"the game's" : L"VanaCore's");
+                   ours ? L"the game's" : L"Tsunagi's");
     }
     return ok;
 }
@@ -1866,7 +1866,7 @@ void read_settings(bool first)
             addons::clear_notice("cam");
     }
     if (first)
-        addons::notice("flycam", "VanaCore has a free camera built in (/freecam). Don't have both on at once. You can "
+        addons::notice("flycam", "Tsunagi has a free camera built in (/freecam). Don't have both on at once. You can "
                                  "unload flycam.");
     if (first || next.distance != g_settings.distance || next.nearest != g_settings.nearest ||
         next.farthest != g_settings.farthest)

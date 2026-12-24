@@ -3,7 +3,7 @@
 Your addon decides what one of the game's menu items does. Here, choosing **Party > Find Member** in the main menu opens
 your addon's own search instead of the game's.
 
-This is what VanaCore does for the Party Finder addon today, through a setting made just for it
+This is what Tsunagi does for the Party Finder addon today, through a setting made just for it
 (`[client] partyfinder.findmember`). With `replace`, any addon can do it.
 
 ## 1. `myfinder.lua`
@@ -52,5 +52,5 @@ Everything else in the Party menu stays the game's.
   Unloading does it too.
 - **One addon at a time.** A second addon that asks gets `false, 'held by X'`, and takes over when the first lets go.
   Open your window some other way too, such as a command, so the addon is still usable then.
-- **Other menu items:** each needs VanaCore to hook that menu first. Find Member is the only one in this mockup;
+- **Other menu items:** each needs Tsunagi to hook that menu first. Find Member is the only one in this mockup;
   Config buttons are [add_button.md](add_button.md).

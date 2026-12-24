@@ -95,7 +95,7 @@ Home::Bundled::Item Home::update_bundled(net::Http& http, const json::Value& cat
 // The `wanted` ones in turn (the updates' thread, after VanaCore's own; `state` is busy already), the rest's versions read
 void Home::run_bundled(const std::shared_ptr<Bundled>& state, const std::wstring& dir, const std::vector<bool>& wanted, HWND window)
 {
-    if (exists(dir + L"\\VanaCore.exe")) {
+    if (exists(dir + L"\\Tsunagi.exe")) {
         const auto& list = bundled::list();
         const auto set_item = [&](std::size_t i, const Bundled::Item& item) {
             {
@@ -116,7 +116,7 @@ void Home::run_bundled(const std::shared_ptr<Bundled>& state, const std::wstring
             set_item(i, item);
         }
         const char* const version = VCAPP_DLL_VERSION_STR;
-        net::Http http((L"VanaCoreApp/" + std::wstring(version, version + std::strlen(version))).c_str());
+        net::Http http((L"TsunagiApp/" + std::wstring(version, version + std::strlen(version))).c_str());
         std::string body;
         json::Value catalogue;
         if (http.get(bundled::kCatalogue, L"*/*", kMostList, body, nullptr) && json::parse(body, catalogue)) {

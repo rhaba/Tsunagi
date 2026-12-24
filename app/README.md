@@ -1,14 +1,10 @@
-# VanaCore App
+# Tsunagi App
 
-<p align="center">
-  <img src="../assets/launcher_preview.png" alt="The VanaCore Launcher with a retail profile and a private server profile" width="900">
-</p>
+A Windows app for starting Tsunagi, in two signed files:
 
-A Windows app for starting VanaCore, in two signed files:
-
-- **VanaCoreApp.exe**: the splash, the update check (to come), then loads VanaCoreApp.dll. Kept small and changed rarely,
+- **TsunagiApp.exe**: the splash, the update check (to come), then loads TsunagiApp.dll. Kept small and changed rarely,
   since a new signed exe starts its certificate's reputation over.
-- **VanaCoreApp.dll**: every view and all the logic. Updated freely, and in future by the exe itself.
+- **TsunagiApp.dll**: every view and all the logic. Updated freely, and in future by the exe itself.
 
 They agree on `shared/app_api.h`: plain C, a version number (`VANACOREAPP_API`) the exe checks before calling the DLL.
 Both link the CRT in (/MT), so the two files are all it needs.
@@ -25,34 +21,34 @@ Both land in `app\build\Release\` (Debug in `app\build\Debug\`), each with its `
 
 ## Updating
 
-At the splash, VanaCoreApp.exe asks GitHub for the newest published App release (`app-v<version>`, not a draft) and
-compares it with VanaCoreApp.dll's own version. A newer one is downloaded (the release's `VanaCoreApp.dll`), checked
+At the splash, TsunagiApp.exe asks GitHub for the newest published App release (`app-v<version>`, not a draft) and
+compares it with TsunagiApp.dll's own version. A newer one is downloaded (the release's `TsunagiApp.dll`), checked
 against `app.json`'s SHA-256, its signature and signer (the exe's), and its version, then swapped in; the old DLL stays
-beside it as `VanaCoreApp.dll.old` and comes back if the new one won't load. Only the DLL: a release whose API needs a newer
+beside it as `TsunagiApp.dll.old` and comes back if the new one won't load. Only the DLL: a release whose API needs a newer
 exe is left for the player to download. Anything that fails (no network, GitHub down, a folder that can't be written)
 leaves the DLL as it was, says so on the splash in amber, and the app starts. `--no-update` skips the check;
 `VANACOREAPP_RELEASES` points it at another releases list (a fork's, for testing).
 
-## VanaCore's version
+## Tsunagi's version
 
-Where VanaCoreInstaller.exe put VanaCore (its `unins000.dat` beside the App), the App keeps it up to date as it opens: the
+Where TsunagiInstaller.exe put Tsunagi (its `unins000.dat` beside the App), the App keeps it up to date as it opens: the
 newest release's installer, checked (signed, by whoever signed the App) and run silently over the folder (`dll/home_update.cpp`).
-Settings > About's **VanaCore version** picks which: Auto (the newest), or any published release with an installer (0.9.10 on,
+Settings > About's **Tsunagi version** picks which: Auto (the newest), or any published release with an installer (0.9.10 on,
 read with the Updates tab's list of GitHub's releases). A version picked is written as `[app] vanacore.version=0.9.38` in the
-App's `vanacore.ini`, and its release's installer is run, straight away and at every start, whenever the installed VanaCore
+App's `vanacore.ini`, and its release's installer is run, straight away and at every start, whenever the installed Tsunagi
 isn't that version, older or newer; the head then says VERSION PICKED in place of UP TO DATE. Auto takes it back to the
 newest. The installer only adds and overwrites, so going back leaves a newer version's new files where they are. The App
-keeps its own two files when they're newer than the ones the installer carries. A zip's VanaCore isn't updated: the
+keeps its own two files when they're newer than the ones the installer carries. A zip's Tsunagi isn't updated: the
 drop-down says so.
 
 ## Addon updates
 
-CatsEyeXI's own VanaCore addons (`list()` in `dll/bundled.cpp`: VanaStore, Auction House, Clawmark, Party Finder, VanaCam,
-VanaMaps, VanaRadio) are kept up to date from CatsAndBoats/cexi-addons: as the App opens, after VanaCore's own update, the
+CatsEyeXI's own Tsunagi addons (`list()` in `dll/bundled.cpp`: VanaStore, Auction House, Clawmark, Party Finder, VanaCam,
+VanaMaps, VanaRadio) are kept up to date from CatsAndBoats/cexi-addons: as the App opens, after Tsunagi's own update, the
 repository's `addons.json` is read and each one's version compared with the `addon.version` in `addons/vanacore/<name>/`.
 
 - Checked: those installed that any server's or profile's boot script loads (`/addon load`), and one just switched on in the
-  Addons tab. VanaStore, which VanaCore comes with, always, and it's installed when it isn't there. One that's off is left alone.
+  Addons tab. VanaStore, which Tsunagi comes with, always, and it's installed when it isn't there. One that's off is left alone.
 - A newer one's `manifests/<id>.json` lists its files with a size and hash each: those that differ are downloaded and checked,
   the new folder made ready under `cache/bundled/` and swapped in. The old folder goes to `backups/addons/`; files the player
   added to it (sounds, pictures) come along.
@@ -60,10 +56,10 @@ repository's `addons.json` is read and each one's version compared with the `add
   an edited copy of the same or a newer version isn't touched. Nor is a folder that's a link.
 - Both lists and the files are plain files on raw.githubusercontent.com, not GitHub's API or its releases.
 
-Wherever VanaCore.exe is beside the App (a zip's VanaCore too), and never while its game runs. The Addons tab has each one's
+Wherever Tsunagi.exe is beside the App (a zip's Tsunagi too), and never while its game runs. The Addons tab has each one's
 version and how it went (one that failed: press it to check again).
 
-That tab lists every addon, the ones VanaCore comes with first (`kOwn` in `dll/home_addons.cpp`). `vana` (always on, no switch),
+That tab lists every addon, the ones Tsunagi comes with first (`kOwn` in `dll/home_addons.cpp`). `vana` (always on, no switch),
 `vanastore` and `keybinds` load by themselves: their switch writes `[addons] <name>=1` or `0` in the picked account's settings file.
 
 With Retail picked, an addon that can't work there has an amber "NOT FOR RETAIL" by its name, and its row says "This addon
@@ -71,21 +67,21 @@ won't work on retail. Retail development is still a work in progress." when poin
 ones: `"no_retail": true` in the addon's `flags` in cexi-addons' `addons.json`, whatever its framework, read with the versions
 above. A private server's Addons tab has none of it.
 
-Another addon is another line in the list: its folder, its name, and whether VanaCore comes with it.
+Another addon is another line in the list: its folder, its name, and whether Tsunagi comes with it.
 
 ## Releasing
 
 `.github/workflows/app.yaml`, run by hand, releases the App on its own: its own version (`VCAPP_DLL_VERSION` in
 `shared/version.h`, the patch number raised by the workflow), its own GitHub releases (`app-v<version>`, never marked
-latest), no VanaCore build or release. One run does it all:
+latest), no Tsunagi build or release. One run does it all:
 
 - **build**: builds, signs and publishes a GitHub pre-release of the App (the App's own update check and
   its Updates tab skip pre-releases).
 - **publish**: straight after it, with nothing to approve, the pre-release's files go into the vanacore build on R2
-  and the latest VanaCore release's zip (its notes then say "Includes VanaCore App x.y.z") and installer, then the release is published.
+  and the latest Tsunagi release's zip (its notes then say "Includes Tsunagi App x.y.z") and installer, then the release is published.
 
-VanaCore always carries the newest published App (`.github/scripts/bundle_app.ps1`): `release.yaml` puts it in every
-package, and again when a VanaCore release is published.
+Tsunagi always carries the newest published App (`.github/scripts/bundle_app.ps1`): `release.yaml` puts it in every
+package, and again when a Tsunagi release is published.
 
 The exe stays the same signed file while `VCAPP_EXE_VERSION` is the last published App's: the workflow uses that release's
 exe again and only the DLL is new. Raise `VCAPP_EXE_VERSION` when the exe has to change, and always with
@@ -94,27 +90,20 @@ exe again and only the DLL is new. Raise `VCAPP_EXE_VERSION` when the exe has to
 ## Servers
 
 The rail down the left picks the server, and everything right of it is that server's: its Overview, Accounts, Addons and
-Pivot, and START. Retail is always first (PlayOnline as installed, with its own login: `VanaCore.exe --retail`).
+Pivot, and START. Until a server's been picked (no `[app] server`), the App opens on Add a server with the directory's
+first, Phoenix, filled in: its client's folder is all it needs, and the Pivot overlays that install has on (its
+`config\pivot\pivot.ini`, in its order) come with it. Retail is always first (PlayOnline as installed, with its own login: `Tsunagi.exe --retail`).
 PlayOnline does Retail's login, so in place of accounts it has profiles, picked beside START the same way: a name and a
 settings file each (`vanacore.ini`, always there, then `vanacore.profile-<n>.ini`, each made as a copy of the one in use),
 listed in `[app.profiles]` as `<n>=<name>|<file>`, `[app] profile` the one picked; START passes `--ini <file>`, and each can
 have a desktop shortcut. Graphics are each profile's and account's own: the screen button on its row, or Graphics on its
-Edit page, opens them, written to that one's settings file whichever is picked. A profile's PlayOnline slot (`[client] retail.slot` in its file) has VanaCore log in to that member of
+Edit page, opens them, written to that one's settings file whichever is picked. A profile's PlayOnline slot (`[client] retail.slot` in its file) has Tsunagi log in to that member of
 PlayOnline's list, with the slot's password and, for an account with two-step login, its One-Time Password key (what its
-authenticator app was set up with: VanaCore makes the six digits), both typed in the profile's form and kept in Windows
+authenticator app was set up with: Tsunagi makes the six digits), both typed in the profile's form and kept in Windows
 Credential Manager (`VanaCore/PlayOnline/slot <n>` and `VanaCore/PlayOnline/slot <n>/otp`), never in a file; with more than one PlayOnline
 installed the form has a PlayOnline Region too (`[client] retail.region`), Europe's and Japan's slots kept apart from North
 America's (`VanaCore/PlayOnline/EU/slot <n>`, `JP/`); the form's Open
-Instructions opens the player's guide to the key, [docs/one-time-password.md](../docs/one-time-password.md). With two profiles or more, each has a Multi Start switch, which puts its file in `[app.autostart]` (`<n>=<file>`), and the
-profile list beside START has Multi-Account at its top (`[app] multi=1` while it's picked, `0` once a profile is, there or by
-its row on the Profiles tab; the list shows six profiles and scrolls to the rest; switching
-a second profile's Multi Start on picks it, as does an App that finds two or more on and no `multi` yet): START then reads START (n) and
-starts every profile with Multi Start on as START would, each its own PlayOnline logging in to its PlayOnline slot: one after
-another, the next 2 seconds (Settings' Multi-Account delay: `[app] autostart.gap=<seconds>`, 1 to 120) after the one before
-has its `pol.exe` running (or its VanaCore.exe has ended), so each one's administrator prompt comes up on its own and the
-PlayOnlines boot apart; each logs in by itself meanwhile. With one profile there's no Multi-Account: START starts it once.
-Each profile is started once a run, never again (a second PlayOnline on a member that's still logged in logs the first
-out). The App shuts once the last one's PlayOnline is up, or shows on its Errors tab which didn't start. The gear at the rail's foot is VanaCore's own Settings (written to every server's and profile's
+Instructions opens the player's guide to the key, [docs/one-time-password.md](../docs/one-time-password.md). START starts the one profile picked. The gear at the rail's foot is Tsunagi's own Settings (written to every server's and profile's
 settings file) and Logs.
 
 A private server lives in `servers\<id>\`:
@@ -141,16 +130,16 @@ one's place, under the lock the game's own writes take, a list (profiles, server
 read as it opened is never saved over, and one another App window has changed is loaded again at the next click.
 
 The App's `vanacore.ini` lists them in order in `[app.servers]` (`<n>=<id>`), and `[app] server` is the one picked (empty:
-Retail). START logs in as XI Loader does: `VanaCore.exe --server <host> --user <user> --password <password>`,
+Retail). START logs in as XI Loader does: `Tsunagi.exe --server <host> --user <user> --password <password>`,
 `--loginversion` for a version picked, `--lang JP` or `EU` for such an install, `--ini servers\<id>\vanacore.<hash>.ini`.
 
-An account with a one-time password (two-factor) needs nothing from the App: VanaCore.exe asks for the code in its own
+An account with a one-time password (two-factor) needs nothing from the App: Tsunagi.exe asks for the code in its own
 console window (which it brings to the front) when the server wants it, and offers to trust the computer for 30 days.
-VanaCore.exe also takes XI Loader's `--otp <code>`, `--trust`, `--fingerprint SHA256:...` (the key the server must
+Tsunagi.exe also takes XI Loader's `--otp <code>`, `--trust`, `--fingerprint SHA256:...` (the key the server must
 present; otherwise the first one seen is kept in `login\servers.ini`), `--authport`, `--dataport`, `--viewport` and `--profileport` (a
 server's own ports; the last its PlayOnline profile server's, for 2.2 and up) and `--hairpin`, which the App doesn't pass
 yet; a server with other ports, a key to hold it to or the hairpin fix can have them as `[server] authport=`,
-`dataport=`, `viewport=`, `profileport=`, `fingerprint=` and `hairpin=1` in its account's settings file meanwhile. Started with no `--user` or `--password`, VanaCore.exe shows XI Loader's menu (make an
+`dataport=`, `viewport=`, `profileport=`, `fingerprint=` and `hairpin=1` in its account's settings file meanwhile. Started with no `--user` or `--password`, Tsunagi.exe shows XI Loader's menu (make an
 account, change a password, set up a one-time password) in its console.
 
 Add a server (the rail's +) fills the form from the directory (`res\server_directory.json`, built in as a resource;
@@ -161,7 +150,7 @@ configs' `--server`, `polplugins\DATs` overlays for Pivot, and its Ashita and Wi
 Addons: one collection for every server (`addons\ashita`, `addons\windower`, `addons\vanacore`, `plugins\...`), and each
 server picks what loads at its start. Its settings file's `[addons] boot=boot.<id>.txt` names its own boot script
 (`scripts\boot.<id>.txt`, made as a copy of Retail's `boot.txt`; for a server added From an install with Ashita or Windower,
-made from that install's boot script instead), which VanaCore runs in place of `boot.txt`. The Addons
+made from that install's boot script instead), which Tsunagi runs in place of `boot.txt`. The Addons
 tab's switches add or take out its `/addon load <name> <kind>` (`/plugin load`) lines; From Ashita / From Windower add to
 the collection and put the loads in the server's script.
 
@@ -184,7 +173,7 @@ A server lists itself with a pull request that adds an entry to `app\res\server_
 
 **From Ashita** and **From Windower** bring a player's setup over: they pick the folder they played with (Ashita's or
 Windower's own, or the one it's in), are told what was found and asked, then it's copied in the background with a bar.
-Nothing VanaCore's folder has already is replaced, so running it again adds only what's new. A server with its own client
+Nothing Tsunagi's folder has already is replaced, so running it again adds only what's new. A server with its own client
 from another launcher's install (Unbound XI's `Game\` folder, with Ashita in it) uses that install without asking for a
 folder, and can start its boot script over with the install's (Yes), the old one kept as `<boot>.before-migrate`, or add
 them to it (No).
@@ -196,21 +185,21 @@ them to it (No).
 - Windower: `addons\<name>` to `addons\windower` (an addon's `data\` with it), `plugins\*.dll` to `plugins\windower`, the
   other scripts to `scripts\`. `scripts\init.txt` and the launcher's autoloaded plugins (`settings.xml`) go into `boot.txt`:
   `lua load <a>` as `/addon load <a> windower`, `load <p>` as `/plugin load <p> windower`, `bind`, `alias`, `wait`, `exec` and
-  `input` as VanaCore's, an addon's command with `//` as in Windower (`assist me` as `//assist me`: `/assist` is the game's),
+  `input` as Tsunagi's, an addon's command with `//` as in Windower (`assist me` as `//assist me`: `/assist` is the game's),
   Windower's own settings (`console_*`, `game_*`) as comments. A `//` line is a comment in Windower's scripts and stays one.
   Before 0.1.13 it was run as a command (`/Addons not loaded through the launcher` opened `/addons` at every start, a `// lua
   load` taken out was loaded): at its start the App makes those lines, in the `# From Windower (...)` part of each boot
   script, the comments they were again, from that `init.txt` (Windower's own `init.txt`'s comments when it's gone), keeping
   the script first as `<name>.txt.before-comments`.
 
-Ashita's `addons\libs` is left out (VanaCore carries the libraries). Windower's is too, but for what VanaCore doesn't carry,
+Ashita's `addons\libs` is left out (Tsunagi carries the libraries). Windower's is too, but for what Tsunagi doesn't carry,
 copied to `addons\windower\libs`: a library from elsewhere (HealBot's `lor\`). LuaSec (`ssl`) stays behind, its `ssl.dll`
-can't load into VanaCore's LuaJIT. `boot.txt` gets the lines at its end under a `# From ...`
+can't load into Tsunagi's LuaJIT. `boot.txt` gets the lines at its end under a `# From ...`
 comment, without the addons and plugins it loads already, and is first kept as `boot.txt.before-migrate` (once).
 
 ## In a Steam library
 
-Add VanaCoreApp.exe (or VanaCore.exe) to Steam with Games > Add a Non-Steam Game, then start it once: the App gives that
+Add TsunagiApp.exe (or Tsunagi.exe) to Steam with Games > Add a Non-Steam Game, then start it once: the App gives that
 shortcut a cover, a header, a logo and a wide picture. Restart Steam if they don't show. Pictures you've set yourself are left
 alone, and ones you take away stay away (`cache\steam_art.txt` remembers which shortcuts have had theirs; delete it to get them
 again).
@@ -219,7 +208,7 @@ again).
 
 | Folder | What's in it |
 |---|---|
-| `exe/` | VanaCoreApp.exe: `main.cpp` (start, update check, loading the DLL), `splash.cpp` |
-| `dll/` | VanaCoreApp.dll: `exports.cpp` (`VanaCoreAppApi`, `VanaCoreAppRun`), `home.cpp` (the first view), `home_addons.cpp` + `migrate.cpp` (the Addons tab), `home_servers.cpp` (the Servers tab), `home_settings.cpp` (the Settings tab), `home_bundled.cpp` + `bundled.cpp` (the addon updates), `steam_art.cpp` (the pictures in a Steam library) |
+| `exe/` | TsunagiApp.exe: `main.cpp` (start, update check, loading the DLL), `splash.cpp` |
+| `dll/` | TsunagiApp.dll: `exports.cpp` (`VanaCoreAppApi`, `VanaCoreAppRun`), `home.cpp` (the first view), `home_addons.cpp` + `migrate.cpp` (the Addons tab), `home_servers.cpp` (the Servers tab), `home_settings.cpp` (the Settings tab), `home_bundled.cpp` + `bundled.cpp` (the addon updates), `steam_art.cpp` (the pictures in a Steam library) |
 | `shared/` | `app_api.h` (exe and DLL), `ui.cpp` (the .vcaddon card's look, compiled into both), `version.h` |
-| `res/` | VanaCore's icon and logo, and `themes\` (the backgrounds, one picked at random each start: `make_themes.py` makes them and `themes.rc` from `assets\appthemes`, so a picture added there is in after running it and rebuilding), and `steam\` (the pictures for a Steam library, made from `assets\` by `make_steam.py`) |
+| `res/` | Tsunagi's icon and logo, and `themes\` (the backgrounds, one picked at random each start: `make_themes.py` makes them and `themes.rc` from `assets\appthemes`, so a picture added there is in after running it and rebuilding), and `steam\` (the pictures for a Steam library, made from `assets\` by `make_steam.py`) |

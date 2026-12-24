@@ -1170,7 +1170,7 @@ static void IDirect3D8_GetAdapterIdentifier(Guest* g)
     memset(GUEST_PTR(p), 0, 1068);
 #ifdef VANACORE
     strcpy((char*)GUEST_PTR(p), "vanacore-d3d12");
-    strcpy((char*)GUEST_PTR(p + 512), "VanaCore Direct3D 12");
+    strcpy((char*)GUEST_PTR(p + 512), "Tsunagi Direct3D 12");
 #else
     strcpy((char*)GUEST_PTR(p), "ffxi-metal");
     strcpy((char*)GUEST_PTR(p + 512), "FFXI Metal");
@@ -6030,7 +6030,7 @@ static int game_shadow_hidden(const GfxDraw* d)
         {
             static int told;
             if (!told)
-                told = 1, rt_log("[recomp] d3d8: the game's own character shadow drawn with VanaCore's sun shadows on: left out\n");
+                told = 1, rt_log("[recomp] d3d8: the game's own character shadow drawn with Tsunagi's sun shadows on: left out\n");
             return 1;
         }
     }

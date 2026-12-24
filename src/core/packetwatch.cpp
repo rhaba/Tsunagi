@@ -258,7 +258,7 @@ void on_delivered(const std::uint8_t* buffer, std::size_t size)
     if (delivered < g_raw_actions) {
         g_counts.lost += g_raw_actions - delivered;
         log::write(L"Packet watch: buffer %u had %u action packets (0x028) and %u reached the game: the rest were blocked or "
-                   L"dropped inside VanaCore",
+                   L"dropped inside Tsunagi",
                    g_this, g_raw_actions, delivered);
     }
     g_raw_actions = 0;

@@ -1,6 +1,6 @@
 # 12. System
 
-The smaller tables: the game window and monitors, the clipboard, sounds and URLs, other VanaCore clients on this PC,
+The smaller tables: the game window and monitors, the clipboard, sounds and URLs, other Tsunagi clients on this PC,
 graphics information, plugins and other addons, and what's left.
 
 ## `vana.system`
@@ -38,11 +38,11 @@ vana.window.block_mouse(on[, ms])         -- no mouse button reaches the game wh
 vana.window.block_mouse()                 -- just asks
 ```
 
-For the size VanaCore's interface is drawn in, `vana.ui.screen()` ([Drawing](06-drawing.md)).
+For the size Tsunagi's interface is drawn in, `vana.ui.screen()` ([Drawing](06-drawing.md)).
 
 ## Other game clients on this PC: `vana.clients` and `vana.ipc`
 
-A player running several characters has several VanaCore instances. Two things connect them.
+A player running several characters has several Tsunagi instances. Two things connect them.
 
 ### Who's running
 
@@ -55,7 +55,7 @@ vana.clients.copy()           -- the Main's settings to every other game running
 vana.clients.front(pid)       -- brings that game's window in front (from this game while it's in front); true if it is now
 vana.clients.place(pid)       -- that game's window on the screen: { x, y, width, height, minimized, covering (full screen), sizable, restored (maximized: the { x, y, width, height } it comes back to) }, nil when it has none
 vana.clients.place(pid, x, y[, width, height]) -- puts it there, and it's kept for its character (full screen: covers the monitor there); true if it was asked to
-vana.clients.locked(fn)       -- VanaCore's own (the /vana window's character list): fn() while no other game has that list
+vana.clients.locked(fn)       -- Tsunagi's own (the /vana window's character list): fn() while no other game has that list
 ```
 
 ### Talking between them
@@ -68,7 +68,7 @@ vana.on('ipc', function (e)
 end)
 ```
 
-A message goes from an addon to the same-named addon in every other VanaCore running in this Windows session, through
+A message goes from an addon to the same-named addon in every other Tsunagi running in this Windows session, through
 shared memory, read once a frame. At most 8,000 bytes; an instance more than 128 messages behind loses the oldest.
 This is what Windower's `send_ipc_message` and `ipc message` map onto, so multibox addons (FastFollow, send) work.
 
@@ -96,8 +96,8 @@ local g = vana.graphics.info()
 |-------|------|
 | `renderer` | What `vanacore.ini` asks for: `'d3d8'`, `'d3d9'`, `'d3d11'`, `'d3d12'` |
 | `running` | The one the game draws with (`d3d8` when the one asked for didn't come up) |
-| `active` | True when the game draws through VanaCore's own Direct3D 8 (on 12 or 11) |
-| `effects` | True when VanaCore's scene effects can run |
+| `active` | True when the game draws through Tsunagi's own Direct3D 8 (on 12 or 11) |
+| `effects` | True when Tsunagi's scene effects can run |
 | `gpu`, `driver`, `driver_version`, `driver_date`, `driver_installed`, `driver_days` | The graphics card and its driver (`''` with the game's own Direct3D 8) |
 | `dlss`, `framegen`, `fsr`, `upscaler`, `dlss_card`, `dlss5`, `fsr_card`, `*_why`, `dlss_sized`, `stopped` | The upscalers' state |
 | `scene_width`, `scene_height` | The 3D scene's size |
@@ -108,16 +108,16 @@ local g = vana.graphics.info()
 ```lua
 vana.graphics.reload()      -- applies vanacore.ini's live graphics settings now (after vana.config.set)
 vana.graphics.retry()       -- DLSS or FSR that stopped tried again
-vana.graphics.recompile()   -- the scene effects' shaders compiled again; false without VanaCore's renderer
+vana.graphics.recompile()   -- the scene effects' shaders compiled again; false without Tsunagi's renderer
 vana.graphics.sky_clouds()  -- True Sky's clouds as they're drawn now, as text for [graphics] sky.clouds.held; nil when they're off
-vana.graphics.damage_test(kind) -- numbers VanaCore makes over the player to show how damage numbers are placed ('hit', 'round', 'barrage'); false for another kind
+vana.graphics.damage_test(kind) -- numbers Tsunagi makes over the player to show how damage numbers are placed ('hit', 'round', 'barrage'); false for another kind
 ```
 
 ```lua
 local hw = vana.graphics.hardware()  -- what the graphics card and the CPU are doing now
 ```
 
-The call holds the readings for 5 s (polled once a second, through VanaCore's helper), so read it each half second while
+The call holds the readings for 5 s (polled once a second, through Tsunagi's helper), so read it each half second while
 a window shows them and they stop once it's closed. `gpu` is true when NVIDIA's NVML gave a reading (an NVIDIA card);
 `gpu_why` says why not.
 
@@ -152,7 +152,7 @@ bytes its Lua state holds. `source` is the folder it came from: `'vanacore'`, `'
 
 A plugin's `memory` is the bytes it has allocated: its C runtime and Windows heap blocks and the address space it reserved
 with VirtualAlloc, counted from as its DLL loads (not what other DLLs allocate for it, such as Direct3D's textures). It's
-nil when VanaCore isn't counting it. /vana stats shows it beside each plugin, and a click on one shows all its calls.
+nil when Tsunagi isn't counting it. /vana stats shows it beside each plugin, and a click on one shows all its calls.
 
 ```lua
 local function loaded(name)
@@ -232,11 +232,10 @@ vana.ashita.interface, vana.ashita.libs        -- [addons] ashita.interface and 
 ## The rest
 
 ```lua
-vana.version        -- VanaCore's version as text ('0.8.47')
-vana.log(...)       -- a line in VanaCore's log, as "<addon>: ..."
+vana.version        -- Tsunagi's version as text ('0.8.47')
+vana.log(...)       -- a line in Tsunagi's log, as "<addon>: ..."
 vana.time.clock()   -- seconds, to the microsecond ([Tasks and timing](03-tasks-and-timing.md))
 vana.encoding.to_shift_jis(text), vana.encoding.from_shift_jis(text)   -- ([Chat and commands](05-chat-and-commands.md))
-vana.mcp.info()     -- the MCP server's state: { running, failed, port, client, idle, sessions }
 ```
 
 A few functions exist for the /vana window and the HUD Manager rather than addons, and are listed in the

@@ -94,10 +94,10 @@ bool check_polcore(const std::wstring& dll)
             missing += std::wstring(missing.empty() ? L"" : L", ") + code.name;
     FreeLibrary(module);
     if (!missing.empty()) {
-        bad(L"polcore: " + dll + L" isn't a PlayOnline VanaCore knows (not found: " + missing + L").");
+        bad(L"polcore: " + dll + L" isn't a PlayOnline Tsunagi knows (not found: " + missing + L").");
         return false;
     }
-    good(L"polcore: " + dll + L", a PlayOnline VanaCore knows.");
+    good(L"polcore: " + dll + L", a PlayOnline Tsunagi knows.");
     return true;
 }
 

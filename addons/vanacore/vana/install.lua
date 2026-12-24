@@ -111,7 +111,7 @@ end
 -- The prompt for the package at `path` (from the inbox when `waiting`)
 function install.open(path, waiting)
     if not available() then
-        print('VanaCore: this VanaCore can\'t install addon packages: update it.')
+        print('Tsunagi: this Tsunagi can\'t install addon packages: update it.')
         return
     end
     local info, why = api.package_info(path)
@@ -128,7 +128,7 @@ end
 -- Install from file (the Addons page, /vana install): Windows' Open dialog, then the prompt
 function install.pick()
     if not available() then
-        print('VanaCore: this VanaCore can\'t install addon packages: update it.')
+        print('Tsunagi: this Tsunagi can\'t install addon packages: update it.')
         return
     end
     block_mouse(600000) -- the dialog holds the game's thread: no frame renews it

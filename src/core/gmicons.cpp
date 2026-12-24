@@ -154,7 +154,7 @@ void load()
     g_loaded = true;
     g_listed = read_staff();
     if (!g_listed) {
-        log::write(L"Graphics: GM icons stay the game's: the server (%hs) has no staff list in VanaCore (gmicons_staff.h) "
+        log::write(L"Graphics: GM icons stay the game's: the server (%hs) has no staff list in Tsunagi (gmicons_staff.h) "
                    L"([graphics] nameplates.gm)",
                    client::server().empty() ? "none given" : client::server().c_str());
         return;

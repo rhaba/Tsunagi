@@ -1,5 +1,5 @@
-/* The scene before the game's interface, copied for a screenshot without it (gfx.h gfx_scene_shot_want, gfx_scene_shot: the MCP
- * server's screenshot tool with ui false). An include unit of both back ends (gfx_d3d12.c, gfx_d3d11.c), each defining SHOT_UP
+/* The scene before the game's interface, copied for a screenshot without it (gfx.h gfx_scene_shot_want, gfx_scene_shot:
+ * screenshot.cpp's capture with ui false). An include unit of both back ends (gfx_d3d12.c, gfx_d3d11.c), each defining SHOT_UP
  * first - its upscaler's state (g_dlss, g_up), for the scene noted there (pend_color, pend_serial) and the output made of it
  * (out, scene, out_serial). It uses their statics and is no file of its own.
  *

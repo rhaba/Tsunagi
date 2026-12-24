@@ -21,7 +21,7 @@ void request(int overlays = -1);
 // Opens the screenshots folder in Explorer (/screenshot open).
 void open_folder();
 
-// The next frame's picture for code instead of a file (the MCP server's screenshot tool): `done` is called
+// The next frame's picture for code instead of a file: `done` is called
 // on the game's thread with 24-bit BGR rows, top row first, `stride` bytes apart, or false and why. `ui` false: the 3D scene
 // alone, as the frame shows it (effects, upscaler and colour grade in it) before the game draws its interface - no chat log,
 // menus, windows or names over heads, and none of VanaCore's drawing whatever `overlays` says (renderer=d3d12 or d3d11; a

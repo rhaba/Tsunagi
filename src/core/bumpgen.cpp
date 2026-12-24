@@ -110,7 +110,7 @@ void install(HMODULE game)
                    offset);
         return;
     }
-    log::write(L"Graphics: bump maps are made by VanaCore's generator (the game's at FFXiMain.dll+0x%X)", offset);
+    log::write(L"Graphics: bump maps are made by Tsunagi's generator (the game's at FFXiMain.dll+0x%X)", offset);
 }
 
 } // namespace vanacore::bumpgen

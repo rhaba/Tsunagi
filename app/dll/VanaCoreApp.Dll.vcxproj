@@ -31,7 +31,7 @@
     <Import Project="..\VanaCoreApp.props" />
   </ImportGroup>
   <PropertyGroup>
-    <TargetName>VanaCoreApp</TargetName>
+    <TargetName>TsunagiApp</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <Link>
@@ -45,7 +45,6 @@
     <ClCompile Include="exports.cpp" />
     <ClCompile Include="home.cpp" />
     <ClCompile Include="home_addons.cpp" />
-    <ClCompile Include="home_autostart.cpp" />
     <ClCompile Include="home_bundled.cpp" />
     <ClCompile Include="home_pages.cpp" />
     <ClCompile Include="home_profiles.cpp" />

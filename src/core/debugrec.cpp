@@ -172,8 +172,8 @@ struct Part {
     float Frame::*field;
 };
 constexpr Part kParts[] = {{"the game's own work", &Frame::game},   {"its Direct3D calls", &Frame::direct3d},
-                           {"its sleeps", &Frame::sleeps},          {"VanaCore's work", &Frame::vanacore},
-                           {"VanaCore's frame rate limit", &Frame::limit}, {"Present", &Frame::present}};
+                           {"its sleeps", &Frame::sleeps},          {"Tsunagi's work", &Frame::vanacore},
+                           {"Tsunagi's frame rate limit", &Frame::limit}, {"Present", &Frame::present}};
 
 void analyse(const std::wstring& csv, bool wrote, const std::vector<Line>& lines)
 {
@@ -252,12 +252,12 @@ void analyse(const std::wstring& csv, bool wrote, const std::vector<Line>& lines
                       "faster here)",
                       sleeps);
     else if (limit > 2.0)
-        held = format("held by VanaCore's frame rate limit (fps.max): %.1f ms of each frame waits on it", limit);
+        held = format("held by Tsunagi's frame rate limit (fps.max): %.1f ms of each frame waits on it", limit);
     else if (gfx_frames && gpu > mean * 0.85)
         held = format("held by the GPU: %.1f ms of GPU work for a %.1f ms frame (a smaller DLSS size, or fewer effects, would help)", gpu,
                       mean);
     else
-        held = format("held by the CPU: the game's own work %.1f ms, its Direct3D calls %.1f ms, VanaCore %.1f ms, of a %.1f ms frame%s",
+        held = format("held by the CPU: the game's own work %.1f ms, its Direct3D calls %.1f ms, Tsunagi %.1f ms, of a %.1f ms frame%s",
                       avg[0], avg[1], avg[3], mean, gfx_frames ? format("; the GPU needs %.1f ms", gpu).c_str() : "");
     echo("debug: " + held);
     note(held);

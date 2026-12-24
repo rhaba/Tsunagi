@@ -42,7 +42,7 @@ window places if asked (share.lua).
 addon.name    = 'vana'
 addon.author  = 'Vekien'
 addon.version = '2.4'
-addon.desc    = "VanaCore's window: what's running, and its settings."
+addon.desc    = "Tsunagi's window: what's running, and its settings."
 
 local imgui = vana.imgui
 if imgui == nil then
@@ -131,7 +131,7 @@ load_module('zonelight') -- a zone's own lighting (Graphics > Lighting's Zone Li
 do -- /vana2: a look at a redesigned window (vana2.lua, drawn with made-up values); one that fails to load never takes /vana with it
     local ok, err = pcall(load_module, 'vana2')
     if not ok then
-        print('VanaCore: /vana2 isn\'t available: ' .. tostring(err))
+        print('Tsunagi: /vana2 isn\'t available: ' .. tostring(err))
     end
 end
 
@@ -850,8 +850,8 @@ local presets = {
     base = {},     -- part id -> { name, values }: the settings Auto save last saw, for the preset loaded
 }
 -- not a preset's: what's this machine's or this install's
-local PRESET_SKIP = { ['graphics.renderer'] = true, ['graphics.dlss.exe'] = true, ['ffxi.gamepad.guid'] = true, ['window.position'] = true, ['mcp.enabled'] = true,
-                      ['mcp.port'] = true, ['client.ini.upstream'] = true, ['vana.scale'] = true,
+local PRESET_SKIP = { ['graphics.renderer'] = true, ['graphics.dlss.exe'] = true, ['ffxi.gamepad.guid'] = true, ['window.position'] = true,
+                      ['client.ini.upstream'] = true, ['vana.scale'] = true,
                       ['vana.hud.autosave'] = true, ['vana.tile.x'] = true, ['vana.tile.y'] = true }
 
 -- the parts a preset holds in words: "GFX, Game Options and HUD Layout"
@@ -960,7 +960,7 @@ end
 
 -- the list into the file, whole or not at all
 function presets.write()
-    local out = { '; VanaCore presets, saved by the /vana window: a section each, what it holds (parts), then every setting as vanacore.ini has it (defaults too).' }
+    local out = { '; Tsunagi presets, saved by the /vana window: a section each, what it holds (parts), then every setting as vanacore.ini has it (defaults too).' }
     for _, entry in ipairs(presets.list) do
         out[#out + 1] = '\n[' .. entry.name .. ']'
         out[#out + 1] = 'parts=' .. presets.parts_text(entry.parts)
@@ -976,7 +976,7 @@ function presets.write()
     end
     vana.fs.create_dir(presets.FOLDER)
     if not vana.fs.write(presets.FILE, table.concat(out, '\n') .. '\n') then
-        print('VanaCore: couldn\'t save the presets (' .. presets.FILE .. ').')
+        print('Tsunagi: couldn\'t save the presets (' .. presets.FILE .. ').')
         return false
     end
     return true
@@ -1045,7 +1045,7 @@ end
 -- the list read again, changed by `change` and written; false when it couldn't be
 function presets.edit(change)
     if not presets.read() then
-        print('VanaCore: couldn\'t read the presets (' .. presets.FILE .. '): nothing was saved.')
+        print('Tsunagi: couldn\'t read the presets (' .. presets.FILE .. '): nothing was saved.')
         return false
     end
     change(presets.list)
@@ -1599,7 +1599,7 @@ local function export_preset(entry, windows)
     local path = PRESETS_DIR .. '\\' .. entry.name .. '.json'
     local file, why = io.open(path, 'wb')
     if file == nil then
-        print('VanaCore: can\'t write ' .. path .. ': ' .. tostring(why))
+        print('Tsunagi: can\'t write ' .. path .. ': ' .. tostring(why))
         return false
     end
     file:write(json_text(share_data(entry, windows)))
@@ -1621,13 +1621,13 @@ end
 -- Windows' Open dialog: the path picked, or nil. The game's thread waits in it (the frame goes on when it closes).
 local function pick_file()
     if not ffi_ok then
-        print('VanaCore: no file dialog here (no FFI).')
+        print('Tsunagi: no file dialog here (no FFI).')
         return nil
     end
     local ok, result = pcall(function ()
         vana.fs.create_dir(PRESETS_DIR)
         local comdlg32, user32 = ffi.load('comdlg32'), ffi.load('user32')
-        local keep = { 'VanaCore preset (*.json)\0*.json\0All files (*.*)\0*.*\0\0', PRESETS_DIR, 'Import a VanaCore preset', 'json' }
+        local keep = { 'Tsunagi preset (*.json)\0*.json\0All files (*.*)\0*.*\0\0', PRESETS_DIR, 'Import a Tsunagi preset', 'json' }
         local buffer = ffi.new('char[?]', 2048)
         local ofn = ffi.new('VANA_OPENFILENAMEA')
         ofn.lStructSize = ffi.sizeof(ofn)
@@ -1648,7 +1648,7 @@ local function pick_file()
         return path
     end)
     if not ok then
-        print('VanaCore: the file dialog failed: ' .. tostring(result))
+        print('Tsunagi: the file dialog failed: ' .. tostring(result))
         return nil
     end
     return result
@@ -1658,7 +1658,7 @@ end
 local function read_text(path)
     local file, why = io.open(path, 'rb')
     if file == nil then
-        print('VanaCore: can\'t read ' .. path .. ': ' .. tostring(why))
+        print('Tsunagi: can\'t read ' .. path .. ': ' .. tostring(why))
         return nil
     end
     local text = file:read('*a')
@@ -1745,7 +1745,7 @@ end
 -- placed, the factor their scales were multiplied by and the copy's name; or nil and why.
 local function place_windows(data)
     if vana.layout == nil then
-        return nil, 'This VanaCore can\'t move addons\' windows: update it.'
+        return nil, 'This Tsunagi can\'t move addons\' windows: update it.'
     end
     local sw, sh = vana.ui.screen()
     if not sw or sw <= 0 or not sh or sh <= 0 then
@@ -1806,7 +1806,7 @@ local function note_width(w) return w - S(LEFT) - S(RIGHT) - S(20) end
 -- The notes without an icon that still show: what a page has or hasn't got right now, and a limit or warning that's true
 -- now, not an explanation (those are the rows' tooltips). By how they start.
 local SHOWN_NOTES = {
-    "^This VanaCore can't", '^Nothing matches', '^None ', '^Every ', '^No addon or plugin is drawing', '^No overlays in',
+    "^This Tsunagi can't", '^Nothing matches', '^None ', '^Every ', '^No addon or plugin is drawing', '^No overlays in',
     '^Top to bottom: the first', '^This is a resource intensive',
 }
 
@@ -3095,7 +3095,7 @@ local function draw_banner(row, lx, right, y)
         local iw = ih * 4 -- banner.png is 1024 x 256
         dl:AddImage(M.logo.banner, { cx - iw / 2, iy }, { cx + iw / 2, iy + ih })
     else -- (banner.png couldn't be loaded)
-        M.text_centred(dl, bx, iy, bw, ih, 'VANACORE', P.accent, fonts.semi, BODY + 18)
+        M.text_centred(dl, bx, iy, bw, ih, 'TSUNAGI', P.accent, fonts.semi, BODY + 18)
     end
     local ty = iy + ih + S(8)
     M.text_centred(dl, bx, ty, bw, S(22), row.tagline or '', P.white, fonts.semi, BODY)
@@ -3105,7 +3105,7 @@ end
 -- twice a second): the app's picture, the title, the two lines and the time, and at its top right whether it's up. Faded
 -- while it's off
 M.DISCORD_H = 136 -- (unscaled: 12 + the top line 18 + 8 + the picture 84 + 14)
-M.DISCORD_STATES = { off = 'Off', searching = 'Looking for Discord', shown = 'Showing now', other = 'Another character is shown' }
+M.DISCORD_STATES = { off = 'Off', searching = 'Looking for Discord', shown = 'Showing now', none = 'Pick a Discord app', other = 'Another character is shown' }
 function M.draw_discord_card(lx, right, y)
     local dl = imgui.GetWindowDrawList()
     local now = clock()
@@ -3122,9 +3122,7 @@ function M.draw_discord_card(lx, right, y)
                      fonts.text, SMALL)
     local ix, iy, side = lx + S(16), y + S(38), S(84)
     local picture = nil
-    if card.app == 'vanacore' then
-        picture = M.logo.texture
-    elseif card.app == 'catseyexi' then
+    if card.app == 'catseyexi' then
         picture = M.logo.gem
     end
     if picture ~= nil then
@@ -3406,7 +3404,7 @@ function textfile.draw(row, id, lx, right, y)
         save = true
     end
     if M.over(right - sw, cy - S(13), sw, S(26)) then
-        M.tooltip('Saves ' .. row.label .. ' (Ctrl+S while typing). VanaCore runs it at the next start')
+        M.tooltip('Saves ' .. row.label .. ' (Ctrl+S while typing). Tsunagi runs it at the next start')
     end
     if M.button(id .. '.revert', right - sw - S(8) - rw, cy, 'Revert', 'reset', 'ghost', edited, nil, 26, rw) then
         textfile.check(f, row.path)
@@ -4478,7 +4476,7 @@ end
 presets.BUNDLED_WORDS = {
     'Effects off, draw distance 1x',
     'Lighter shadows, draw distance 3x',
-    "VanaCore's defaults",
+    "Tsunagi's defaults",
     'Everything up, draw distance 8x, FXAA',
 }
 
@@ -4521,7 +4519,7 @@ function presets.draw_bundled(x, y, w)
     for i, name in ipairs(QUALITY.names) do
         if line(name, presets.BUNDLED_WORDS[i], i == now_at, enabled,
                 enabled and ('Load ' .. name .. ': shadows, occlusion, fog, bloom, god rays, reflections, texture filtering, draw distance, anti-aliasing and glow together.\nNot the resolution, DLSS or the renderer.')
-                or "Needs VanaCore's renderer") then
+                or "Needs Tsunagi's renderer") then
             apply_quality(i)
             st.flash = { name = name, what = 'loaded', at = now }
         end
@@ -4837,11 +4835,11 @@ function presets.draw_import(x, y, w)
         if stored and d.place and data.windows ~= nil then
             local placed, factor, kept = place_windows(data)
             if placed ~= nil then
-                print('VanaCore: ' .. placed .. (placed == 1 and ' addon window' or ' addon windows') .. ' placed for this screen ('
+                print('Tsunagi: ' .. placed .. (placed == 1 and ' addon window' or ' addon windows') .. ' placed for this screen ('
                       .. size_text(data.screen) .. ' to ' .. size_text({ vana.ui.screen() }) .. ').'
                       .. (kept ~= nil and (' The layout before is in config\\' .. kept .. '.') or ''))
             else
-                print('VanaCore: ' .. tostring(factor))
+                print('Tsunagi: ' .. tostring(factor))
             end
         end
         if stored then
@@ -5915,7 +5913,7 @@ local function draw_window()
 
     local open = { true }
     local wx, wy = 0, 0
-    if imgui.Begin('VanaCore###vana', open, M.WINDOW_FLAGS) then
+    if imgui.Begin('Tsunagi###vana', open, M.WINDOW_FLAGS) then
         wx, wy = imgui.GetWindowPos()
         -- kept on the screen: a place saved on a bigger one (imgui.ini), a smaller resolution, or dragged past an edge.
         -- Held there before it's drawn: put back a frame later (SetNextWindowPos), a drag took it out again each other
@@ -6053,7 +6051,7 @@ local function draw_tile()
             M.text_centred(dl, x, y, tw, tw, 'V', M.mix(P.accent, P.white, t), fonts.semi, 40)
         end
         if hovered then
-            M.tooltip('VanaCore: click to open the window')
+            M.tooltip('Tsunagi: click to open the window')
         end
         -- let go where it was pressed: a click, the window opens; moved first: the tile was dragged
         local down = imgui.IsMouseDown(0)
@@ -6106,7 +6104,7 @@ function hud.autosave()
     if hud.on('hud.autosave') then
         local ok, why = pcall(presets.autosave)
         if not ok then
-            print('VanaCore: HUD auto save: ' .. tostring(why))
+            print('Tsunagi: HUD auto save: ' .. tostring(why))
         end
     end
 end
@@ -6620,7 +6618,7 @@ local function present()
         local ok, err = pcall(M.install.frame, now)
         if not ok and now - (M.install.failed_at or 0) > 2 then
             M.install.failed_at = now
-            print('VanaCore: addon package: ' .. tostring(err))
+            print('Tsunagi: addon package: ' .. tostring(err))
         end
     end
     st.frames = st.frames + 1
@@ -6641,7 +6639,7 @@ local function present()
         local ok, err = pcall(M.draw_debug, now)
         if not ok and now - debug_failed_at > 2 then
             debug_failed_at = now
-            print('VanaCore: debug: ' .. tostring(err))
+            print('Tsunagi: debug: ' .. tostring(err))
         end
     end
     pcall(M.draw_sun_balls) -- the Debug view's Characters in the sun maps, over the picture (debug.lua)
@@ -6649,21 +6647,21 @@ local function present()
         local ok, err = pcall(M.gamepadtest_tick, now)
         if not ok and now - gptest_failed_at > 2 then
             gptest_failed_at = now
-            print('VanaCore: gamepad recording: ' .. tostring(err))
+            print('Tsunagi: gamepad recording: ' .. tostring(err))
         end
     end
     if M.windows.open then -- the Arrange windows window (windows.lua), with this one open or not
         local ok, err = pcall(M.draw_windows, now)
         if not ok and now - (M.windows.failed_at or -10) > 2 then
             M.windows.failed_at = now
-            print('VanaCore: arrange windows: ' .. tostring(err))
+            print('Tsunagi: arrange windows: ' .. tostring(err))
         end
     end
     if M.gptest.open then -- the Gamepad Test window (gamepadtest.lua), with this one open or not
         local ok, err = pcall(M.draw_gamepadtest, now)
         if not ok and now - gptest_failed_at > 2 then
             gptest_failed_at = now
-            print('VanaCore: gamepad test: ' .. tostring(err))
+            print('Tsunagi: gamepad test: ' .. tostring(err))
         end
     end
     local managing = M.hudman.open
@@ -6700,7 +6698,7 @@ local function present()
         end
         if not ok and now - (hud.failed_at or 0) > 2 then
             hud.failed_at = now
-            print('VanaCore: HUD Manager: ' .. tostring(err))
+            print('Tsunagi: HUD Manager: ' .. tostring(err))
         end
     end
     if not st.open then
@@ -6713,7 +6711,7 @@ local function present()
         fonts.ready = true
         local ok, err = pcall(M.load_fonts)
         if not ok then
-            print('VanaCore: fonts: ' .. tostring(err))
+            print('Tsunagi: fonts: ' .. tostring(err))
         end
         return
     end
@@ -6766,7 +6764,7 @@ local function present()
     if not ok then
         if now - failed_at > 2 then
             failed_at = now
-            print('VanaCore: ' .. tostring(err))
+            print('Tsunagi: ' .. tostring(err))
         end
     end
     if next(M.pending) ~= nil then
@@ -6909,7 +6907,7 @@ end, 'grass_capture')
 -- /vana scale <size>: [vana] scale, 0.5 to 3 (or 50% to 300%); reset or default puts it back
 local function scale_command(size)
     if size == nil then
-        print('VanaCore: the window\'s scale is ' .. math.floor(M.user_scale() * 100 + 0.5) .. '%. /vana scale 2 makes it twice the usual size, /vana scale 1 puts it back (0.5 to 3).')
+        print('Tsunagi: the window\'s scale is ' .. math.floor(M.user_scale() * 100 + 0.5) .. '%. /vana scale 2 makes it twice the usual size, /vana scale 1 puts it back (0.5 to 3).')
         return
     end
     size = size:lower()
@@ -6924,11 +6922,11 @@ local function scale_command(size)
         end
     end
     if percent == nil or percent < 50 or percent > 300 then
-        print('VanaCore: /vana scale takes 0.5 to 3 (or 50% to 300%): /vana scale 2 makes the window twice the usual size.')
+        print('Tsunagi: /vana scale takes 0.5 to 3 (or 50% to 300%): /vana scale 2 makes the window twice the usual size.')
         return
     end
     vana.config.set('vana', 'scale', percent ~= 100 and tostring(percent) or nil) -- 100: the default
-    print('VanaCore: window scale ' .. percent .. '% ([vana] scale)' .. (st.open and '.' or '; /vana opens it.'))
+    print('Tsunagi: window scale ' .. percent .. '% ([vana] scale)' .. (st.open and '.' or '; /vana opens it.'))
 end
 
 -- /vana preset <name> (all the preset holds) and /vana hudpreset <name> (`only` its Game Options and HUD Layout, as when
@@ -6945,7 +6943,7 @@ function presets.command(name, only)
         end
         if entry ~= nil then
             presets.load(entry, only)
-            print('VanaCore: preset ' .. entry.name .. ' loaded.')
+            print('Tsunagi: preset ' .. entry.name .. ' loaded.')
             return
         end
         local names = {}
@@ -6955,13 +6953,13 @@ function presets.command(name, only)
             end
         end
         if #names == 0 then
-            print('VanaCore: no ' .. (only ~= nil and 'HUD ' or '') .. 'preset is saved yet: save one at /vana > Presets.')
+            print('Tsunagi: no ' .. (only ~= nil and 'HUD ' or '') .. 'preset is saved yet: save one at /vana > Presets.')
         else
-            print('VanaCore: ' .. name .. ' isn\'t a saved ' .. (only ~= nil and 'HUD ' or '') .. 'preset. Saved: ' .. table.concat(names, ', ') .. '.')
+            print('Tsunagi: ' .. name .. ' isn\'t a saved ' .. (only ~= nil and 'HUD ' or '') .. 'preset. Saved: ' .. table.concat(names, ', ') .. '.')
         end
     end)
     if not ok then
-        print('VanaCore: preset: ' .. tostring(why))
+        print('Tsunagi: preset: ' .. tostring(why))
     end
 end
 
@@ -6973,7 +6971,7 @@ local function print_commands(command, unknown)
         ids[#ids + 1] = page.id
     end
     local help = {
-        { '', 'open or close the VanaCore window' },
+        { '', 'open or close the Tsunagi window' },
         { ' <page>', 'open it on ' .. table.concat(ids, ', ') },
         { ' layout', 'move addons\' windows on screen' },
         { ' toggles', 'switch each effect on and off, one at a time' },
@@ -6982,7 +6980,7 @@ local function print_commands(command, unknown)
         { ' pivot', 'the DAT overlays (or /pivot)' },
         { ' hud', 'the HUD Manager (/hud [element])' },
         { ' hud manager', 'open or close the HUD Manager, as /hud does' },
-        { ' commands', 'VanaCore\'s commands, each switched on or off' },
+        { ' commands', 'Tsunagi\'s commands, each switched on or off' },
         { ' boot', 'edit scripts\\boot.txt, what runs at each start' },
         { ' install [file]', 'install an addon or plugin package (.vcaddon), shown first' },
         { ' preset <name>', 'load a preset (a boot.txt line can)' },
@@ -7001,19 +6999,19 @@ local function print_commands(command, unknown)
         { ' console', 'the console, as /console (works with that switched off)' },
         { ' abtest <setting>=<a>,<b>', 'compare two values\' FPS' },
         { ' telemetry [on|off]', 'clocks, temperatures and power to a CSV' },
-        { ' logs [on|off]', 'VanaCore\'s log file' },
+        { ' logs [on|off]', 'Tsunagi\'s log file' },
         { ' dlss5 [on|off]', 'DLSS 5, off or on' },
         { ' trace <addon> [seconds]|off|list', 'log what an addon does, to find why it doesn\'t work' },
         { ' window help', 'move and size the game window' },
         { ' grass capture|list|reload', 'Mass Grass plant library' },
         { ' lua <code>', 'run a line of Lua' },
-        { 'old', 'the old VanaCore window' },
+        { 'old', 'the old Tsunagi window' },
     }
     local lines = {}
     if unknown ~= nil then
         lines[1] = '\30\68' .. command .. ' ' .. unknown .. ' isn\'t a command.\30\1'
     end
-    lines[#lines + 1] = '\30\81[\30\6VanaCore\30\81]\30\1 ' .. command .. ' commands:'
+    lines[#lines + 1] = '\30\81[\30\6Tsunagi\30\81]\30\1 ' .. command .. ' commands:'
     for _, h in ipairs(help) do
         lines[#lines + 1] = '  \30\6' .. command .. h[1] .. '\30\1 - ' .. h[2]
     end
@@ -7046,16 +7044,16 @@ function M.fps_command(words)
         local word = words[4] and words[4]:lower() or nil
         if word == 'off' or word == 'same' or word == 'clear' then
             vana.config.set('client', 'fps.cutscene', nil)
-            print('VanaCore: cutscene FPS is off (fps.max holds in a cutscene too).')
+            print('Tsunagi: cutscene FPS is off (fps.max holds in a cutscene too).')
             return
         end
         local rate = word ~= nil and fps_rate(word) or nil
         if rate ~= nil then
             vana.config.set('client', 'fps.cutscene', tostring(rate))
-            print('VanaCore: cutscenes now run ' .. fps_text(rate) .. ' (fps.cutscene).')
+            print('Tsunagi: cutscenes now run ' .. fps_text(rate) .. ' (fps.cutscene).')
         else
             local now = read('fps.cutscene')
-            print('VanaCore: cutscene FPS is ' .. (now ~= nil and now >= 0 and fps_text(now) or 'off')
+            print('Tsunagi: cutscene FPS is ' .. (now ~= nil and now >= 0 and fps_text(now) or 'off')
                 .. '. /vana fps cutscene <1-1000>|uncapped|off')
         end
         return
@@ -7069,11 +7067,11 @@ function M.fps_command(words)
             note = smooth and ' (the game keeps its normal speed: framepacing.smooth)'
                 or (rate == 0 and ' (above 60 FPS the game runs fast: framepacing.smooth is off)' or ' (held to 60: framepacing.smooth is off)')
         end
-        print('VanaCore: max FPS ' .. (rate == 0 and 'uncapped' or fps_text(rate)) .. note .. '.')
+        print('Tsunagi: max FPS ' .. (rate == 0 and 'uncapped' or fps_text(rate)) .. note .. '.')
         return
     end
     local max, cutscene = read('fps.max') or 60, read('fps.cutscene')
-    print(string.format('VanaCore: max FPS %s, cutscenes %s, now %d FPS.', fps_text(max),
+    print(string.format('Tsunagi: max FPS %s, cutscenes %s, now %d FPS.', fps_text(max),
         cutscene ~= nil and cutscene >= 0 and fps_text(cutscene) or 'the same', M.fps or 0))
     print('  /vana fps <1-1000>|capped|uncapped   /vana fps cutscene <1-1000>|uncapped|off')
 end
@@ -7144,7 +7142,7 @@ vana.events.on('command', function (e)
                     end
                 end
             end
-            print('VanaCore: no HUD element or addon is called ' .. want .. ' (/hud opens the HUD Manager with them all).')
+            print('Tsunagi: no HUD element or addon is called ' .. want .. ' (/hud opens the HUD Manager with them all).')
         elseif M.hudman.open then
             hud.close_manager()
         else
@@ -7223,10 +7221,10 @@ vana.events.on('command', function (e)
         M.layers.command(words, e.injected)
     elseif what == 'statsdump' then -- the Equipment window's stats, each step, into the log (equipstats_dump.h)
         local n = vana.gameui.stats_dump ~= nil and vana.gameui.stats_dump() or nil
-        print(n == nil and 'VanaCore: statsdump needs a newer VanaCore.Core.dll.'
-            or n == -2 and 'VanaCore: the equipment data is still being read: try again in a moment.'
-            or n == -1 and 'VanaCore: equip_mods.json is missing: nothing to dump (see the log).'
-            or string.format('VanaCore: the stats of %d equipped item%s written to the log (Stats dump:).', n, n == 1 and '' or 's'))
+        print(n == nil and 'Tsunagi: statsdump needs a newer VanaCore.Core.dll.'
+            or n == -2 and 'Tsunagi: the equipment data is still being read: try again in a moment.'
+            or n == -1 and 'Tsunagi: equip_mods.json is missing: nothing to dump (see the log).'
+            or string.format('Tsunagi: the stats of %d equipped item%s written to the log (Stats dump:).', n, n == 1 and '' or 's'))
     elseif what == 'grass' and words[3] ~= nil then -- /vana grass alone: Mods at its Mass Grass (below)
         grass.command(words)
     elseif what == 'hud' and (words[3] or ''):lower() == 'manager' then
@@ -7279,7 +7277,7 @@ vana.events.on('command', function (e)
                 end
             end
         end
-        print(string.format('VanaCore: %d rows, %d settings read, %d problem%s', rows_n, settings_n, #bad, #bad == 1 and '' or 's'))
+        print(string.format('Tsunagi: %d rows, %d settings read, %d problem%s', rows_n, settings_n, #bad, #bad == 1 and '' or 's'))
         for i = 1, math.min(#bad, 12) do
             print('  ' .. bad[i])
         end
@@ -7306,7 +7304,7 @@ vana.events.on('command', function (e)
         elseif page ~= nil then
             st.search[1] = ''
             if what == 'about' or what == 'vanacore' then
-                st.sub[page.id] = 'VanaCore' -- the Client page at its VanaCore (with About's banner and Info)
+                st.sub[page.id] = 'Tsunagi' -- the Client page at its VanaCore (with About's banner and Info)
             elseif what == 'layers' or what == 'toggles' then
                 st.sub[page.id] = 'Toggles' -- the Graphics page at its Toggles
             elseif what == 'gamepad' or what == 'gamepads' then

@@ -1,5 +1,7 @@
 # Changelog
 
+Tsunagi is based on VanaCore 0.9.84; the releases up to it here are VanaCore's own, in its words.
+
 What's new in each VanaCore release. A release's notes on GitHub are its section here (`## 0.9.84
 
 ### New

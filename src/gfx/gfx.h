@@ -637,7 +637,7 @@ int gfx_scene_snapshot(GfxTex* color, GfxTex** colour_copy, GfxTex** depth_copy,
  * shimmer after it: sand.c): the first pair stays as the water pass took it, for what reads it after the pass (the water's draws
  * kept for after the scene, fx_ao's water mask) */
 int gfx_scene_snapshot2(GfxTex* color, GfxTex** colour_copy, GfxTex** depth_copy, uint32_t* w, uint32_t* h);
-/* A screenshot of the scene without the game's interface (gfx_scene_shot.h; the MCP server's screenshot tool with ui false).
+/* A screenshot of the scene without the game's interface (gfx_scene_shot.h; screenshot.cpp's capture with ui false).
  * gfx_scene_shot_want(1) asks for one: the back end copies the next frame's scene as the frame shows it - the game's own effects
  * in it, made larger by the upscaler, graded - just before the game's interface goes into it or over it (the names over heads,
  * then its windows on the back buffer); a frame without a scene takes none, and it stays asked for until gfx_scene_shot_want(0).

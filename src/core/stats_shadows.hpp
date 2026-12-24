@@ -243,7 +243,7 @@ std::string known_line(const Known& k, const std::vector<ini::Value>& set, std::
         }
     if (k.has_def)
         return settings_line(k.section, k.key, k.def, L"default");
-    return ";" + narrow(k.key) + "=    ; not set: VanaCore's default";
+    return ";" + narrow(k.key) + "=    ; not set: Tsunagi's default";
 }
 
 std::string settings_text()
@@ -252,12 +252,12 @@ std::string settings_text()
     ini::load(settings::copy().empty() ? settings::file() : settings::copy(), set);
     const std::wstring dir = g_logs.size() > 5 ? g_logs.substr(0, g_logs.size() - 5) : g_logs; // (g_logs ends in "logs\")
     const std::vector<Known> known = example_keys(dir + L"vanacore.example.ini");
-    std::string text = "; VanaCore " + narrow(vanacore::kVersion) + ": every setting in force when this report was saved, from " +
+    std::string text = "; Tsunagi " + narrow(vanacore::kVersion) + ": every setting in force when this report was saved, from " +
                        narrow(settings::file()) + " (the game's copy: " + narrow(settings::copy()) + "). Each key vanacore.example.ini " +
                        "lists, set (the file's value) or its default (commented out where the example doesn't name it), then the " +
                        "keys the file sets that it doesn't list. The account's name, password and tokens are left out.\n";
     if (known.empty())
-        text += "; vanacore.example.ini isn't beside VanaCore.exe: only the keys the file sets are here\n";
+        text += "; vanacore.example.ini isn't beside Tsunagi.exe: only the keys the file sets are here\n";
     std::vector<bool> used(set.size(), false);
     std::wstring at;
     const auto section = [&](const std::wstring& s) {

@@ -175,7 +175,7 @@ bool launch_and_inject(const LaunchOptions& options, void*& game, std::wstring& 
     VirtualFreeEx(process.get(), remote_boot, 0, MEM_RELEASE);
     if (!ran || result != 0)
         return fail(L"VanaCoreInstall failed (code " + std::to_wstring(result) + L")" +
-                    (result == 1 ? L": VanaCore.exe and VanaCore.Core.dll are from different builds. Copy both from "
+                    (result == 1 ? L": Tsunagi.exe and VanaCore.Core.dll are from different builds. Copy both from "
                                    L"the same build."
                                  : L""));
 

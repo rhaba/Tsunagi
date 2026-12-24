@@ -119,7 +119,7 @@ bool add(const std::wstring& path, std::wstring& kept, std::wstring& why)
     const std::wstring name = slash == std::wstring::npos ? path : path.substr(slash + 1);
     image::Pixels pixels;
     if (g_install.empty() || name.empty()) {
-        why = L"VanaCore's folder isn't known";
+        why = L"Tsunagi's folder isn't known";
         return false;
     }
     if (!image::decode_file(path, pixels)) {

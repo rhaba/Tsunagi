@@ -37,11 +37,11 @@ std::vector<Home::Error> Home::errors() const
     std::vector<Error> out;
     const Server& s = current();
     if (game_.empty() && !updating()) // (while it's being installed here: the glass bar says so)
-        out.push_back({L"VanaCore isn't beside the App",
-                       L"The App starts VanaCore from its own folder, " + dir_ +
-                           L", and VanaCore.exe isn't there. The App installs the latest VanaCore there each time it opens "
-                           L"until it can (it needs GitHub); or keep VanaCoreApp.exe in VanaCore's folder (the one with "
-                           L"VanaCore.exe, VanaCore.Core.dll and addons)."});
+        out.push_back({L"Tsunagi isn't beside the App",
+                       L"The App starts Tsunagi from its own folder, " + dir_ +
+                           L", and Tsunagi.exe isn't there. The App installs the latest Tsunagi there each time it opens "
+                           L"until it can (it needs GitHub); or keep TsunagiApp.exe in Tsunagi's folder (the one with "
+                           L"Tsunagi.exe, VanaCore.Core.dll and addons)."});
     if (s.own && install_.ffxi.empty())
         out.push_back({s.name + L"'s client isn't there",
                        s.folder + L" has no FINAL FANTASY XI (FFXiMain.dll) any more. Choose its client's folder on the Config tab "
@@ -55,27 +55,25 @@ std::vector<Home::Error> Home::errors() const
     else if (install_.ffxi.empty())
         out.push_back({L"FINAL FANTASY XI wasn't found",
                        L"It isn't in the registry (PlayOnline's InstallFolder, US, EU or JP) and no folder's been picked. If it's "
-                       L"installed, show VanaCore where: its FINAL FANTASY XI folder, PlayOnlineViewer, or the one they're in.",
+                       L"installed, show Tsunagi where: its FINAL FANTASY XI folder, PlayOnlineViewer, or the one they're in.",
                        kLocate, L"Locate\x2026"});
     else if (install_.pol.empty())
         out.push_back({L"PlayOnline wasn't found",
                        L"FINAL FANTASY XI is in " + install_.ffxi +
-                           L", but there's no PlayOnline (pol.exe) for it. Show VanaCore its PlayOnlineViewer folder.",
+                           L", but there's no PlayOnline (pol.exe) for it. Show Tsunagi its PlayOnlineViewer folder.",
                        kLocate, L"Locate\x2026"});
     if (s.retail() && !s.accounts.empty() && !exists(server_ini(s)) && !same(s.accounts[s.account].file, L"vanacore.ini"))
         out.push_back({L"\x201C" + s.accounts[s.account].user + L"\x201D's settings are missing",
-                       s.accounts[s.account].file + L" isn't in VanaCore's folder any more, and VanaCore won't start without it. Pick "
+                       s.accounts[s.account].file + L" isn't in Tsunagi's folder any more, and Tsunagi won't start without it. Pick "
                                                     L"another profile, or delete this one and make a new one.",
                        kTab + kAccounts, L"Profiles"});
     if (!s.retail() && !exists(server_ini(s)))
         out.push_back({s.name + L"'s settings are missing",
-                       server_ini(s).substr(dir_.size() + 1) + L" isn't in VanaCore's folder any more, and VanaCore won't start without "
+                       server_ini(s).substr(dir_.size() + 1) + L" isn't in Tsunagi's folder any more, and Tsunagi won't start without "
                                              L"it. Save the server on its Config tab to make it again.",
                        kTab + kConfig, L"Config"});
     if (!error_.empty())
-        out.push_back({L"VanaCore didn't start", error_, kPlay, L"Try again"});
-    if (!auto_.failed.empty()) // (the rest started: START again would start them twice, so no button)
-        out.push_back({L"Multi-Account didn't start every profile", auto_.failed.substr(0, auto_.failed.size() - 1)});
+        out.push_back({L"Tsunagi didn't start", error_, kPlay, L"Try again"});
     return out;
 }
 
@@ -151,7 +149,7 @@ void Home::page_logs(const D2D1_RECT_F& r)
     const float row = 24, top = y + 3;
     const int rows = static_cast<int>((r.bottom - top) / row), count = static_cast<int>(logs_.size());
     if (count == 0) {
-        canvas_.text(L"No logs yet: VanaCore writes them in logs\\ as the game runs", ui::Font::Small, r.left, top + row / 2, ui::rgb(ui::pal::dim));
+        canvas_.text(L"No logs yet: Tsunagi writes them in logs\\ as the game runs", ui::Font::Small, r.left, top + row / 2, ui::rgb(ui::pal::dim));
         return;
     }
     logs_scroll_ = std::max(0, std::min(logs_scroll_, count - rows));

@@ -41,20 +41,20 @@ Load one with `/addon load <name>` (it's then in `scripts\boot.txt` and loads ev
 
 The calls, what they return, and every element are in [The game's interface](../07-game-interface.md). In short: all one
 word, in pairs (`hide`/`show`, `move`, `add`/`remove`, `replace`/`restore`), each returns `true` when done or
-`false, 'held by X'` when another addon holds a move or a replace, and raises an error for something VanaCore can't do.
-You never need to undo anything: when your addon unloads, reloads or crashes, VanaCore puts the game's interface back.
+`false, 'held by X'` when another addon holds a move or a replace, and raises an error for something Tsunagi can't do.
+You never need to undo anything: when your addon unloads, reloads or crashes, Tsunagi puts the game's interface back.
 
 ## The shipped addons
 
-`addons\vanacore\` has VanaCore's own addons, which are examples too:
+`addons\vanacore\` has Tsunagi's own addons, which are examples too:
 
 | Addon | Shows |
 |-------|-------|
-| `apiexplorer` | **Start here.** An ImGui window with two tabs. **Reference**: every table, function and event of the API with what it takes, returns and does (this series' descriptions, checked against the running VanaCore), with Try it and Listen. **Snippets**: calls to run and copy, in groups (the character, party and targets, items, abilities and spells, the world, widgets, game data, web requests, the game's interface, menu triggers). `/addon load apiexplorer`, then `/api` shows or hides it |
+| `apiexplorer` | **Start here.** An ImGui window with two tabs. **Reference**: every table, function and event of the API with what it takes, returns and does (this series' descriptions, checked against the running Tsunagi), with Try it and Listen. **Snippets**: calls to run and copy, in groups (the character, party and targets, items, abilities and spells, the world, widgets, game data, web requests, the game's interface, menu triggers). `/addon load apiexplorer`, then `/api` shows or hides it |
 | `example-plates` | `vana.world` widgets over names: a tag, an HP bar and a target marker, updated every frame (`/addon load example-plates`) |
 | `example-hello` | The smallest addon: a `vana.ui.text` box and a command |
 | `example-minparty` | `vana.gameui` (hide, move, add) with a party list drawn in a text box |
 | `sendkey` | Controller and key events, binds saved to a file, `SendInput` through the FFI |
 | `keybinds` | A full ImGui window over `vana.binds`: lists, editing, key capture |
 | `freecam` | `vana.camera` (pose, hold) under an ImGui window drawn with `vana\draw.lua`, the /vana window's own palette, fonts, icons and controls (an addon has a Lua state of its own, so it loads that file into a table of its own), over a hand-drawn timeline with a 0.25 s snap: keyframes recorded from the free camera and played back as a spline, `vana.settings` for the saved sequences, binds that exist only while the camera is on |
-| `vana` | The /vana window itself: ImGui draw lists, `vana.config`, every panel of VanaCore's settings |
+| `vana` | The /vana window itself: ImGui draw lists, `vana.config`, every panel of Tsunagi's settings |

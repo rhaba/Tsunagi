@@ -1,13 +1,13 @@
-; VanaCore's installer, made with Inno Setup 6 (free: jrsoftware.org). One setup exe with the whole package in it:
+; Tsunagi's installer, made with Inno Setup 6 (free: jrsoftware.org). One setup exe with the whole package in it:
 ;
-;   iscc installer\vanacore.iss /DVersion=0.9.9 [/DSource=<package folder>] [/DApp=<folder with VanaCoreApp.exe/.dll>]
+;   iscc installer\vanacore.iss /DVersion=0.9.9 [/DSource=<package folder>] [/DApp=<folder with TsunagiApp.exe/.dll>]
 ;
-; Source defaults to build\package\VanaCore (build-release.bat's); App to app\build\Release, used when the package hasn't
+; Source defaults to build\package\Tsunagi (build-release.bat's); App to app\build\Release, used when the package hasn't
 ; VanaCoreApp itself (release.yaml's bundle_app.ps1 puts the released one in). The setup lands in build\installer.
 ;
-; Per user, no administrator rights: VanaCore writes its settings and logs beside itself, so it goes in the player's own
-; folder: VanaCore beside FINAL FANTASY XI (the registry's install, one folder up: ...\SquareEnix\VanaCore) when the player
-; can write there, else %LOCALAPPDATA%\Programs\VanaCore; never Program Files (a folder the player can't write to is turned
+; Per user, no administrator rights: Tsunagi writes its settings and logs beside itself, so it goes in the player's own
+; folder: Tsunagi beside FINAL FANTASY XI (the registry's install, one folder up: ...\SquareEnix\Tsunagi) when the player
+; can write there, else %LOCALAPPDATA%\Programs\Tsunagi; never Program Files (a folder the player can't write to is turned
 ; down). Installing over an install updates it, in its folder: the player's scripts\boot.txt, vanacore.ini, profiles,
 ; config\ and logs\ are never touched, and uninstalling leaves them too.
 ;
@@ -17,27 +17,28 @@
   #define Version "0.0.0"
 #endif
 #ifndef Source
-  #define Source "..\build\package\VanaCore"
+  #define Source "..\build\package\Tsunagi"
 #endif
 #ifndef App
   #define App "..\app\build\Release"
 #endif
 
 [Setup]
-AppId={{6B0C5F57-4A8E-4C1B-9E55-6A1F3C2D7E10}
-AppName=VanaCore
+; Tsunagi's own: with Tsunagi's the setup would take a Tsunagi install for an older Tsunagi, and replace it
+AppId={{70DA631F-1376-4AD4-9144-0277B273580C}
+AppName=Tsunagi
 AppVersion={#Version}
-AppVerName=VanaCore {#Version}
-AppPublisher=VanaCore
-AppPublisherURL=https://github.com/CatsAndBoats/VanaCore
+AppVerName=Tsunagi {#Version}
+AppPublisher=Spongeh
+AppPublisherURL=https://github.com/rhaba/Tsunagi
 DefaultDirName={code:DefaultDir}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\build\installer
-OutputBaseFilename=VanaCoreInstaller
+OutputBaseFilename=TsunagiInstaller
 SetupIconFile=..\app\res\VanaCore.ico
-UninstallDisplayIcon={app}\VanaCoreApp.exe
-UninstallDisplayName=VanaCore
+UninstallDisplayIcon={app}\TsunagiApp.exe
+UninstallDisplayName=Tsunagi
 WizardStyle=modern dark hidebevels
 WizardBackImageFile=background.png
 WizardBackColor=#0B1220
@@ -59,31 +60,31 @@ Name: desktopicon; Description: "Desktop shortcut"
 [Files]
 ; the package, less the player's own boot.txt and the debug map
 Source: "{#Source}\*"; DestDir: "{app}"; Excludes: "\scripts\boot.txt,*.map,*.pdb"; Flags: recursesubdirs createallsubdirs ignoreversion
-; the default boot.txt, only when there's none (it's the player's from then on, and stays when VanaCore's uninstalled)
+; the default boot.txt, only when there's none (it's the player's from then on, and stays when Tsunagi's uninstalled)
 Source: "{#Source}\scripts\boot.txt"; DestDir: "{app}\scripts"; Flags: onlyifdoesntexist uninsneveruninstall
-#if !FileExists(AddBackslash(Source) + "VanaCoreApp.exe")
-Source: "{#App}\VanaCoreApp.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#App}\VanaCoreApp.dll"; DestDir: "{app}"; Flags: ignoreversion
+#if !FileExists(AddBackslash(Source) + "TsunagiApp.exe")
+Source: "{#App}\TsunagiApp.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#App}\TsunagiApp.dll"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 
 [Icons]
-Name: "{autoprograms}\VanaCore"; Filename: "{app}\VanaCoreApp.exe"; WorkingDir: "{app}"; Comment: "Start FINAL FANTASY XI with VanaCore"
-Name: "{autodesktop}\VanaCore"; Filename: "{app}\VanaCoreApp.exe"; WorkingDir: "{app}"; Comment: "Start FINAL FANTASY XI with VanaCore"; Tasks: desktopicon; Check: NoDesktopShortcut
+Name: "{autoprograms}\Tsunagi"; Filename: "{app}\TsunagiApp.exe"; WorkingDir: "{app}"; Comment: "Start FINAL FANTASY XI with Tsunagi"
+Name: "{autodesktop}\Tsunagi"; Filename: "{app}\TsunagiApp.exe"; WorkingDir: "{app}"; Comment: "Start FINAL FANTASY XI with Tsunagi"; Tasks: desktopicon; Check: NoDesktopShortcut
 
 [Run]
-Filename: "{app}\VanaCoreApp.exe"; Description: "Open VanaCore"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\TsunagiApp.exe"; Description: "Open Tsunagi"; Flags: nowait postinstall skipifsilent
 
 [Messages]
-SetupWindowTitle=Install VanaCore by Vekien & Carver
-FinishedHeadingLabel=VanaCore is installed!
-FinishedLabel=Thank you for installing VanaCore! If you run into any issues, head over to the CatsEyeXI Discord, where you'll find VanaCore's support threads. Once in game, type /vana to get started!
-FinishedLabelNoIcons=Thank you for installing VanaCore! If you run into any issues, head over to the CatsEyeXI Discord, where you'll find VanaCore's support threads. Once in game, type /vana to get started!
+SetupWindowTitle=Install Tsunagi
+FinishedHeadingLabel=Tsunagi is installed!
+FinishedLabel=Thank you for installing Tsunagi by Spongeh! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Spongeh (github.com/rhaba/Tsunagi), not VanaCore's makers. Once in game, type /vana to get started!
+FinishedLabelNoIcons=Thank you for installing Tsunagi by Spongeh! It is based on VanaCore by Vekien & Carver; for help with Tsunagi, ask Spongeh (github.com/rhaba/Tsunagi), not VanaCore's makers. Once in game, type /vana to get started!
 ; the folder page: one line by the folder, the box under it
-SelectDirLabel3=VanaCore will be installed in this folder. Click Next to go on, or Browse to pick another.
+SelectDirLabel3=Tsunagi will be installed in this folder. Click Next to go on, or Browse to pick another.
 SelectDirBrowseLabel=
 
 [Code]
-// every page's heading is VanaCore's name and version, no line under it; the folder box up where the line it no longer has was
+// every page's heading is Tsunagi's name and version, no line under it; the folder box up where the line it no longer has was
 procedure InitializeWizard;
 var
   Lift: Integer;
@@ -96,7 +97,7 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  WizardForm.PageNameLabel.Caption := 'VANACORE v{#Version}';
+  WizardForm.PageNameLabel.Caption := 'TSUNAGI v{#Version}';
   WizardForm.PageDescriptionLabel.Caption := '';
 end;
 
@@ -136,37 +137,37 @@ var
   Path: String;
   Shell, Link: Variant;
 begin
-  Path := ExpandConstant('{autodesktop}\VanaCore.lnk');
+  Path := ExpandConstant('{autodesktop}\Tsunagi.lnk');
   Result := True;
   if not FileExists(Path) then Exit;
   try
     Shell := CreateOleObject('WScript.Shell');
     Link := Shell.CreateShortcut(Path);
-    Result := CompareText(Link.TargetPath, ExpandConstant('{app}\VanaCoreApp.exe')) <> 0;
+    Result := CompareText(Link.TargetPath, ExpandConstant('{app}\TsunagiApp.exe')) <> 0;
   except
     Result := False; // (it couldn't be read: left as it is)
   end;
 end;
 
-// VanaCore beside FINAL FANTASY XI (SquareEnix\VanaCore) when it can go there, else the player's own Programs
+// Tsunagi beside FINAL FANTASY XI (SquareEnix\Tsunagi) when it can go there, else the player's own Programs
 function DefaultDir(Param: String): String;
 var
   Ffxi: String;
 begin
   Ffxi := FfxiFolder;
   if (Ffxi <> '') and (ExtractFileDir(Ffxi) <> Ffxi) and Writable(ExtractFileDir(Ffxi)) then
-    Result := AddBackslash(ExtractFileDir(Ffxi)) + 'VanaCore'
+    Result := AddBackslash(ExtractFileDir(Ffxi)) + 'Tsunagi'
   else
-    Result := ExpandConstant('{autopf}\VanaCore');
+    Result := ExpandConstant('{autopf}\Tsunagi');
 end;
 
-// VanaCore keeps its settings and logs beside itself: a folder the player can't write to won't do
+// Tsunagi keeps its settings and logs beside itself: a folder the player can't write to won't do
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if (CurPageID = wpSelectDir) and not Writable(WizardDirValue) then begin
-    MsgBox('VanaCore can''t be installed in ' + WizardDirValue + ': Windows only lets administrators change that folder, and ' +
-           'VanaCore keeps its settings and logs beside itself. Pick a folder outside Program Files.', mbError, MB_OK);
+    MsgBox('Tsunagi can''t be installed in ' + WizardDirValue + ': Windows only lets administrators change that folder, and ' +
+           'Tsunagi keeps its settings and logs beside itself. Pick a folder outside Program Files.', mbError, MB_OK);
     Result := False;
   end;
 end;

@@ -375,11 +375,11 @@ std::string own_name(int index)
     const std::string& decorated = g_own[static_cast<size_t>(index)].name;
     char text[512];
     if (decorated.empty() || UnDecorateSymbolName(decorated.c_str(), text, sizeof text, UNDNAME_NAME_ONLY) == 0)
-        return "[VanaCore] " + decorated;
+        return "[Tsunagi] " + decorated;
     std::string name = text;
     if (name.size() > 1 && name[0] == '_' && decorated[0] != '?')
         name.erase(0, 1);
-    return "[VanaCore] " + name;
+    return "[Tsunagi] " + name;
 }
 
 void load_tables()

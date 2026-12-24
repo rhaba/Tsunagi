@@ -2,7 +2,7 @@
 
 For what `vana.game` doesn't hand you: reading and writing the game's memory directly, finding code and data by
 pattern, patching, and calling the game's own functions with LuaJIT's FFI. Everything here can crash the game if used
-wrongly; the sections at the end say what VanaCore does about that.
+wrongly; the sections at the end say what Tsunagi does about that.
 
 Before reaching for this, check [Game data](04-game-data.md) and [Packets](10-packets.md): most of what addons want is
 there already, kept right as the game changes.
@@ -49,10 +49,9 @@ end
 
 **FFXiMain.dll moves.** Its base address differs from run to run, so an address from a disassembly (Ghidra's base is
 `0x10000000`) is an offset: `base + (ghidra_address - 0x10000000)`. A pattern is sturdier than an offset: it survives a
-client update that shifts code, and that's how VanaCore finds everything it uses.
+client update that shifts code, and that's how Tsunagi finds everything it uses.
 
-The game's structures VanaCore has already found are reachable without a pattern: `vana.game` reads them, and the MCP
-server's `game_state` tool reports their addresses.
+The game's structures Tsunagi has already found are reachable without a pattern: `vana.game` reads them.
 
 ## Allocating and protecting
 
@@ -77,7 +76,7 @@ vana.memory.assembler.nop(address, count)                        -- `count` NOPs
 ```
 
 A hook is a cave with your code (ending in a jump back) and a `jmp` written over the game's instruction. Keep the
-original bytes (`read_bytes`) and write them back at `unload`: **VanaCore doesn't undo memory patches for you.**
+original bytes (`read_bytes`) and write them back at `unload`: **Tsunagi doesn't undo memory patches for you.**
 
 ```lua
 local site = vana.memory.find('FFXiMain.dll', 0, 'D9 44 24 04 D8 0D ?? ?? ?? ??')
@@ -113,7 +112,7 @@ ffi.cdef('unsigned long GetTickCount(void);')
 local now = ffi.C.GetTickCount()
 ```
 
-Pointers VanaCore hands you (`e.data_raw`, `e.data_modified_raw`, `e.state`, `e.vertex_stream_zero_data`) are light
+Pointers Tsunagi hands you (`e.data_raw`, `e.data_modified_raw`, `e.state`, `e.vertex_stream_zero_data`) are light
 userdata: cast them, `ffi.cast('uint8_t*', e.data_raw)`.
 
 ### Two LuaJIT things to know
@@ -135,7 +134,7 @@ needs the FFI's `ffi.new('uint64_t')` or `ULL` literals.
 ## When it goes wrong
 
 A hardware exception in your code (an access violation from a bad pointer, a divide by zero) is caught at the boundary
-of the call into your addon. VanaCore reports it in the chat and the log, with where it happened
+of the call into your addon. Tsunagi reports it in the chat and the log, with where it happened
 (`crashed: access violation reading 0x00000010 at FFXiMain.dll+0x1234 from VanaCore.Core.dll+0x5678 (myaddon.lua:42 in
 update)`), and **freezes the addon**: its Lua state is never entered again (its `unload` handlers don't run, and its
 memory stays allocated until the game ends), because the state's stack is unknown after the fault. Everything it made
@@ -153,9 +152,5 @@ Everything here runs on the game's thread. Don't start threads of your own with 
 
 ## Tools for the work
 
-- **The MCP server** (`[mcp] enabled=1`; [Developing and debugging](14-dev-workflow.md)) gives an AI tool, or you
-  through it, memory reads and writes, a disassembler, pattern and reference searches, a value scanner (Cheat Engine's
-  first scan and next scan), hardware watchpoints that don't stop the game, and a Lua console with the FFI. It's the
-  fastest way to find an address before writing the addon.
 - **`/vana lua <addon> <code>`** runs Lua in a loaded addon, so you can try a read before committing it to the file.
 - **Windower's and Ashita's own addons** are a library of found addresses and structure layouts for the same client.

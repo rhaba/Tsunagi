@@ -145,9 +145,9 @@ std::wstring http_get(Http& h, const std::wstring& url)
         return L"The link's address isn't an https one";
     const std::wstring host(u.lpszHostName, u.dwHostNameLength);
     const std::wstring path = std::wstring(u.lpszUrlPath, u.dwUrlPathLength) + std::wstring(u.lpszExtraInfo, u.dwExtraInfoLength);
-    h.session = h.open(L"VanaCore", 4 /* WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY (Windows 8.1) */, nullptr, nullptr, 0);
+    h.session = h.open(L"Tsunagi", 4 /* WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY (Windows 8.1) */, nullptr, nullptr, 0);
     if (h.session == nullptr)
-        h.session = h.open(L"VanaCore", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
+        h.session = h.open(L"Tsunagi", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, nullptr, nullptr, 0);
     if (h.session == nullptr)
         return http_error(GetLastError());
     DWORD protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3;
@@ -292,7 +292,7 @@ std::wstring download_dir()
 {
     wchar_t temp[MAX_PATH + 1] = {};
     GetTempPathW(MAX_PATH + 1, temp);
-    std::wstring dir = std::wstring(temp) + L"VanaCore";
+    std::wstring dir = std::wstring(temp) + L"Tsunagi";
     CreateDirectoryW(dir.c_str(), nullptr);
     dir += L"\\" + std::to_wstring(GetCurrentProcessId());
     CreateDirectoryW(dir.c_str(), nullptr);

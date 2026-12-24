@@ -392,7 +392,7 @@ bool put(const std::wstring& dir, const Addon& addon, const File& file, const st
     const std::wstring path = staging_of(dir, addon) + L"\\" + local(file.path);
     if (make_dirs(path.substr(0, path.find_last_of(L'\\'))) && net::write_file(path, data))
         return true;
-    why = L"VanaCore's folder can't be written to";
+    why = L"Tsunagi's folder can't be written to";
     return false;
 }
 
@@ -425,7 +425,7 @@ bool install(const std::wstring& dir, const Addon& addon, const Release& release
         }
     }
     if (ok && !(make_dirs(dir + L"\\addons\\vanacore") && MoveFileExW(staging.c_str(), target.c_str(), 0))) {
-        why = L"VanaCore's folder can't be written to";
+        why = L"Tsunagi's folder can't be written to";
         ok = false;
         if (!kept.empty())
             MoveFileExW(kept.c_str(), target.c_str(), 0);

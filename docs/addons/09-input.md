@@ -37,7 +37,7 @@ The mouse's buttons bind the same way: `lbutton`, `rbutton`, `mbutton`, `xbutton
 and `wheelright` for a wheel that tilts. A bound button's press and release don't reach the game, nor a bound wheel's
 turn. A wheel bind runs once a notch (a high-resolution wheel's smaller turns add up), as a press and a release, so a
 bind made with `up` runs too; a tilt held runs it again each time the mouse repeats it. A click or wheel turn on
-VanaCore's windows (or one a plugin or addon takes) is theirs, not a bind's. `^mbutton` is Ctrl + the middle button; a
+Tsunagi's windows (or one a plugin or addon takes) is theirs, not a bind's. `^mbutton` is Ctrl + the middle button; a
 plain `lbutton` or `rbutton` bind takes every click of that button over the game, and a plain `wheelup` or `wheeldown`
 the camera's zoom.
 
@@ -92,7 +92,7 @@ end)
 `wparam` is the Windows virtual-key code (`0x41` A, `0x70` F1, `0x1B` Escape, ...), `lparam` Windows': bit 31 set for
 a release, bit 30 for a repeat. `blocked` is true when a plugin or an earlier addon took it; return `true` to take it.
 
-While the player is typing in the chat line, Ashita and Windower addons get no presses (releases still). VanaCore
+While the player is typing in the chat line, Ashita and Windower addons get no presses (releases still). Tsunagi
 addons do, so check `vana.game.world().chat_open` before acting on a plain letter.
 
 Held modifiers aren't in the event: ask Windows through the FFI (`GetAsyncKeyState`), as the sendkey addon does, or
@@ -140,7 +140,7 @@ end)
 | Argument | Meaning |
 |----------|---------|
 | `type` | The Windows message less `0x200`: 0 move, 1 left down, 2 left up, 4 right down, 5 right up, 7 middle down, 8 middle up, 10 wheel |
-| `x`, `y` | In VanaCore's interface pixels (`vana.ui.screen()`'s). Ashita addons get the game's pixels instead |
+| `x`, `y` | In Tsunagi's interface pixels (`vana.ui.screen()`'s). Ashita addons get the game's pixels instead |
 | `delta` | The wheel's turn, 120 a notch (0 otherwise) |
 | `blocked` | A plugin, an earlier addon, or an ImGui window took it |
 | `modifiers` | Keys held: 1 Shift, 2 Ctrl, 4 Alt |
@@ -165,7 +165,7 @@ local blocked = vana.window.block_mouse()   -- true while it's blocked
 ```lua
 vana.on('xinput_button', function (e)
     -- e.button: the control (table below); e.state: 0 or 1 for a button, 0-255 for a trigger
-    -- e.injected: VanaCore or an addon pressed it; e.blocked
+    -- e.injected: Tsunagi or an addon pressed it; e.blocked
     if e.button == 9 and e.state ~= 0 then   -- RB pressed
         return true   -- the game doesn't see it
     end

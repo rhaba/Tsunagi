@@ -367,7 +367,7 @@ void uninstall_step()
     if (tf::removeJumps(g_step_sites, 2, stub()) == tf::PatchResult::Failed && !g_step_stuck) {
         g_step_stuck = true;
         g_step_resolved = false;
-        say("one of the game's step accessors holds code VanaCore didn't write and was left alone");
+        say("one of the game's step accessors holds code Tsunagi didn't write and was left alone");
     }
 }
 
@@ -383,7 +383,7 @@ bool install_move(bool verify)
     g_move_stuck = foreign || ++g_move_fails >= kMoveWriteTries;
     if (g_move_stuck && !g_move_said) {
         g_move_said = true;
-        say(foreign ? "off this session: the player movement code holds code VanaCore didn't write"
+        say(foreign ? "off this session: the player movement code holds code Tsunagi didn't write"
                     : "off this session: the player movement patch couldn't be written");
     }
     return false;
@@ -502,7 +502,7 @@ bool prepare()
     tf::resetHrTimer();
     g_failed = !resolve();
     if (g_failed)
-        say("off this session: the game's timing wasn't all found; above 60 FPS VanaCore holds 60");
+        say("off this session: the game's timing wasn't all found; above 60 FPS Tsunagi holds 60");
     return !g_failed;
 }
 

@@ -184,7 +184,7 @@ void findings_lua(std::string& out, const Session& s, const Samples& p, double l
                  "strings or closures on every call (strings built up, tables made in a loop) are the usual cause.\n", made,
             p.share("G"));
     if (p.total >= 50 && p.share("C") >= 50.0)
-        add(out, "- %.0f%% of its time is in C: the API functions it calls (VanaCore's, Ashita's or Windower's), libraries or "
+        add(out, "- %.0f%% of its time is in C: the API functions it calls (Tsunagi's, Ashita's or Windower's), libraries or "
                  "FFI. Its top functions below say which.\n", p.share("C"));
     if (s.memory_seen && s.kb_end - s.kb_start >= std::max(1024.0, 0.25 * s.kb_start))
         add(out, "- Its Lua memory grew %.0f KB in %.0f s (%.0f to %.0f KB): it keeps more and more (a table added to and never "
@@ -255,7 +255,7 @@ void frames_section(std::string& out, const Session& s, const FrameSums& f)
         return;
     out += "\nThe game's frames\n-----------------\n";
     const double rest = std::max(0.0, f.average - f.direct3d - f.sleeps - f.vanacore - f.limit - f.present);
-    add(out, "The average frame, %.2f ms: the game's Direct3D calls %.2f, its sleeps %.2f, VanaCore %.2f (addons, plugins, its "
+    add(out, "The average frame, %.2f ms: the game's Direct3D calls %.2f, its sleeps %.2f, Tsunagi %.2f (addons, plugins, its "
              "interface), the frame rate limit %.2f, Present %.2f, the rest (the game's own work, packets) %.2f. This addon's Lua: "
              "%.3f.\n", f.average, f.direct3d, f.sleeps, f.vanacore, f.limit, f.present, rest, f.addon / static_cast<double>(f.count));
     add(out, "Frames its Lua took over 1 ms in: %d (%.1f%%); over 5 ms: %d.\n", f.addon_over_1ms,
@@ -268,7 +268,7 @@ void frames_section(std::string& out, const Session& s, const FrameSums& f)
                       [](const Frame* x, const Frame* y) { return x->frame > y->frame; });
     out += "\nThe slowest frames (ms)\n";
     add(out, "%8s %9s %9s  %-28s %9s %8s %9s %8s %8s %9s  %s\n", "at s", "frame", "its Lua", "its slowest call", "Direct3D", "sleeps",
-        "VanaCore", "limit", "Present", "the rest", "the slowest Direct3D call");
+        "Tsunagi", "limit", "Present", "the rest", "the slowest Direct3D call");
     for (size_t i = 0; i < shown; ++i) {
         const Frame& x = *worst[i];
         char call[64] = "";
@@ -352,7 +352,7 @@ std::string report_text(const Session& s, double length, const char* why, const 
     const FrameSums f = sum_frames(s.frames);
     const Samples p = read_samples(profile);
     std::string out;
-    add(out, "VanaCore %ls: a timed trace of %s, %.1f s from %s (asked for %d s%s%s)\n", kVersion, s.addon.c_str(), length,
+    add(out, "Tsunagi %ls: a timed trace of %s, %.1f s from %s (asked for %d s%s%s)\n", kVersion, s.addon.c_str(), length,
         s.started.c_str(), s.seconds, why != nullptr && *why != '\0' ? "; " : "", why != nullptr ? why : "");
     out += "\nWhat it found\n-------------\n";
     findings_cost(out, s, f, length);
