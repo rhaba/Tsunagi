@@ -51,8 +51,7 @@ end
 `0x10000000`) is an offset: `base + (ghidra_address - 0x10000000)`. A pattern is sturdier than an offset: it survives a
 client update that shifts code, and that's how Tsunagi finds everything it uses.
 
-The game's structures Tsunagi has already found are reachable without a pattern: `vana.game` reads them, and the MCP
-server's `game_state` tool reports their addresses.
+The game's structures Tsunagi has already found are reachable without a pattern: `vana.game` reads them.
 
 ## Allocating and protecting
 
@@ -153,9 +152,5 @@ Everything here runs on the game's thread. Don't start threads of your own with 
 
 ## Tools for the work
 
-- **The MCP server** (`[mcp] enabled=1`; [Developing and debugging](14-dev-workflow.md)) gives an AI tool, or you
-  through it, memory reads and writes, a disassembler, pattern and reference searches, a value scanner (Cheat Engine's
-  first scan and next scan), hardware watchpoints that don't stop the game, and a Lua console with the FFI. It's the
-  fastest way to find an address before writing the addon.
 - **`/vana lua <addon> <code>`** runs Lua in a loaded addon, so you can try a read before committing it to the file.
 - **Windower's and Ashita's own addons** are a library of found addresses and structure layouts for the same client.

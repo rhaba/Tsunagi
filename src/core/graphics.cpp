@@ -813,12 +813,6 @@ void apply_live(When when)
         g_distance.scenery = number(L"drawdistance.ship", 1.0f, 0.0f, 100.0f);
     if (g_throne_room)
         g_distance.scenery = 1.0f;
-    // drawdistance.target=game|drawn: characters drawn past the game's own distance can't be targeted (distance.cpp
-    // targetable), or can be as far as they're drawn
-    const std::wstring target = read(L"graphics", L"drawdistance.target", L"game");
-    g_distance.target_drawn = _wcsicmp(target.c_str(), L"drawn") == 0;
-    if (!g_distance.target_drawn && _wcsicmp(target.c_str(), L"game") != 0)
-        log::write(L"Graphics: drawdistance.target=%ls isn't game or drawn; game", target.c_str());
     // drawdistance.full=1: past the game's view lists too (every piece in view, the far ground filled in); off by default,
     // it costs a lot of frames (distance.cpp skip_view_lists)
     g_distance.full = distance_on && flag(L"drawdistance.full", false);

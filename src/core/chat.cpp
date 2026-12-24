@@ -50,7 +50,6 @@
 #include "listtext.hpp"
 #include "macrotext.hpp"
 #include "menulog.hpp"
-#include "mcp.hpp"
 #include "outline.hpp"
 #include "phraselist.hpp"
 #include "pluginapi.hpp"
@@ -1826,7 +1825,6 @@ void chatlog_refresh()
 
 void chatlog_save(std::string_view line, int mode)
 {
-    mcp::on_chat(line, mode); // the MCP server's chat_log tool
     chatlog_refresh();
     if (!g_chatlog_on || g_chatlog_name.empty() || g_chatlog_dir.empty())
         return;

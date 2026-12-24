@@ -257,8 +257,6 @@ exit /b 0</Command>
     <ClCompile Include="input.cpp" />
     <ClCompile Include="loader.cpp" />
     <ClCompile Include="lod.cpp" />
-    <ClCompile Include="mcp.cpp" />
-    <ClCompile Include="mcp_tools.cpp" />
     <ClCompile Include="json.cpp" />
     <ClCompile Include="disasm.cpp" />
     <ClCompile Include="nameplates.cpp" />
@@ -555,8 +553,6 @@ exit /b 0</Command>
     <ClInclude Include="chattabs.hpp" />
     <ClInclude Include="chatline.hpp" />
     <ClInclude Include="chattext.hpp" />
-    <ClInclude Include="mcp.hpp" />
-    <ClInclude Include="mcp_tools.hpp" />
     <ClInclude Include="json.hpp" />
     <ClInclude Include="disasm.hpp" />
     <ClInclude Include="clipboard.hpp" />

@@ -22,7 +22,6 @@ struct Settings {
                           // distance; 0 (or 1) the game's own
     float lamps = 0.0f;   // drawdistance.lamps: how far the effects that fade by their distance (lamps' flames) show and
                           // play, in yalms; 0 (or under their own) the game's own
-    bool target_drawn = false; // drawdistance.target=drawn: characters targeted as far as they're drawn, not the game's own
     bool full = false;    // drawdistance.full: with scenery above 1, the zone drawn past the game's view lists too
     bool fill = false;    // drawdistance.fill: with scenery above 1, the lists and the big pieces they leave out
     bool large_off = true; // drawdistance.large_off: Al'Taieu (no view lists; distance.cpp kLargeZones) drawn at the game's

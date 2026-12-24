@@ -78,7 +78,6 @@
 #include "widgets.hpp"
 #include "macrobar.hpp"
 #include "mapwin.hpp"
-#include "mcp.hpp"
 #include "outline.hpp"
 #include "overlay.hpp"
 #include "ownspace.hpp"
@@ -3305,7 +3304,7 @@ int addons_loaded(lua_State* L)
 }
 
 // vana.addons.run(name, code[, depth]) -> ok, output, error: runs `code` in the loaded addon `name`'s own Lua state (an
-// expression first, else statements), as the MCP server's lua tool does: what it printed and returned comes back as text
+// expression first, else statements), as /vana lua does: what it printed and returned comes back as text
 // (tables to `depth` levels, default 2), or the error. For trying a Windower or Ashita call, which only exist in such an
 // addon's state. Not the caller's own state (there is no state to run in that isn't already running this).
 int addons_run(lua_State* L)
@@ -3621,34 +3620,6 @@ Context& context(lua_State* L)
 // client_width, client_height (the picture), monitor (1 the leftmost), topmost, minimized, maximized, covering (full screen),
 // character (the one [window] position.<character> is for, "" before login) and monitors, left to right, each { x, y, width,
 // height, main, work (the same four, less the taskbar) }.
-// mcp.info(): the MCP server's state (the /vana window's AI MCP panel): { running, failed, port, client, idle,
-// sessions }, client the session that used it last as the player sees it ('#3 claude-code "alliance list RE"', '' before any),
-// idle the seconds since its last request (-1 before any), sessions every one since the game started, oldest first: { number,
-// client, name, idle, calls }.
-int mcp_info(lua_State* L)
-{
-    const mcp::Status status = mcp::status();
-    lua_createtable(L, 0, 6);
-    set_bool(L, "running", status.running);
-    set_bool(L, "failed", status.failed);
-    set_number(L, "port", status.port);
-    set_string(L, "client", status.client);
-    set_number(L, "idle", status.idle_seconds);
-    lua_createtable(L, static_cast<int>(status.sessions.size()), 0);
-    int row = 0;
-    for (const mcp::Status::Session& session : status.sessions) {
-        lua_createtable(L, 0, 5);
-        set_number(L, "number", session.number);
-        set_string(L, "client", session.client);
-        set_string(L, "name", session.name);
-        set_number(L, "idle", session.idle_seconds);
-        set_number(L, "calls", session.calls);
-        lua_rawseti(L, -2, ++row);
-    }
-    lua_setfield(L, -2, "sessions");
-    return 1;
-}
-
 int window_info(lua_State* L)
 {
     window::Place place;
@@ -3925,10 +3896,6 @@ void open(lua_State* L, Context& context)
     set_function(L, "monitor", &window_monitor);
     set_function(L, "block_mouse", &window_block_mouse);
     lua_setfield(L, -2, "window");
-
-    lua_newtable(L);
-    set_function(L, "info", &mcp_info);
-    lua_setfield(L, -2, "mcp");
 
     lua_newtable(L);
     set_function(L, "clock", &clock);

@@ -475,7 +475,7 @@ bool Home::lists_text(std::wstring& lists, unsigned long wait) const
     };
     if (!ini_file::readable(app_ini_, wait))
         return false;
-    for (const wchar_t* section : {L"app.profiles", L"app.autostart", L"app.servers"})
+    for (const wchar_t* section : {L"app.profiles", L"app.servers"})
         add(app_ini_, section);
     for (const std::wstring& key : keys_of(app_ini_, L"app.servers")) {
         const std::wstring id = trimmed(read_ini(app_ini_, L"app.servers", key.c_str()));
@@ -496,7 +496,7 @@ bool Home::lists_text(std::wstring& lists, unsigned long wait) const
 bool Home::refresh_servers()
 {
     std::wstring now;
-    if (!IsWindowEnabled(window_) || auto_.running || !lists_text(now, 0) || (!unread_ && now == lists_))
+    if (!IsWindowEnabled(window_) || !lists_text(now, 0) || (!unread_ && now == lists_))
         return false;
     load_servers();
     show_settings();
@@ -529,23 +529,13 @@ void Home::load_servers()
     }
     if (std::none_of(retail.accounts.begin(), retail.accounts.end(), [](const Account& a) { return same(a.file, L"vanacore.ini"); }))
         retail.accounts.insert(retail.accounts.begin(), Account{L"Default", L"", L"vanacore.ini"});
-    // each one's PlayOnline slot (its own file's), and those Multi-Account starts ([app.autostart] <n>=<file>)
-    std::vector<std::wstring> autos;
-    for (const std::wstring& key : keys_of(app_ini_, L"app.autostart"))
-        autos.push_back(trimmed(ini_get(L"app.autostart", key.c_str())));
-    for (Account& a : retail.accounts) {
+    // each one's PlayOnline slot (its own file's)
+    for (Account& a : retail.accounts)
         a.slot = trimmed(read_ini(dir_ + L"\\" + a.file, L"client", L"retail.slot"));
-        a.autostart = std::any_of(autos.begin(), autos.end(), [&](const std::wstring& file) { return same(file, a.file); });
-    }
     const std::wstring profile = ini_get(L"app", L"profile");
     for (std::size_t i = 0; i < retail.accounts.size(); ++i)
         if (same(retail.accounts[i].user, profile))
             retail.account = static_cast<int>(i);
-    // Multi-Account picked ([app] multi, 1 or 0; only offered with two profiles or more): never picked or not, two profiles
-    // or more with Multi Start on (AUTO START's, before it was Multi-Account)
-    const std::wstring many = trimmed(ini_get(L"app", L"multi"));
-    retail.multi = many.empty() ? std::count_if(retail.accounts.begin(), retail.accounts.end(), [](const Account& a) { return a.autostart; }) >= 2
-                                : many == L"1";
     servers_.push_back(retail);
     std::vector<std::wstring> ids;
     std::vector<std::wstring> old; // (the App 0.1.5 test build's host|user|version|password lines: made into folders)
@@ -653,22 +643,18 @@ void Home::save_servers()
 }
 
 // Its server.ini as it is now (its icon by its file's name when the file's in its folder); Retail's profiles in
-// [app.profiles] (the section's notes stay), [app] profile the one picked, [app.autostart] the files of those with Multi Start
-// on ([app] multi is pick_multi's). All in one write: half a list is never there
+// [app.profiles] (the section's notes stay), [app] profile the one picked. All in one write: half a list is never there
 void Home::save_server(const Server& s)
 {
     if (unread_)
         return;
     if (s.retail()) {
-        ini_file::Section profiles{L"app.profiles", {}, true}, autos{L"app.autostart", {}, true}, app{L"app", {}};
-        for (const Account& a : s.accounts) {
+        ini_file::Section profiles{L"app.profiles", {}, true}, app{L"app", {}};
+        for (const Account& a : s.accounts)
             profiles.keys.push_back({std::to_wstring(profiles.keys.size()), a.user + L"|" + a.file});
-            if (a.autostart)
-                autos.keys.push_back({std::to_wstring(autos.keys.size()), a.file});
-        }
         if (!s.accounts.empty())
             app.keys.push_back({L"profile", s.accounts[s.account].user});
-        write_ini(app_ini_, {profiles, autos, app});
+        write_ini(app_ini_, {profiles, app});
         lists_saved();
         return;
     }
@@ -1594,20 +1580,9 @@ void Home::page_accounts(const D2D1_RECT_F& r)
         const float name_room = profiles ? 170 : buttons - 12 - nx;
         canvas_.text(canvas_.fit(s.accounts[i].user, ui::Font::Body, name_room, false), ui::Font::Body, nx, cy - 1,
                      ui::rgb(picked || over ? ui::pal::white : ui::pal::text2));
-        if (profiles) { // its settings file, then (two profiles or more) its Multi Start switch before the buttons
+        if (profiles) { // its settings file, before the buttons
             const Account& p = s.accounts[i];
-            const std::wstring label = L"Multi Start";
-            const bool several = count >= 2;
-            const float lw = canvas_.text_width(label, ui::Font::Small), sx = several ? buttons - 14 - lw - 36 : buttons;
-            const bool lit = hover_ == id + 5;
-            canvas_.text(canvas_.fit(p.file, ui::Font::Small, sx - 16 - (nx + 182), true), ui::Font::Small, nx + 182, cy, ui::rgb(ui::pal::faint));
-            if (several) {
-                canvas_.toggle(sx, cy, p.autostart, lit);
-                canvas_.text(label, ui::Font::Small, sx + 36, cy, ui::rgb(p.autostart || lit ? ui::pal::white : ui::pal::dim));
-                hits_.add(id + 5, D2D1::RectF(sx - 4, cy - 12, sx + 36 + lw + 4, cy + 12));
-                tip(id + 5, p.slot.empty() ? L"Multi-Account (beside START) starts it too (no PlayOnline slot: PlayOnline asks which member)"
-                                           : L"Multi-Account (beside START) starts it too, logged in to PlayOnline slot " + p.slot);
-            }
+            canvas_.text(canvas_.fit(p.file, ui::Font::Small, buttons - 16 - (nx + 182), true), ui::Font::Small, nx + 182, cy, ui::rgb(ui::pal::faint));
         }
         hits_.add(id, D2D1::RectF(r.left - 6, cy - row / 2, buttons - 4, cy + row / 2));
         // a profile's desktop shortcut and duplicate, then edit, graphics, delete (not vanacore.ini's)
@@ -2017,8 +1992,7 @@ bool Home::press_servers(int hit)
         const int i = (hit - kAccountRow) / kAccountParts, part = (hit - kAccountRow) % kAccountParts;
         if (i >= static_cast<int>(s.accounts.size()))
             return true;
-        if (part == 0) { // (as a pick beside START: START starts this one, not Multi-Account's)
-            pick_multi(false);
+        if (part == 0) { // (as a pick beside START)
             use_account(i);
         } else if (part == 1 || part == 6) {
             account_form_ = i;
@@ -2031,11 +2005,6 @@ bool Home::press_servers(int hit)
             field_ = part == 6 ? -1 : s.retail() ? kFieldUser : kFieldPassword;
         } else if (part == 3) {
             make_shortcut(i);
-        } else if (part == 5 && s.retail()) { // its Multi Start switch: the second one on picks Multi-Account
-            s.accounts[i].autostart = !s.accounts[i].autostart;
-            save_server(s);
-            if (s.accounts[i].autostart && auto_list().size() >= 2)
-                pick_multi(true);
         } else if (part == 4 && s.retail()) { // a profile's copy: its settings file copied, "<name> copy", under it (not picked)
             const Account p = s.accounts[i];
             const std::wstring file = free_profile_file(dir_, s.accounts);
@@ -2043,7 +2012,7 @@ bool Home::press_servers(int hit)
                 note_ = L"Couldn't copy " + p.file;
                 return true;
             }
-            s.accounts.insert(s.accounts.begin() + i + 1, {free_name(s.accounts, p.user + L" copy", -1), L"", file, p.slot}); // (Multi Start off)
+            s.accounts.insert(s.accounts.begin() + i + 1, {free_name(s.accounts, p.user + L" copy", -1), L"", file, p.slot});
             if (s.account > i)
                 ++s.account;
             save_server(s);

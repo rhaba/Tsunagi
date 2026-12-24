@@ -16,7 +16,7 @@ namespace vanacore::partylist {
 namespace {
 
 // A member's row of the party list (VA 0x10200C50, tpbar.cpp) and of the alliance lists (VA 0x10200E40, __thiscall on the
-// list, ret 10h: a flag, x, y, the member) draw its name and numbers alike (found live 2026-11-06, MCP disassembly):
+// list, ret 10h: a flag, x, y, the member) draw its name and numbers alike (found live 2026-11-06):
 //  - the HP number's colour comes from 0x10200AD0 (__thiscall on the list, ret 4: the member): the menu resources' colour 0
 //    at 75% HP and over (white), 1 under 75 (yellow), 2 under 50 (orange), 3 under 25 (red);
 //  - the name is drawn by 0x10200AA0 (__thiscall on the list, ret 10h: x, y, the text, the colour; white, grey for a member

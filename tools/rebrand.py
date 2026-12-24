@@ -38,7 +38,7 @@ TEXT = ["src/core/VanaCore.Core.rc", "app/dll/VanaCoreApp.Dll.rc", "app/exe/Vana
         ".github/workflows/app.yaml", ".github/workflows/installer.yaml", ".github/workflows/release.yaml",
         ".github/scripts/bundle_app.ps1", ".github/scripts/push_build.py", "vanacore.example.ini", "scripts/boot.txt",
         "docs/html/vanacore-addon-docs.html", "docs/one-time-password.md", "docs/reference.md", "app/README.md", "app/res/server_directory.json",
-        "plugins/vanacore/README.md", "plugins/mods/README.md", "tools/polstart/polstart.ps1", "addons/vanacore/apiexplorer/README.md"]
+        "plugins/vanacore/README.md", "plugins/mods/README.md", "addons/vanacore/apiexplorer/README.md"]
 TEXT_DIRS = ["docs/addons", "docs/plugins"]
 # (file, what the line has): lines left alone
 KEEP = [

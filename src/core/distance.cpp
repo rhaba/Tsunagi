@@ -38,7 +38,7 @@ constexpr std::uintptr_t kSceneryAt = 7, kMobsAt = 0xF;
 constexpr char kFog[] = "55 56 8B F1 57 8B 46 E4 83 F8 01 8B 44 24 10 74 ?? 8B 4C 24 14 8B 54 24 18 C7 00 FF FF FF FF";
 constexpr std::size_t kFogPrologue = 5; // push ebp; push esi; mov esi,ecx; push edi
 
-// What can be targeted (drawdistance.target=game). The game has no line of sight: Tab, the mouse and the
+// What can be targeted: only as far as in the game itself, however far characters are drawn. The game has no line of sight: Tab, the mouse and the
 // nearest-target keys take any character it drew this frame, out to 50 yalms, walls or not. A character past
 // the characters' draw distance isn't drawn (FUN_100C6120 marks it, actor+0xB2), so a farther drawdistance.mobs
 // makes doors and NPCs behind walls targetable that the game's own distance hides. The game's check, a cdecl
@@ -288,7 +288,7 @@ bool endless_walk()
     return g_walk_ended;
 }
 
-// The game's check, less an endless walk; with drawdistance.target=game, also less the characters drawn past the game's
+// The game's check, less an endless walk and the characters drawn past the game's
 // own distance, which it would have hidden
 std::uint32_t __cdecl targetable(std::uintptr_t actor, std::uintptr_t player, std::uint32_t types, std::uint32_t refused,
                                  char self)
@@ -296,7 +296,7 @@ std::uint32_t __cdecl targetable(std::uintptr_t actor, std::uintptr_t player, st
     if (endless_walk())
         return 0;
     const std::uint32_t taken = g_targetable(actor, player, types, refused, self);
-    if ((taken & 0xFF) == 0 || g_settings.target_drawn || actor == 0 || g_config == nullptr ||
+    if ((taken & 0xFF) == 0 || actor == 0 || g_config == nullptr ||
         g_char_distance == nullptr || g_mobs.set < 0 || g_mobs.game <= 0 || g_mobs.set <= g_mobs.game)
         return taken;
     const std::uintptr_t config = *g_config;
@@ -322,13 +322,13 @@ void hook_targets()
     if (check == 0 ||
         !imports::detour(reinterpret_cast<TargetableFunction>(check), kTargetablePrologue, &targetable, g_targetable)) {
         log::write(L"Graphics: couldn't find the game's target check; characters can be targeted as far as they're "
-                   L"drawn, and an endless Tab isn't ended ([graphics] drawdistance.target)");
+                   L"drawn, and an endless Tab isn't ended");
         return;
     }
     if (g_char_distance == nullptr)
         log::write(L"Graphics: couldn't find the characters' draw distance; characters can be targeted as far as "
-                   L"they're drawn ([graphics] drawdistance.target)");
-    log::write(L"Graphics: the game's target check is at FFXiMain.dll+0x%X ([graphics] drawdistance.target)",
+                   L"they're drawn");
+    log::write(L"Graphics: the game's target check is at FFXiMain.dll+0x%X",
                static_cast<unsigned>(check - reinterpret_cast<std::uintptr_t>(game)));
 }
 

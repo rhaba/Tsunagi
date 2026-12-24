@@ -9,7 +9,6 @@
 
 #include "imports.hpp"
 #include "log.hpp"
-#include "mcp.hpp"
 #include "pollogin.hpp"
 #include "polsound.hpp"
 #include "scan.hpp"
@@ -45,9 +44,8 @@ constexpr char kBackgroundWait[] = "53 6A 10 FF 15 ?? ?? ?? ?? 83 6D EC 01 75 EA
 constexpr std::ptrdiff_t kWaitAt = 2;
 
 // app.dll's frame: the SleepEx that waits for its next frame (push eax; call [SleepEx]; push [esi+4]; call [IsIconic]),
-// once a frame on PlayOnline's own thread. That call is made through VanaCore's pointer (g_frame_call), which runs what
-// the MCP server's tools asked of the game's thread before it sleeps: before FINAL FANTASY XI draws there's no Present to
-// run them, so the lua tool had nothing to run on. The call's operand is the third byte (FF 15 imm32).
+// once a frame on PlayOnline's own thread. That call is made through VanaCore's pointer (g_frame_call), which ends
+// PlayOnline with the game (end_with_game) and logs in to the profile's slot (pollogin) before it sleeps. The call's operand is the third byte (FF 15 imm32).
 constexpr char kFrameWait[] = "50 FF 15 ?? ?? ?? ?? FF 76 04 FF 15";
 constexpr std::ptrdiff_t kFrameCallAt = 3;
 using SleepExFn = DWORD(WINAPI*)(DWORD ms, BOOL alertable);
@@ -130,7 +128,6 @@ void end_with_game()
 DWORD WINAPI frame_wait(DWORD ms, BOOL alertable)
 {
     end_with_game();
-    mcp::on_pol_frame();
     pollogin::on_frame();
     return (*g_sleep_slot)(ms, alertable);
 }
@@ -142,7 +139,7 @@ void patch_frame(HMODULE module)
     DWORD old = 0;
     if (site == 0 || !in_module(module, reinterpret_cast<std::uintptr_t>(*operand), sizeof(SleepExFn)) ||
         !VirtualProtect(operand, sizeof(*operand), PAGE_EXECUTE_READWRITE, &old)) {
-        log::write(L"PlayOnline: app.dll's frame wait wasn't found; the MCP server's tools wait for the game's first frame");
+        log::write(L"PlayOnline: app.dll's frame wait wasn't found; PlayOnline stays open after the game, and its slot isn't logged in to");
         return;
     }
     g_sleep_slot = *operand;

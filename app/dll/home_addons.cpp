@@ -79,7 +79,7 @@ struct Own {
 };
 constexpr Own kOwn[] = {{L"vana", true, true},        {L"vanastore", true, false},   {L"keybinds", true, false},
                         {L"freecam", false, false},   {L"loadscreen", false, false}, {L"actorscale", false, false},
-                        {L"apiexplorer", false, false}, {L"mcp", false, false},      {L"sendkey", false, false}};
+                        {L"apiexplorer", false, false}, {L"sendkey", false, false}};
 
 // Not on the list: what isn't an addon (libs)
 bool listed(const std::wstring& kind, const std::wstring& name)

@@ -47,7 +47,7 @@ int ui_backdrop(lua_State* L)
 
 bool ask(float x, float y, float w, float h, float radius, float strength)
 {
-    // inside a window only: asked from anywhere else (between frames, the MCP's lua) there is no window to follow (and
+    // inside a window only: asked from anywhere else (between frames) there is no window to follow (and
     // ImGui::GetCurrentWindow() writes to the current one, which then isn't there)
     const ImGuiContext* context = ImGui::GetCurrentContext();
     const ImGuiWindow* window = context != nullptr && context->WithinFrameScope ? context->CurrentWindow : nullptr;

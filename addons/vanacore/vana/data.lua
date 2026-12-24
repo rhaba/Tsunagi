@@ -2355,7 +2355,7 @@ TIPS.rows = {
     ['client.framepacing.smooth'] = 'Above 60 FPS (Max FPS 120, 144 and so on, or Unlocked), keeps the game at its normal speed: animations, effects, the camera and the interface. TrueFPS\'s timing, by SQLCommit.\n'
         .. 'Off: above 60 is 60, and Unlocked runs the game fast.',
     ['client.autorun.walk'] = 'Keeps auto-run in walk mode (walk, then the auto-run key) playing the walk motion below 60 FPS, instead of a slow run.',
-    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did.',
+    ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did. Off unless your server allows it.',
     ['client.simplelog.fix'] = 'Stops SimpleLog throwing away spells, weapon skills and abilities it wrongly takes for repeats, which left them with no animation and no chat line. Packets the server really sends twice are still caught.',
     ['client.packets.keepactions'] = 'When an addon blocks a spell, weapon skill or ability from the server, the game still gets it, so its animation always plays. Its chat line stays hidden, as the addon wanted.',
     ['client.sound.follow'] = 'Moves the game\'s sound to the new output when Windows\' default output changes, or a headset resets, instead of staying silent until the game is restarted.',
@@ -2430,7 +2430,6 @@ TIPS.rows = {
     ['logging.gpu'] = 'DirectX 12: logs what the graphics card was doing if it crashes. Reduces FPS.',
     ['logging.mouse'] = 'Logs the mouse and cursor, for mouse bugs. Stops after 3000 lines.',
     ['pivot.log'] = 'Logs every file Pivot serves from an overlay.',
-    ['mcp.enabled'] = 'Lets an AI app on this PC look inside the game. Leave off unless you use one.',
     -- Graphics: General
     ['graphics.renderer'] = 'What draws the game. Needs a restart.\n'
         .. 'DirectX 8 (game\'s): the game\'s own. No Tsunagi effects.\n'
@@ -2542,7 +2541,6 @@ TIPS.rows = {
     ['graphics.crowd'] = 'The most characters shown at once. The game shows the nearest and leaves the rest of a crowd out. 50 is the game\'s.',
     ['graphics.crowd.fps'] = 'Shows fewer characters, the farthest first, while the game runs under this frame rate.',
     ['graphics.drawdistance.ship'] = 'How far away scenery is drawn on boats (the ferries, the Phanauet Channel barge, the Manaclipper), in place of Scenery. 1x is the game\'s.',
-    ['graphics.drawdistance.target'] = 'How far away you can target them. As far as drawn reaches NPCs and doors behind walls.',
     ['graphics.drawdistance.full'] = 'Draws every piece of the zone in view out to the Scenery distance, instead of the game\'s '
         .. 'own lists of what can be seen from where you are.\n'
         .. 'Fills in far ground that can be missing in a few places (trees standing on nothing).\n'
@@ -3759,7 +3757,6 @@ TIPS.panels = {
     ['Developer'] = 'Logs and tools for fixing problems. Most players can leave these alone.',
     ['Commands'] = "Tsunagi's own commands. Switch one off and your own addon or plugin with that name gets it instead.",
     ['Boot.txt'] = 'scripts\\boot.txt: the commands Tsunagi runs when the game starts.',
-    ['AI MCP'] = 'Lets an AI app on this PC look inside the game.',
     ['Demo Showcase'] = 'Shows off what Tsunagi can do while you play, on your screen only. Stopping one puts everything back.',
     ['Startup'] = 'What happens when the game starts.',
 }
@@ -4232,7 +4229,7 @@ function M.settings_rows()
         toggle('Fix Auto Run/Walk', 'client', 'autorun.walk', false),
         toggle('Frame pacing', 'client', 'framepacing', true),
         toggle('Smooth above 60 FPS', 'client', 'framepacing.smooth', true),
-        toggle('Packet flow', 'client', 'packetflow', true),
+        toggle('Packet flow', 'client', 'packetflow', false),
         toggle('Simple Log Fix', 'client', 'simplelog.fix', true),
         toggle('Prevent Addon Packet Block', 'client', 'packets.keepactions', true),
         toggle('Packet watch', 'client', 'packets.watch', false),
@@ -4323,7 +4320,7 @@ local TABS = {
     },
     {
         name = 'Client',
-        aliases = { 'developer', 'mcp', 'gamepad', 'gamepads', 'discord', 'commands', 'boot' }, -- (window, input, game, display: Graphics' and Game Options' since 2026-12-06)
+        aliases = { 'developer', 'gamepad', 'gamepads', 'discord', 'commands', 'boot' }, -- (window, input, game, display: Graphics' and Game Options' since 2026-12-06)
         buttons = { { 'Frame stats', function () vana.chat.run('/vana stats') end, 'account_tree', 'Frame stats: where a frame goes (/vana stats)' },
                     { 'Performance graph', function () vana.chat.run('/vana graph') end, 'show_chart', 'Performance graph: FPS and more, 1 minute (/vana graph)' } },
         rows = function ()
@@ -4769,9 +4766,7 @@ local TABS = {
             rows[#rows + 1] = toggle('Update boot.txt on addon load/unload', 'addons', 'boot.follow', true)
             rows[#rows + 1] = { kind = 'textfile', label = 'boot.txt', path = vana.paths.boot or vana.paths.install .. '\\scripts\\boot.txt' } -- (the boot script: [addons] boot=, a VanaCore App server's own)
             -- Developer: VanaCore's log and each kind of logging in it ([logging]: dllmain.cpp, crash.cpp, frametime.cpp,
-            -- graphics.cpp's DRED, mousediag.cpp), and the MCP server in the game ([mcp], src/core/mcp.cpp) for AI tools on
-            -- this PC (it starts and stops within 2 seconds of the switch)
-            local mcp_port = vana.config.get('mcp', 'port') or '47800'
+            -- graphics.cpp's DRED, mousediag.cpp)
             for _, row in ipairs({
                 warn(header('Developer')),
                 subheader('Tools'),
@@ -4847,60 +4842,7 @@ local TABS = {
             }) do
                 rows[#rows + 1] = row
             end
-            -- [mcp] available=0 (a server that doesn't want AI tools in its players' games): no AI MCP rows, and
-            -- mcp.cpp never starts the server
-            for _, row in ipairs((tonumber(vana.config.get('mcp', 'available') or '') or 1) == 0 and {} or {
-                subheader('AI MCP'),
-                note('Lets an AI app on this PC, such as Claude Code, look inside the game while you play and work in it: '
-                     .. 'it can read the game\'s memory and code, watch packets and the chat log, take screenshots, '
-                     .. 'and run commands and Lua. For modding and reverse engineering.', 'smart_toy'),
-                note('Only programs on this PC can reach it, and your chat log says when one connects. '
-                     .. 'Leave it off when no AI is using it.', 'lock'),
-                toggle('MCP server', 'mcp', 'enabled', false),
-                status('Server', function ()
-                    local on = (tonumber(vana.config.get('mcp', 'enabled') or '') or 0) ~= 0
-                    local info = vana.mcp and vana.mcp.info and vana.mcp.info()
-                    if info == nil then
-                        return on and 'on at the next start' or 'off'
-                    end
-                    if info.running then
-                        local text = 'on, http://127.0.0.1:' .. info.port .. '/mcp'
-                        if info.client ~= '' and info.idle >= 0 then
-                            text = text .. ' - ' .. info.client .. ', last used ' ..
-                                   (info.idle < 60 and math.floor(info.idle) .. 's ago' or math.floor(info.idle / 60) .. 'm ago')
-                        end
-                        return text
-                    end
-                    if info.failed then
-                        return "couldn't start: its port is taken (switch it off and on to try again)"
-                    end
-                    return on and 'starting...' or 'off'
-                end),
-                -- every chat that connected since the game started (an MCP session each), the 4 used most recently
-                status('Chats', function ()
-                    local info = vana.mcp and vana.mcp.info and vana.mcp.info()
-                    local list = info and info.sessions or {}
-                    if #list == 0 then
-                        return 'none yet'
-                    end
-                    table.sort(list, function (a, b) return a.idle < b.idle end)
-                    local parts = {}
-                    for i = 1, math.min(#list, 4) do
-                        local s = list[i]
-                        local ago = s.idle < 60 and math.floor(s.idle) .. 's' or math.floor(s.idle / 60) .. 'm'
-                        parts[#parts + 1] = '#' .. s.number .. ' ' .. (s.name ~= '' and s.name or s.client) .. ' (' .. ago .. ')'
-                    end
-                    if #list > 4 then
-                        parts[#parts + 1] = '+' .. (#list - 4) .. ' more'
-                    end
-                    return table.concat(parts, ', ')
-                end),
-                note('To connect Claude Code (or the Claude desktop app\'s Code tab), run this once in a terminal: '
-                     .. 'claude mcp add --scope user --transport http vanacore http://127.0.0.1:' .. mcp_port .. '/mcp'),
-            }) do
-                rows[#rows + 1] = row
-            end
-            -- Demo Showcase, after AI MCP (vana\demo.lua): a timelapse, snow, rain, a weather tour, a camera orbit to show
+            -- Demo Showcase (vana\demo.lua): a timelapse, snow, rain, a weather tour, a camera orbit to show
             -- VanaCore off while playing, each put back as it was when stopped
             for _, row in ipairs(M.demo ~= nil and M.demo.rows() or {}) do
                 rows[#rows + 1] = row
@@ -7859,8 +7801,6 @@ local TABS = {
                 -- the target's arrow and lock-on (the HUD Manager's Target Window had them until 2026-11-05)
                 header('Target'),
                 toggle('Show the arrow over the target', 'client', 'target.arrow', true),
-                -- how far away it can be targeted ([graphics] drawdistance.target; was on Graphics > Draw distance)
-                choice('Targeting distance', 'graphics', 'drawdistance.target', 'game', { { 'game', "Game's distance" }, { 'drawn', 'As far as drawn' } }),
                 subheader('Lock-on'),
                 choice('Lock-on style', 'client', 'target.lock', 'game', { { 'game', 'Game' }, { 'glow', 'Glowing border' }, { 'none', 'None' } }),
                 colour_pick('Lock-on colour', 'client', 'target.lock.color', '#FF2A2A'),

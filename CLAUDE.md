@@ -23,7 +23,7 @@ Then copy from `build\Release` to `build\Debug`: `VanaCore.Core.dll` (+ `.pdb`, 
 
 ## 2. Whenever you edit the Vana Lua, also copy it to Debug
 
-- `addons\vanacore\**` (`vana\vana.lua`, `keybinds`, `mcp`, `libs`, ...): copy the edited file(s) to the same
+- `addons\vanacore\**` (`vana\vana.lua`, `keybinds`, `libs`, ...): copy the edited file(s) to the same
   relative path under `build\Debug\addons\vanacore\` (and `build\Release\addons\vanacore\`) right after the edit. A
   `.lua` in an addon needs no rebuild.
 - `src\core\lua\*.lua` (`vana.lua` runtime, `compat\ashita.lua`, `compat\windower.lua`) is part of
@@ -48,7 +48,7 @@ comments kept; `vanacore.ini` as laid out). A change made to the **file** meanwh
 launcher's) is **not applied** to a running game unless one of:
 
 - `[client] ini.upstream=1` is in the file the game started from: it's taken up within a second.
-- `vana.config.reload()` (MCP `lua` tool, or /vana > Client > Developer > Reload settings): taken up once.
+- `vana.config.reload()` (/vana > Client > Developer > Reload settings): taken up once.
 - Restart the game.
 
 `vana.config.info()` says `{upstream, changed, file}`; `changed` is true while the file holds something the game

@@ -33,18 +33,6 @@ Two ways to poke at a running addon's state without editing the file:
 `/vana lua` without an addon name lists the loaded ones. Globals the code sets stay in the addon's state, so you can
 set a flag and watch what changes.
 
-## The MCP server
-
-With `[mcp] enabled=1` in `vanacore.ini` (the /vana window's **Client > AI MCP**), Tsunagi runs an MCP server inside
-the game at `http://127.0.0.1:47800/mcp`, so an AI tool on this machine (Claude Code: `claude mcp add --transport http
-vanacore http://127.0.0.1:47800/mcp`) works in the live game: it reads the character, party and entities, dumps
-packets and the chat log, runs commands and Lua, reads and writes memory, disassembles, scans for patterns and values,
-sets hardware watchpoints, and takes screenshots.
-
-Its `lua` tool runs in a state of its own (the `mcp` addon), with the whole of `vana` and the FFI, so you can try an API
-call or a memory read before writing it into your addon. To run code inside *your* addon from there, use its
-`run_command` tool with `/addon exec <name> <lua>`. The Tsunagi README's MCP section lists every tool.
-
 ## Logs
 
 `logs\vanacore.log` next to `Tsunagi.exe` has, for addons:
@@ -132,7 +120,6 @@ While it runs, every addon's calls and the frames' parts are timed, which costs 
   (`/gamepad record`) writes `logs\gamepad-<time>.log`: each button, stick and key press with the time Windows had it, the time
   the game read it, the first packet the game sent after it, slow frames, gaps in the game's input reads and in the server's
   packets, and a summary that says which stage the lag is in. The keys the game gets are in it.
-- The MCP server's `game_state`, `entities`, `packets` and `chat_log` tools show what your addon reads.
 - `vana.log(vana.json.encode(t))` dumps a table to the log; `/vana lua <addon> <expression>` shows one in the chat.
 
 ## Testing outside the game

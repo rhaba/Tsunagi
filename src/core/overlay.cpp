@@ -98,7 +98,6 @@
 #include "itemrarity.hpp"
 #include "itemslot.hpp"
 #include "log.hpp"
-#include "mcp.hpp"
 #include "helpbar.hpp"
 #include "targetwin.hpp"
 #include "mapwin.hpp"
@@ -1167,7 +1166,6 @@ HRESULT __stdcall present(void* device, const RECT* source, const RECT* dest, HW
     }
     entityhp::on_frame(); // the party's health sampled, for the addons' and plugins' maximum HP (before their frames)
     maxhp::on_frame();    // the server's answers to max HP requests reach their callbacks (maxhp_ask.hpp)
-    mcp::on_frame(); // what the MCP server's tools asked of the game's thread
     title_and_screenshots();
     game_features();
     begin_gui_frame(device, desc); // addons and plugins draw with ImGui in their Present events (it's open already when

@@ -4,7 +4,7 @@ How the Auction menu was given its own HUD Manager box (2026-10-22, works in gam
 the game opens through its menu manager (CTkMenuMng): find its windows' layout names, add one entry to `g_windows` in
 `src/core/hudwin.cpp`, and add the rows in the Lua.
 
-## 1. Find the menu's windows (live, VanaCore MCP)
+## 1. Find the menu's windows (live, with VanaCore's own MCP server: Tsunagi has none)
 
 Every window is in the menu manager's list (FFXiMain VA 0x105ECB98: `+0` the first node, node `+0` the next, node
 `+0x10` the window). A window: `+4` its layout (`+0x46` its 16-character name, e.g. `"menu    aucammo "`), `+0x10` its

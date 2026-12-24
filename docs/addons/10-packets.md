@@ -143,5 +143,4 @@ vana.game.player_zone(listed)    -- the zone the last zone-in named, until the p
 ## Which addons see what
 
 Plugins see each packet first (Ashita's `HandleIncomingPacket`), then addons in load order. An Ashita addon's own
-injected packet is skipped for that addon, as Ashita does. The MCP server's `packets` tool shows the last 4,000 each
-way for debugging ([Developing and debugging](14-dev-workflow.md)).
+injected packet is skipped for that addon, as Ashita does.

@@ -15,8 +15,6 @@
 //   PlayOnline put it in.
 // - [client] retail.mute (default 1): PlayOnline's own music and sounds are silent (polsound.hpp); the game's aren't
 //   touched.
-// - Always: app.dll's wait for its next frame runs what the MCP server's tools asked of the game's thread first
-//   (mcp::on_pol_frame), so the lua tool works in PlayOnline's own screens, before FINAL FANTASY XI draws its first frame.
 // - Always: PlayOnline ends once FINAL FANTASY XI has closed (FFXiMain.dll gone), however it closed; before, it ended
 //   only when the game's teardown faulted, and a game that closed cleanly (/shutdown too) went back to PlayOnline.
 namespace vanacore::polviewer {

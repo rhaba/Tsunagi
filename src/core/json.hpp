@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-// JSON values, read and written: what the MCP server (mcp.cpp) speaks. Objects keep their keys in the
+// JSON values, read and written. Objects keep their keys in the
 // order they were added. Strings are UTF-8; dump() replaces bytes that aren't valid UTF-8 with U+FFFD, so
 // text from the game (Shift-JIS, if it wasn't converted) can't make the output unreadable.
 namespace vanacore::json {

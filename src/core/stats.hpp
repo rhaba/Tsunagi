@@ -129,7 +129,7 @@ void on_frame();
 void draw();
 
 // "stats ..." (its words after /vana): true, it's handled. typed: into the chat box by the player, whose report is then
-// shown in Explorer; one run by an addon, a script, a bind or the MCP server writes its report and opens nothing.
+// shown in Explorer; one run by an addon, a script or a bind writes its report and opens nothing.
 bool command(const std::vector<std::string>& parts, bool typed);
 
 } // namespace vanacore::stats

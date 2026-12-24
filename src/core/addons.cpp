@@ -2941,7 +2941,7 @@ return true, table.concat(out, '\n'), nil
 )LUA";
 
     const std::lock_guard lock(g_lock);
-    enter_thread("the MCP server's lua");
+    enter_thread("lua run in an addon");
     const std::string wanted = lower(name);
     const auto named = [&]() -> Addon* {
         for (auto& each : g_addons)
@@ -2950,16 +2950,8 @@ return true, table.concat(out, '\n'), nil
         return nullptr;
     };
     Addon* addon = named();
-    if (addon != nullptr && addon->crashed && wanted == "mcp" && g_depth == 0) {
-        remove(*addon); // its own state, crashed: a fresh one
-        addon = nullptr;
-    }
-    if (addon == nullptr && wanted == "mcp") {
-        load("mcp", &source_of(Flavour::VanaCore));
-        addon = named();
-    }
     if (addon == nullptr) {
-        error = name + " isn't loaded" + (wanted == "mcp" ? " (is addons\\vanacore\\mcp\\mcp.lua there?)" : "");
+        error = name + " isn't loaded";
         return false;
     }
     if (addon->crashed) {
@@ -2969,15 +2961,15 @@ return true, table.concat(out, '\n'), nil
     lua_State* L = addon->L;
     const int top = lua_gettop(L);
     const std::string expression = "return " + code;
-    if (luaL_loadbuffer(L, expression.data(), expression.size(), "=mcp") != 0) {
+    if (luaL_loadbuffer(L, expression.data(), expression.size(), "=exec") != 0) {
         lua_pop(L, 1);
-        if (luaL_loadbuffer(L, code.data(), code.size(), "=mcp") != 0) {
+        if (luaL_loadbuffer(L, code.data(), code.size(), "=exec") != 0) {
             error = lua_tostring(L, -1) != nullptr ? lua_tostring(L, -1) : "doesn't compile";
             lua_settop(L, top);
             return false;
         }
     }
-    if (luaL_loadbuffer(L, kRunner, sizeof kRunner - 1, "=mcp runner") != 0) {
+    if (luaL_loadbuffer(L, kRunner, sizeof kRunner - 1, "=exec runner") != 0) {
         error = lua_tostring(L, -1) != nullptr ? lua_tostring(L, -1) : "the runner doesn't compile";
         lua_settop(L, top);
         return false;

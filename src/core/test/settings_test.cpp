@@ -255,9 +255,9 @@ int main()
     // 7. merge(): another game's settings made this one's
     const std::wstring other_game = folder + L"\\vanacore.2147483001.ini";
     write_utf16(other_game, L"[client]\r\npol=D:\\Elsewhere\\POL\r\nchat.color=#445566 ; theirs\r\n\r\n[graphics]\r\neffects=7\r\n"
-                            L"grass=1\r\nrenderer=d3d9\r\n\r\n[vana]\r\nx=1\r\n\r\n[mcp]\r\nport=1\r\n");
+                            L"grass=1\r\nrenderer=d3d9\r\n\r\n[vana]\r\nx=1\r\n\r\n[server]\r\nport=1\r\n");
     check(ini::set(copy2, L"vana", L"x", L"500"), "this window's place is set here");
-    check(ini::set(copy2, L"mcp", L"port", L"47800"), "an MCP port is set here");
+    check(ini::set(copy2, L"server", L"port", L"47800"), "a server's port is set here");
     const int changed = settings::merge(other_game);
     check(changed >= 3, "merge reports what it changed");
     check(value(copy2, L"graphics", L"effects") == L"7" && value(copy2, L"graphics", L"grass") == L"1" &&
@@ -265,9 +265,9 @@ int main()
           "their settings are taken");
     check(value(copy2, L"client", L"chat.color") == L"#445566", "a value's comment isn't");
     check(value(copy2, L"graphics", L"bloom") == L"<none>", "a setting they haven't is gone (its default)");
-    check(value(copy2, L"client", L"pol") == L"C:\\Games\\POL" && value(copy2, L"mcp", L"port") == L"47800" &&
+    check(value(copy2, L"client", L"pol") == L"C:\\Games\\POL" && value(copy2, L"server", L"port") == L"47800" &&
               value(copy2, L"vana", L"x") == L"500",
-          "the install's path, MCP and the window's place are kept");
+          "the install's path, the server and the window's place are kept");
     ini::save(true);
     check(value(mine, L"graphics", L"effects") == L"7" && value(mine, L"graphics", L"bloom") == L"<none>", "the file has it too");
     check(settings::merge(other_game) == 0, "a second merge changes nothing");

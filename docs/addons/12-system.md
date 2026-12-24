@@ -236,7 +236,6 @@ vana.version        -- Tsunagi's version as text ('0.8.47')
 vana.log(...)       -- a line in Tsunagi's log, as "<addon>: ..."
 vana.time.clock()   -- seconds, to the microsecond ([Tasks and timing](03-tasks-and-timing.md))
 vana.encoding.to_shift_jis(text), vana.encoding.from_shift_jis(text)   -- ([Chat and commands](05-chat-and-commands.md))
-vana.mcp.info()     -- the MCP server's state: { running, failed, port, client, idle, sessions }
 ```
 
 A few functions exist for the /vana window and the HUD Manager rather than addons, and are listed in the

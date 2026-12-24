@@ -74,8 +74,6 @@ std::vector<Home::Error> Home::errors() const
                        kTab + kConfig, L"Config"});
     if (!error_.empty())
         out.push_back({L"Tsunagi didn't start", error_, kPlay, L"Try again"});
-    if (!auto_.failed.empty()) // (the rest started: START again would start them twice, so no button)
-        out.push_back({L"Multi-Account didn't start every profile", auto_.failed.substr(0, auto_.failed.size() - 1)});
     return out;
 }
 
