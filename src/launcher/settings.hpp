@@ -5,7 +5,7 @@
 
 namespace vanacore {
 
-inline constexpr wchar_t kDefaultServer[] = L"server.catseyexi.com";
+inline constexpr wchar_t kDefaultServer[] = L"play.phoenix-xi.com";
 
 // What Windower starts pol.exe with: /game eAZcFcB turns on FFXI's quick start button
 inline constexpr wchar_t kDefaultRetailArgs[] = L"/game eAZcFcB";
@@ -30,7 +30,7 @@ struct Settings {
                               //                   manifest says
     std::wstring pol;        // [client] pol=   PlayOnline's folder (VanaCore.Core loads it; --diagnose looks at it), absolute
     std::wstring ffxi;       // [client] ffxi=  FINAL FANTASY XI's, the same; empty: the registry's install
-    std::wstring server;     // [server] server=     default: server.catseyexi.com
+    std::wstring server;     // [server] server=     default: play.phoenix-xi.com (kDefaultServer)
     std::wstring user;       // [server] user=       the login's (--user); with a bootloader, empty: it asks
     std::wstring password;   // [server] password=   the login's (--password); never log it
     std::wstring login_version; // [server] loginversion= the version VanaCore's login reports (2.0.1);

@@ -829,6 +829,30 @@ void Home::open_add()
     drop_ = -1;
 }
 
+// The form filled in from the directory's listing `listing`
+void Home::fill_form(int listing)
+{
+    const directory::Listing& l = directory::list()[listing];
+    form_ = Server{};
+    form_.name = l.name, form_.host = l.host, form_.version = l.version, form_.link = l.link, form_.icon = l.icon, form_.own = l.own;
+    form_.signin = l.signin;
+    source_ = L"the directory";
+    import_.reset();
+    add_tab_ = kByHand;
+    field_ = -1;
+}
+
+// Nothing picked yet, not even Retail: the directory's first server (Phoenix) ready to add, its client's folder left to choose
+void Home::offer_default()
+{
+    const std::vector<std::wstring> keys = keys_of(app_ini_, L"app");
+    if (unread_ || servers_.size() > 1 || directory::list().empty() ||
+        std::any_of(keys.begin(), keys.end(), [](const std::wstring& key) { return same(key, L"server"); }))
+        return;
+    open_add();
+    fill_form(0);
+}
+
 // The Config tab's form: the server picked as it's saved
 void Home::open_config()
 {
@@ -1941,14 +1965,7 @@ bool Home::press_servers(int hit)
         return true;
     }
     if (hit >= kDirRow && hit < kDirRow + static_cast<int>(directory::list().size())) {
-        const directory::Listing& l = directory::list()[hit - kDirRow];
-        form_ = Server{};
-        form_.name = l.name, form_.host = l.host, form_.version = l.version, form_.link = l.link, form_.icon = l.icon, form_.own = l.own;
-        form_.signin = l.signin;
-        source_ = L"the directory";
-        import_.reset();
-        add_tab_ = kByHand;
-        field_ = -1;
+        fill_form(hit - kDirRow);
         return true;
     }
     if (hit >= kAccountRow && hit < kDrop) {

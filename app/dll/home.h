@@ -354,6 +354,8 @@ private:
     std::wstring server_dir(const Server& s) const;
     void open_add();
     void open_config();
+    void fill_form(int listing);
+    void offer_default();
     void close_form(bool save);
     void delete_server();
     bool form_key(UINT message, WPARAM wparam);

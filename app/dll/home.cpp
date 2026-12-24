@@ -104,6 +104,7 @@ Home::Home(const VanaCoreAppHost& host) : host_(host), dir_(host.dir), app_ini_(
     load_pivot();
     if (!errors().empty())
         tab_ = kErrors;
+    offer_default();
 }
 
 void Home::reload_version()
