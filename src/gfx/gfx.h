@@ -291,7 +291,9 @@ typedef struct GfxDraw
     uint8_t dlss5_skip; /* an additive draw DLSS 5 isn't to take as a light ([graphics.effects] dlss5_skip_tex: its texture's
                          * hash; Al'Taieu's portal pools): left out of its glow (gfx_d3d12.c el_emit, fx_dlssg) */
     uint8_t sky_obj; /* the game's sun or moon while VanaCore's clouds are drawn (sky.c sky_object): laid on the scene less what
-                      * the clouds before it keep (gfx_d3d12_sky.h sky_obj_draw, sky_obj_lay) */
+                      * the clouds before it keep (gfx_d3d12_sky.h sky_obj_draw, sky_obj_lay); GFX_SKY_DISC the sun's disc
+                      * (d3d8_sundisc.h), which covers the sky behind it and doesn't add to it */
+#define GFX_SKY_DISC 2
     uint8_t el_early; /* an additive effect's own model near the camera (a zone's door glow, made once, round the camera) drawn
                        * before the world's scene ended: the light from the effects takes it too (gfx_d3d12.c el_emit) */
     uint8_t rain_fx; /* rain: VanaCore's drops and splashes (d3d8_rain.h particles_draw), the game's own rain (its texture,
@@ -304,6 +306,9 @@ typedef struct GfxDraw
                       * meets whole, 1 too wide to lay its cover in them, 2 too wide for its light too (the sky's domes, a haze dish) */
     uint8_t is_char; /* a character's draw (players, NPCs, monsters and what they wear: d3d8.c is_character): the back end marks its
                       * pixels in the stencil while ao_chars needs them told from the world (gfx_d3d12.c cmask_usable) */
+    uint8_t model; /* an opaque piece of the model of an entity the game is drawing (snow.h snow_model), a character's by is_char's test or
+                    * not (the game's Bump Mapping, a piece placed by a matrix): marked in the stencil as one. 2: any piece that writes its depth
+                    * of one that takes no settling snow (snow_model_bare): marked as water too, on which none lies */
     uint8_t game_water; /* 1: a draw of water, the game's own water models (a pond's or a river's layers, a waterfall: d3d8.c
                          * water_model) and tiles, and VanaCore's (d3d8_water.h: tiles, the ground's, the sea): the back end marks
                          * its pixels in the stencil while the settling snow lies, and the snow lies on none of them, nor on the
@@ -673,17 +678,18 @@ void gfx_scene_floors(GfxTex* id, GfxTex* depth, int state);
 void gfx_scene_rain_mask(GfxTex* mask, float wet, float reflect, float puddles);
 int gfx_scene_rain_mask_wanted(void);
 /* the settling snow this frame (d3d8_snowfall.h): how far it has built on the world and on the characters (each 0 none to 1),
- * and the rain's shelter map (NULL none) with at its corner's x, its reference height, its corner's z and its width in world
+ * and the rain's shelter map (leaves: read for those over it alone; NULL none) with at its corner's x, its reference height, its corner's z and its width in world
  * units, then what the world's lit draws keep of the game's ambient and of its sun's or moon's light (Night: night_light)
  * and weather.snow.relief, weather.snow.relief.scale, weather.snow.brightness, the canopy and relief fade distances
- * and weather.snow.opacity, .relief.soft and .relief.detail (at[GFX_SNOW_AT] in all);
+ * and weather.snow.opacity, .relief.soft and .relief.detail, and the zone's roofs' (d3d8_roofs.h, roofs_tex; NULL none) and
+ * the rooms' (of the house the player is in; NULL none) corner's x and z and cell's side, each, and weather.snow.patches (at[GFX_SNOW_AT] in all);
  * ents the GFX_SNOW_ENTS players nearest the camera, and who stands by them, 4 floats each (NULL none): its x and z in the world, its own snow
  * (what a player shed while they moved or fought is off it, anyone else's is 0), its body's radius. A character that is none of
  * them has none; with the first's radius under 0 (the title screen) all have the common `chars`. Direct3D
  * 12's composite lays the coat (gfx_d3d12_snow_hlsl.h); called each scene, 0 and 0 with none */
 #define GFX_SNOW_ENTS 16
-#define GFX_SNOW_AT 16
-void gfx_scene_snow(float world, float chars, GfxTex* shelter, const float* at, const float* ents);
+#define GFX_SNOW_AT 23
+void gfx_scene_snow(float world, float chars, GfxTex* leaves, GfxTex* roofs, GfxTex* rooms, const float* at, const float* ents);
 /* ... and the prints characters left in it and the paths they wore (d3d8_snowprints.h): the two maps (NULL none of that) with
  * at[5] the shown middle's x and z in the world, the prints' clock and the paths' in ticks, and how much of the snow a bare
  * path loses (0 to 1). Returns 1 where the back end lays them (Direct3D 12 with the effects on), else 0 and nobody keeps a

@@ -17,7 +17,9 @@
  * It is no file of its own. */
 #pragma once
 
-static WeatherSettings g_wx_set = { 1, { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, -1, 40.0f, 1.0f, 1, 0, 1, 1.0f, 1.0f, 90.0f, 120.0f, 1.0f, 180.0f, 1.0f, 30.0f, .relief = 1.0f, .relief_scale = 2.3f, .bright_night = 1.0f, .bright_day = 1.25f, .settle_in = 1u << 2 | 1u << 12 | 1u << 13, .snow_opacity = 2.0f, .relief_soft = 1.0f, .relief_detail = 0.6f };
+static WeatherSettings g_wx_set = { 1, { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, -1, 40.0f, 1.0f, 1, 0, 1, 1.0f, 1.0f, 90.0f, 120.0f, 1.0f, 180.0f, 1.0f, 30.0f, .relief = 1.0f, .relief_scale = 2.3f, .bright_night = 1.0f, .bright_day = 1.25f, .settle_in = 1u << 2 | 1u << 12 | 1u << 13, .snow_opacity = 2.0f, .relief_soft = 1.0f, .relief_detail = 0.6f, .patches = 0.5f };
+
+int d3d8_settle_wanted(void) { return g_wx_set.settle; }
 
 void d3d8_set_weather_fx(const WeatherSettings* settings)
 {
@@ -206,8 +208,8 @@ static void wx_tick(float dt)
 {
     const int weather = wx_weather();
     const int kind = g_wx_set.on && weather >= 0 && wx_zone_has(weather) ? wx_kind_of(weather) : -1;
-    if (wx_no_snow())
-        g_wx_amt[3] = 0.0f; /* no lingering flakes on entry */
+    if (wx_no_snow() || (g_rain_zone != g_wx_was_zone && !(g_wx_set.amount[3] > 0.0f)))
+        g_wx_amt[3] = 0.0f; /* no lingering flakes on entry (the second: an airship, whose amount graphics_weather.h has at 0) */
     /* a weather coming, or a new zone: its own heading (weather.wind.fixed off), so no two storms blow alike. The kind going
      * keeps the one it had as it fades */
     if (kind >= 0 && (kind != g_wx_was_kind || g_rain_zone != g_wx_was_zone))
@@ -385,7 +387,7 @@ static uint32_t wx_layer(float* v, uint32_t room, int k, int li, float dt, float
         if (zv < -margin || fabsf(dx * inv[0] + dy * inv[1] + dz * inv[2]) > (zv + margin) * g_wx_view[0] + margin ||
             fabsf(dx * inv[4] + dy * inv[5] + dz * inv[6]) > (zv + margin) * g_wx_view[1] + margin)
             continue;
-        const float roof = cover_at(q->p[0], q->p[2], 0);
+        const float roof = cover_at(q->p[0], q->p[2]);
         if (roof < COVER_SKY && q->p[1] > roof - COVER_EPS) /* under a roof: none */
             continue;
         const uint32_t pick = l->col[(uint32_t)(q->s2 * 2.999f)];

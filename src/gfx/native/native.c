@@ -766,7 +766,8 @@ void vanacore_gfx_set_character_ids(const unsigned* ids, unsigned count)
         d3d8_fe_sync(), d3d8_set_character_ids(ids, count);
 }
 void vanacore_gfx_set_model(unsigned id) { IN_TURN(snow_set_model, id); }
-int vanacore_gfx_models_wanted(void) { return g_start_ok && snow_models_wanted(); } /* (one number the settings set: no wait) */
+void vanacore_gfx_set_model_bare(void) { IN_TURN(snow_set_model_bare, 1); }
+int vanacore_gfx_models_wanted(void) { return g_start_ok && (snow_models_wanted() || d3d8_settle_wanted()); } /* (numbers the settings set: no wait) */
 void vanacore_gfx_set_zone_lights(const float* lights, unsigned count, const float* places, unsigned nplaces)
 {
     d3d8_fe_sync();
@@ -855,16 +856,16 @@ void vanacore_gfx_set_zone_mesh(const VanaZoneMesh* in)
 {
     d3d8_fe_sync();
     zonemesh_set(in);
-    d3d8_set_cover_mesh(in ? in->zone : 0, in ? in->pos : NULL, in ? in->npos : 0); /* the rain's roofs too (d3d8_rain.h) */
-    if (in) /* ... and the leaves over them, for the settling snow (d3d8_canopy.h) */
+    if (in) /* the leaves too, for the settling snow (d3d8_canopy.h) */
         d3d8_set_canopy(in->zone, in->canopy, in->canopy_nx, in->canopy_nz, in->canopy_lo, in->canopy_cell);
     else
         d3d8_set_canopy(0, NULL, 0, 0, NULL, 0.0f);
 }
-void vanacore_gfx_set_sub_area_mesh(int zone, const float* pos, unsigned npos)
+void vanacore_gfx_set_roofs(int rooms, const VanaRoofs* in)
 {
     d3d8_fe_sync();
-    d3d8_set_cover_sub(zone, pos, npos); /* the rain's and the snow's roofs (d3d8_rain.h) */
+    const RoofsIn r = { in->zone, in->open, in->y, in->nx, in->nz, { in->lo[0], in->lo[1] }, in->cell };
+    d3d8_set_roofs(rooms, &r); /* the rain's and the snow's shelter (d3d8_roofs.h) */
 }
 void vanacore_gfx_set_sub_area_places(const float* places, unsigned nplaces) { d3d8_fe_sync(); gfx_sub_places_set(places, nplaces); }
 static GrassFloors floors_of(const VanaFloors* in)
@@ -896,7 +897,6 @@ void vanacore_gfx_set_collision(const VanaFloors* in)
     d3d8_fe_sync();
     const GrassFloors f = floors_of(in);
     floors_set_collision(&f); /* the collision view (floors.c) */
-    d3d8_set_cover(&f);       /* the rain's shelter (d3d8_rain.h) */
 }
 void vanacore_gfx_set_snow(const VanaSnow* in)
 {
@@ -993,7 +993,7 @@ void vanacore_gfx_set_weather_fx(const VanaWeather* in)
 {
     d3d8_fe_sync();
     WeatherSettings s = { in->on, { 0 }, in->preview, in->wind_dir, in->wind, in->drift, in->fixed,
-                          in->settle, in->settle_cover, in->settle_chars, in->settle_build, in->settle_melt, in->prints, in->prints_fill, in->paths, in->paths_fill, in->relief, in->relief_scale, in->bright_night, in->bright_day, in->settle_in, in->settle_zones, in->canopy_start, in->canopy_end, in->relief_start, in->relief_end, in->snow_opacity, in->snow_force, in->relief_soft, in->relief_detail, in->snow_now };
+                          in->settle, in->settle_cover, in->settle_chars, in->settle_build, in->settle_melt, in->prints, in->prints_fill, in->paths, in->paths_fill, in->relief, in->relief_scale, in->bright_night, in->bright_day, in->settle_in, in->settle_zones, in->canopy_start, in->canopy_end, in->relief_start, in->relief_end, in->snow_opacity, in->snow_force, in->relief_soft, in->relief_detail, in->snow_now, in->patches };
     for (int i = 0; i < WX_KINDS; ++i)
         s.amount[i] = in->amount[i];
     d3d8_set_weather_fx(&s);

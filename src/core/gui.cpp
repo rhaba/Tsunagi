@@ -19,6 +19,7 @@
 
 #include "addonbox.hpp"
 #include "backdrop.hpp"
+#include "camera.hpp"
 #include "cutscene.hpp"
 #include "d3d8.hpp"
 #include "hideui.hpp"
@@ -26,6 +27,7 @@
 #include "layout.hpp"
 #include "mapwin.hpp"
 #include "log.hpp"
+#include "mousespace.hpp"
 #include "ownspace.hpp"
 
 // ImGui's failed checks (imconfig.h): logged once each, then ImGui carries on as Ashita's does.
@@ -347,9 +349,12 @@ void set_mouse_position(HWND window, ImVec2 at, unsigned width, unsigned height)
         SetCursorPos(to.x, to.y);
 }
 
-// ImGui's cursor shapes (resize arrows, the text beam) over its windows, as Ashita sets them.
+// ImGui's cursor shapes (resize arrows, the text beam) over its windows, as Ashita sets them. None while the mouse turns the
+// camera (hideui.cpp has it hidden).
 void update_cursor(const ImGuiIO& io)
 {
+    if (camera::fly_dragging())
+        return;
     const int cursor = io.MouseDrawCursor ? ImGuiMouseCursor_None : ImGui::GetMouseCursor();
     if (cursor == g_cursor || (io.ConfigFlags & ImGuiConfigFlags_NoMouseCursorChange) != 0)
         return;
@@ -880,7 +885,9 @@ void begin_frame(void* device, HWND window, unsigned width, unsigned height, uns
         set_mouse_position(window, io.MousePos, width, height);
     ImVec2 mouse = mouse_position(window, width, height);
     // over a game window drawn over ImGui's (raise.cpp), none of ImGui's is under it; not while it holds a press (a drag)
-    if (g_taken == 0 && covered(mouse.x, mouse.y))
+    // Nor while the mouse turns the camera ([camera] mouse.look, /freecam): it isn't on the screen then, so a pointer an addon
+    // draws at it (XIHQ's), or ImGui's own, goes with Windows'
+    if (camera::fly_dragging() || (g_taken == 0 && covered(mouse.x, mouse.y)))
         mouse = ImVec2(-FLT_MAX, -FLT_MAX);
     const ImVec2 on_screen = mouse; // (the HUD Manager's Addon View boxes are where they're drawn)
     layout::before_new_frame(mouse.x, mouse.y); // over a scaled window: in its own pixels
@@ -905,7 +912,6 @@ void begin_frame(void* device, HWND window, unsigned width, unsigned height, uns
     }
     ImGui::NewFrame();
     layout::after_new_frame();
-    ownspace::after_new_frame();
     addonbox::after_new_frame(on_screen.x, on_screen.y); // over an addon's box (Addon View), its window doesn't have the mouse
     if (g_gamepad_frames > 0)
         --g_gamepad_frames;
@@ -922,7 +928,12 @@ void end_frame()
     raise_own_windows();
     raise_modal();
     hide_addon_windows();
-    ImGui::Render(); // (anything left open is closed first: recovery_log)
+    ImGui::EndFrame(); // (anything left open is closed first: recovery_log)
+    // ImGui's own pointer (io.MouseDrawCursor), which it draws now, where the mouse is on the screen
+    ImGuiIO& io = ImGui::GetIO();
+    const ImVec2 mouse = std::exchange(io.MousePos, mousespace::on_screen());
+    ImGui::Render();
+    io.MousePos = mouse;
     g_in_frame = false;
     publish();
 }

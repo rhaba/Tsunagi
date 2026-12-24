@@ -1,8 +1,70 @@
 # Changelog
 
-Tsunagi is based on VanaCore 0.9.84; the releases up to it here are VanaCore's own, in its words.
+Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's own, in its words.
 
-What's new in each VanaCore release. A release's notes on GitHub are its section here (`## 0.9.84
+What's new in each VanaCore release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
+
+## 0.9.87
+
+### New
+- **Settling Snow:** Snow now thins out in patches on open ground by default, and you can change how much (Vana > Mods > Snow Effects > Thin patches).
+
+### Changed
+- **Draw Distance:** World and Scenery and Objects are now set in yalms, the same in every zone, and your saved settings are converted (Vana > Graphics > Draw distance).
+- **Draw Distance:** Trees, rocks and other objects now show out to 1,250 yalms by default, so lower Objects if your frame rate drops.
+- **Draw Distance:** Characters shown at once is now called Character Count, and holding a frame rate in crowds has moved to Advanced Settings.
+- **Reflections:** Reflections and wet shine on the ground now fade away as snow settles over them.
+- **Sun Disc:** The Size slider now goes from 0.05 to 1 in finer steps, and larger saved sizes become 1 (Vana > Graphics > Lighting).
+
+### Fixed
+- **Settling Snow:** Snow should no longer lie indoors, in tunnels, or in rivers and other water, near or far.
+- **Settling Snow:** Snow in Port Jeuno should no longer flash up in full for a moment as you pass houses and shops.
+- **Settling Snow:** Snow should now fade out softly on rocks, slopes and kerbs, instead of ending in hard straight lines.
+- **Settling Snow:** Snow should no longer cover Christmas decorations, or take on the colour of the grass around street lamps.
+- **Settling Snow:** Snow should now build up slowly on players, instead of appearing all at once.
+- **Draw Distance:** Large scenery, such as the crag in Tahrongi Canyon, should no longer go missing at long distances.
+- **Sun Disc:** The sun should now go behind True Sky's clouds instead of shining in front of them.
+- **Mass Grass:** Grass around street lamps should no longer glow orange during the day.
+- **Screenshots:** The game's own screenshot key should no longer freeze the game on retail.
+- **Windower Addon: FFXIChecklist:** The addon should now open and pick up your character's details when you log in.
+
+## 0.9.86
+
+### New
+- You can now mark addons as favourites, with the star on an addon's row or a right-click on it. The list has All, Favourites and Active tabs, and sits in a panel of its own under them. Favourites are kept in config\vanacore\addon_favourites.txt, shared by every character (addons\vanacore\vana\addons.lua, addons\vanacore\vana\addonpresets.lua, addons\vanacore\vana\vana.lua, docs\reference.md)
+
+### Changed
+- Everything in the /vana window now lines up on the same left and right edges, and the highlight under the mouse has rounder corners. The tab bars, the status boxes, the buttons at the top of a page, the Presets page and some of the small icons each had margins of their own (addons\vanacore\vana\draw.lua, addons\vanacore\vana\characters.lua, addons\vanacore\vana\addonpresets.lua, addons\vanacore\vana\vana.lua)
+- An addon's GitHub link in its details opens in your browser when you click it. Only a page on github.com can be opened, its host compared whole, and any other link stays plain text (addons\vanacore\vana\addons.lua, docs\reference.md)
+- XIHQ's Armoury Chest and Gear Set List should now stay beside a Character window you've resized, its menus and drop-down lists should open where you click, and its gamepad hand, button names and tooltips should line up with the window. The addon works their places out from the window at its own size, while VanaCore draws it scaled. One docked to a window, or opened from it by a click, a gamepad or a key, is now drawn against that window as it's drawn and at its scale, and dragging either moves both. What an addon draws over a scaled window for a gamepad is put where that window is drawn (src\core\layout.cpp, src\core\layout.hpp, src\core\layout_account.h, src\core\layout_drag.h, src\core\layout_attach.h, src\core\layout_clip.h, src\core\layout_pad.h, src\core\addons.cpp, src\core\VanaCore.Core.vcxproj, docs\reference.md)
+- Ponds, rivers, waterfalls and fountains should now show as far away as the Scenery distance, with VanaCore's water and its reflections on them. The game draws most of them as effects that fade out at a distance of their own, 70 to 90 yalms for the fountain in Bastok Markets. Those that are the zone's water, by the directory they're kept in or by being a level sheet, have that distance and their fade moved out with [graphics] drawdistance (src\core\distance.cpp, src\core\distance_water.h, src\core\water.cpp, src\core\water.hpp, src\core\VanaCore.Core.vcxproj, docs\reference.md, addons\vanacore\vana\data.lua)
+- The mouse pointer should now hide while you hold a button to turn the camera with Mouse look, or drag in /freecam, and come back where you pressed. The game sets its own cursor every frame, which put it back on the screen during the drag. FFXiMain's SetCursor import, held for [camera] mouse.hidecursor, is now held for these too, once addons and ImGui have had the frame, and a pointer an addon draws at the mouse goes with it (src\core\camera.cpp, src\core\camera.hpp, src\core\camera_mouselook.h, src\core\gui.cpp, src\core\hideui.cpp, src\core\hideui.hpp, src\core\overlay.cpp, docs\ffximain-offsets.md)
+
+### Fixed
+- XIHQ's minimap shows its map again instead of a black square. It hands its maps over as uncompressed DDS pictures, which D3DX reads and Windows' own decoder doesn't, so each one failed to load. VanaCore's D3DX reads them itself now, 8- to 32-bit (src\core\compat\ashita\d3dx.cpp, src\core\compat\ashita\d3dx_dds.h, src\core\VanaCore.Core.vcxproj, docs\reference.md)
+- Settled snow should no longer lie inside tunnels, halls and caves seen from a distance. The roofs were known to 48 yalms from the camera and everything past that was taken for open sky. A second, coarser map of them now reaches some 250 yalms, laid a few rows a frame, and the snow reads it where the first one ends. Small covers, an awning say, still count only within 48 (src\gfx\d3d8_cover_far.h, src\gfx\d3d8_snowfall.h, src\gfx\gfx.h, src\gfx\gfx_backend.h, src\gfx\gfx_dispatch.c, src\gfx\gfx_thread.c, src\gfx\gfx_d3d11.c, src\gfx\gfx_d3d12.c, src\gfx\gfx_d3d12_floors.h, src\gfx\gfx_d3d12_snow_hlsl.h, docs\reference.md)
+- Lit archways and tunnels should no longer flash bright for a moment, as the gate in Bastok Markets did every 0.7 seconds seen from across the square. The game draws a new copy of an effect once at no opacity before its script ends it, and those still wrote their depth in front of the walls, which VanaCore's effects then shaded. An added-on effect with an alpha of 0 that writes depth isn't drawn now (src\gfx\d3d8.c, src\gfx\d3d8_lamps.h)
+- Stars, the sun and the moon should no longer flash through True Sky's clouds. An effect the game drew ahead of its sky, one frame in 62 or so in Bastok Markets, was taken for the end of the scene, and the stars and moon after it skipped the clouds' dimming for that frame. They're dimmed after the scene's end too now, and laid on at once there (src\gfx\d3d8.c, src\gfx\gfx_d3d12_sky.h)
+
+### Misc
+- Lint: the addon windows' code starts every value it keeps, with nothing changed in what it does (src\core\layout.cpp, src\core\layout_clip.h, src\core\layout_pad.h)
+
+## 0.9.85
+
+### New
+- /vana > Options > Camera has a new switch, Mouse look, off by default ([camera] mouse.look): the right mouse button held turns the camera and your character with the mouse one to one, the left looks around while your character keeps going its way, and both held run forward. Mouse look speed under it sets how far it turns. A press is held back from the game until it's a drag, so a click is still the game's, and so is the mouse while locked on, in first person, in an event and over the game's windows. The camera's angle is set in the game's own camera code, the walk is given that angle, and the character's facing is set after the game's step (src\core\camera_mouselook.h, src\core\camera_flymouse.h, src\core\camera.cpp, src\core\camera.hpp, src\core\window_mouse.h, addons\vanacore\vana\data.lua, docs\ffximain-offsets.md, vanacore.example.ini, src\core\VanaCore.Core.vcxproj, docs\reference.md)
+
+### Changed
+- The HUD Manager's Addon View (/hud addons) now lists every addon window as an item of its own, "xihq - Character" say, with that window's X, Y and Scale alone, its own reset and the arrow keys; a box clicked in the game picks that window. An addon was one item, with all its windows' settings in one long list. /hud <addon> <window> opens it at that one (addons\vanacore\vana\hud.lua, addons\vanacore\vana\vana.lua, docs\reference.md)
+
+### Fixed
+- For developers: CustomNR, a sample program for the Custom DLSS / FSR .exe setting that runs a shader of your own on the 3D scene, taking edits to it as they're saved, or your own graphics DLL. It's source only, built by hand, and isn't part of VanaCore's download (docs\dlss-handler.md, tools\custom-nr\CustomNR.vcxproj, tools\custom-nr\SampleNR.vcxproj, tools\custom-nr\common.props, tools\custom-nr\plugin.h, tools\custom-nr\host.cpp, tools\custom-nr\sample.cpp, tools\custom-nr\check.inl, tools\custom-nr\Example.hlsl, docs\reference.md)
+- Opening a file, folder or link from the game, /lac edit say, should no longer freeze it for a moment, or crash it on a PC with Windhawk. ShellExecute ran on the game's thread and started the program from inside the game, where Windhawk's hook on new processes crashes if the thread's stack is above 2 GB. A thread of VanaCore's now asks Explorer to open it, as a double click does, and calls ShellExecute only where Explorer isn't there. Ashita's execute, vana.system.open_url, /addon link and the screenshot folder use it (src\core\shellopen.cpp, src\core\shellopen.hpp, src\core\addons.cpp, src\core\lua_api.cpp, src\core\lua_ashita.cpp, src\core\screenshot.cpp, docs\addons\12-system.md, addons\vanacore\apiexplorer\reference.lua, src\core\VanaCore.Core.vcxproj)
+- Snow should no longer fall or settle on the airships between Jeuno and San d'Oria, Bastok, Windurst and Kazham, where it lay on the deck under the roof (issue 107, reported by xavierre). Their files have sunshine alone, so all of it was VanaCore's, from the snow of weathers that aren't snow. VanaCam's own snow still works there (src\core\graphics_weather.h, src\gfx\d3d8_weather.h, CONTRIBUTORS.md, docs\reference.md)
+- With Keep Addon Positions for this Account on, an addon's menus should no longer open off the screen, XIHQ's Main Menu lists say, whose buttons then seemed to do nothing. A menu that opens at another button each time was kept where it first opened, then the click on it was taken for a move of the player's. A window a click opens isn't kept until it's moved, one that opens somewhere else than it last did isn't held to a place, and one already kept wholly off the screen is forgotten (src\core\layout_account.h, docs\reference.md)
+- Addon windows with a title bar of their own, XIHQ's say, should no longer shoot off, fall behind or run ahead of the mouse when dragged, and an addon's own mouse pointer should no longer be off to the side over a window that's scaled. VanaCore put ImGui's mouse back as it was several times a frame, which undid ImGui::ResetMouseDragDelta, so the whole way since the press was added every frame; a window with a kept place became an offset in the middle of the drag; and the whole frame had the mouse in the pixels of the scaled window under it. Now only that window has it so, between its Begin and End, and a window its addon drags is known by its going as far as the mouse does (src\core\layout.cpp, src\core\layout.hpp, src\core\layout_drag.h, src\core\mousespace.cpp, src\core\mousespace.hpp, src\core\ownspace.cpp, src\core\ownspace.hpp, src\core\gui.cpp, src\core\vanaui.cpp, src\core\VanaCore.Core.vcxproj, docs\reference.md)
+
+## 0.9.84
 
 ### New
 - VanaCore App: an account added twice to a private server, one for each screen say, now has its own settings each time. The settings file was named by the username alone, so both shared one. The second gets a file of its own, a copy of the first's, kept in the server's [accounts.files]; two that already share one are given one each as the App opens. Renaming an account keeps its settings file (app\dll\home_servers.cpp, app\dll\home.h, app\README.md)
@@ -1191,8 +1253,6 @@ What's new in each VanaCore release. A release's notes on GitHub are its section
 - Release: VanaCore App released on its own (app.yaml: dev builds, signs, pushes VanaCoreApp.exe and .dll to vcdev and drafts an app-v<version> release; prod puts the tested draft's files into the vanacore build and the latest VanaCore release's zip, then publishes it, never marked latest). The exe is the last published App's while VCAPP_EXE_VERSION is unchanged. VanaCore carries the newest published App: release.yaml bundles it into every package, promote.yaml again after promoting (bundle_app.ps1). push_build.py --partial pushes a few files into a build without listing or deleting the rest
 - docs/reference.md: Sound slots, what sound.max_sounds above 20 changes (the 26 walks VanaCore rewrites, the cache check before a loaded sound is freed among them; the status list kept at 20), and what more slots don't change: sound groups stopping each other, the 0x20 once-at-a-time bit, the 22 loaded sound files, voice stealing. World Sounds Volume covers the weather and the zones' and events' ambient loops (in soundmix.cpp since f2e4f0d), weather changing at once as it moves
 - docs/ffximain-offsets.md: every place VanaCore hooks, patches or reads in FFXiMain.dll, feature by feature (132 sections, about 390 patterns): its setting, what it changes, each pattern with its source line, what's read back from the match, the CatsEyeXI addresses the source records, and how it copes with retail. Above the catalogue: how a signature becomes a hook (scan::find, scan::operand, detours, call rewrites, byte patches), what keeps the patterns working in retail (wildcards, read-back, alternatives, sigs::item_data_shift), and a watch list of what the audit can't see: the gamepad's fixed addresses in input.cpp, operands read past a pattern's end, fixed distances (kTargetPointer 0x2F4), structure fields written into patterns, and the patterns added since the 2026-10-31 audit. Linked from retail-signatures.md and reference.md
-
-## <version>`), under New, Changed, Fixed and Misc: write the next version's section with its version bump.
 
 ## 0.9.9
 

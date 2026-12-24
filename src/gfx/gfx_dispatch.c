@@ -423,10 +423,10 @@ void gfx_scene_rain_mask(GfxTex* mask, float wet, float reflect, float puddles)
     g_backend->scene_rain_mask(mask, wet, reflect, puddles);
 }
 int gfx_scene_rain_mask_wanted(void) { return g_backend->scene_rain_mask_wanted(); }
-void gfx_scene_snow(float world, float chars, GfxTex* shelter, const float* at, const float* ents)
+void gfx_scene_snow(float world, float chars, GfxTex* leaves, GfxTex* roofs, GfxTex* rooms, const float* at, const float* ents)
 {
     run_flush();
-    g_backend->scene_snow(world, chars, shelter, at, ents);
+    g_backend->scene_snow(world, chars, leaves, roofs, rooms, at, ents);
 }
 int gfx_scene_snow_prints(GfxTex* prints, GfxTex* paths, const float* at)
 {
@@ -608,7 +608,7 @@ void gfx_fx_set(const char* key, float v)
     else if (!strcmp(key, "sun_disc")) /* the sun's disc (d3d8_sundisc.h): its brightness, 0 off */
         g_gfx_sun_disc = v == v ? fminf(fmaxf(v, 0.0f), 2.0f) : 0.0f;
     else if (!strcmp(key, "sun_disc_size"))
-        g_gfx_sun_disc_size = v == v ? fminf(fmaxf(v, 0.1f), 8.0f) : 1.0f;
+        g_gfx_sun_disc_size = v == v ? fminf(fmaxf(v, 0.05f), 1.0f) : 1.0f;
     else if (!strcmp(key, "sun_disc_fade"))
         g_gfx_sun_disc_fade = v == v ? fminf(fmaxf(v, 0.0f), 1.0f) : 0.1f;
     else if (!strcmp(key, "sun_glow")) /* ... and the game's glow under it */

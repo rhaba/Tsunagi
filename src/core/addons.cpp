@@ -2,7 +2,6 @@
 #include "addons.hpp"
 
 #include <windows.h>
-#include <shellapi.h>
 
 #include <lua.hpp>
 
@@ -67,6 +66,7 @@
 #include "raise.hpp"
 #include "resource.hpp"
 #include "screenshot.hpp"
+#include "shellopen.hpp"
 #include "sortorder.hpp"
 #include "ui.hpp"
 #include "usercaches.hpp"
@@ -437,7 +437,10 @@ bool call(Addon& addon, int nargs, int nresults, std::string& error)
     {
         // in ImGui's frame, VanaCore's own addons draw in its interface's pixels
         const ownspace::Scope pixels(addon.context.flavour == lua_api::Flavour::VanaCore);
+        const int over = ashita_addon ? layout::drawn_over_all() : -1;
         status = guarded_pcall(L, nargs, nresults, base, fault);
+        if (over >= 0)
+            layout::drew_over_all("ashita/" + addon.context.name, over);
     }
     --addon.busy;
     --g_depth;
@@ -739,7 +742,7 @@ bool start(Addon& addon, const std::string& file, const std::string& source, std
     if (addon.context.flavour == Flavour::Ashita &&
         (!load_script(L, IDR_LUA_ASHITA, "@compat\\ashita.lua", error) || !call(addon, 0, 0, error)))
         return false;
-    // compat\windower.lua is given lua51.lua's loader and returns its own for Lua 5.1 chunks (load_chunk)
+    // compat\windower.lua is given lua51.lua's loader and returns its own loadstring, for the main file
     const bool windower = addon.context.flavour == Flavour::Windower;
     if (windower) {
         if (!load_script(L, IDR_LUA_WINDOWER, "@compat\\windower.lua", error))
@@ -752,8 +755,8 @@ bool start(Addon& addon, const std::string& file, const std::string& source, std
     // Named by its full path, as loadfile would: some addons find their files from it
     // (debug.getinfo(...).source).
     const std::string chunk = "@" + file;
-    if (windower && source.starts_with("\x1bLuaQ")) {
-        // a main file that's a Lua 5.1 chunk (Sage's), which Windower runs as source: load_chunk makes it a function
+    if (windower) {
+        // as Windower's Lua takes it: a Lua 5.1 chunk (Sage's main file), a function's `arg` (FFXIChecklist's commands)
         lua_pushlstring(L, source.data(), source.size());
         lua_pushstring(L, chunk.c_str());
         if (!call(addon, 2, 2, error))
@@ -766,8 +769,6 @@ bool start(Addon& addon, const std::string& file, const std::string& source, std
         lua_pop(L, 1);
         return call(addon, 0, 0, error);
     }
-    if (windower)
-        lua_pop(L, 1); // load_chunk
     if (luaL_loadbuffer(L, source.data(), source.size(), chunk.c_str()) != 0) {
         error = lua_tostring(L, -1);
         lua_pop(L, 1);
@@ -1190,7 +1191,7 @@ void addon_link(Addon& addon)
         say_error("Addon '" + addon.display + "' does not have a homepage link.");
         return;
     }
-    ShellExecuteA(nullptr, "open", link.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    shellopen::open(std::wstring(link.begin(), link.end()));
 }
 
 // /addon load|unload|reload <name>... [vanacore|ashita|windower], /addon list; and Ashita's others: silent [0|1],
@@ -3068,6 +3069,8 @@ bool on_mouse(int type, int x, int y, int game_x, int game_y, int delta, bool bl
     // The keys held with it: 1 Shift, 2 Ctrl, 4 Alt
     const int modifiers = ((GetKeyState(VK_SHIFT) & 0x8000) != 0 ? 1 : 0) | ((GetKeyState(VK_CONTROL) & 0x8000) != 0 ? 2 : 0) |
                           ((GetKeyState(VK_MENU) & 0x8000) != 0 ? 4 : 0);
+    const int message = type + WM_MOUSEFIRST;
+    const bool press = message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK || message == WM_RBUTTONDOWN || message == WM_RBUTTONDBLCLK;
     bool taken = false;
     for (size_t i = 0; i < g_addons.size(); ++i) {
         Addon& addon = *g_addons[i];
@@ -3085,6 +3088,8 @@ bool on_mouse(int type, int x, int y, int game_x, int game_y, int delta, bool bl
         int at_x = game_pixels ? game_x : x, at_y = game_pixels ? game_y : y;
         if (addon.context.flavour == Flavour::Windower) // its text and shapes where it placed them (moved in Addons > Layout)
             ui::to_own("windower/" + addon.context.name, type, at_x, at_y);
+        else if (game_pixels && press)
+            layout::mouse_for("ashita/" + addon.context.name, at_x, at_y);
         lua_pushinteger(L, at_x);
         lua_pushinteger(L, at_y);
         lua_pushinteger(L, delta);
