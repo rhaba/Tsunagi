@@ -17470,7 +17470,7 @@ int gfx_shutdown(void)
         &g_fx.rl, &g_fx.rlb[0], &g_fx.rlb[1], &g_fx.cmask, &g_fx.amask[0], &g_fx.amask[1], &g_fx.gi, &g_fx.gic, &g_fx.lz[0], &g_fx.lz[1], &g_fx.lz[2], &g_fx.lz[3], &g_fx.glow[0], &g_fx.glow[1],
         &g_fx.glow_kept, &g_fx.glow_far, &g_fx.cl[0], &g_fx.cl[1], &g_fx.nrl[0], &g_fx.nrl[1], &g_fx.nrl[2], &g_fx.nrm[0], &g_fx.nrm[1], &g_fx.pp,
         &g_fx.up1[0], &g_fx.up1[1], &g_fx.sky[0], &g_fx.sky[1], &g_skymap[0], &g_skymap[1], &g_fx.meas, &g_fx.d0, &g_fx.d1,
-        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
+        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_alb, &g_gear_t, &g_gear_r[0], &g_gear_r[1], &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
     for (size_t i = 0; i < sizeof fx / sizeof fx[0]; ++i)
         fx_tex_drop(fx[i]);
     for (int s = 0; s < 2; ++s)

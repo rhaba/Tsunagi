@@ -270,7 +270,7 @@ static void moss_test(GfxTex* rt, GfxTex* ds, const GfxDraw* d, const GrassSrc* 
 {
     static const float ftris[4 * 9] = { -8, 0, -8, 0, 0, -8, -8, 0, 0, 0, 0, -8, 0, 0, 0, -8, 0, 0, -8, 0, 0, 0, 0, 0, -8, 0, 8, 0, 0, 0, 0,
         0, 8, -8, 0, 8 };
-    static const unsigned fmesh[3] = { 0, 2, 4 }, pairs[4] = { 0, 0, 1, 0 };
+    static const unsigned fmesh[3] = { 0, 2, 4 }, pairs[4] = { 0, 0, 0, 1 }; /* (a matrix, then a mesh) */
     static const float mat[12] = { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
     static const unsigned char t[3][4] = { { 2, 2, 2, 2 }, { 2, 2, 8, 8 }, { 8, 8, 8, 8 } };
     GrassFloors f = { 100, ftris, t[0], 4, fmesh, 2, mat, 1, pairs, 2 };
