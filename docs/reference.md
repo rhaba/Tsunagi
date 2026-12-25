@@ -36,7 +36,7 @@ NVIDIA's DLSS SDK isn't in the repository (its licence allows it only inside an 
 build-release.bat
 ```
 
-`tools\release.ps1` (PowerShell 7) makes the files players download from that, in `build\dist`: it builds Tsunagi App into the package, checks that nothing's in it that mustn't be released, and makes `Tsunagi-<version>.zip`, `TsunagiInstaller.exe` (Inno Setup 6.6 or newer), `SHA256SUMS.txt` and the release's notes. It won't run where `build\Release` is a copy you play from, as that folder is rebuilt.
+`tools\release.ps1` (PowerShell 7) makes the files players download from that, in `build\dist`: it builds Tsunagi App into the package, adds FarplaneUI and the themed menus (`third_party/farplane/README.md`), which the package's `boot.txt` loads, checks that nothing's in it that mustn't be released, and makes `Tsunagi-<version>.zip`, `TsunagiInstaller.exe` (Inno Setup 6.6 or newer), `SHA256SUMS.txt` and the release's notes. It won't run where `build\Release` is a copy you play from, as that folder is rebuilt.
 
 To release:
 
