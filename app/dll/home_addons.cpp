@@ -5,6 +5,7 @@
 // with and its addons, plugins, scripts and boot script come over into the collection (migrate.h), its loads into this
 // server's boot script, in the background with a bar, asked first with what was found.
 #include "home.h"
+#include "net.h"
 
 #include <shellapi.h>
 
@@ -183,7 +184,7 @@ std::wstring Home::boot_in(const std::wstring& ini)
 // A private server's own boot script: [addons] boot=boot.<id>.txt in its vanacore.ini, which its accounts' settings files are
 // copied from, so they all load the same (`fresh`: even when it names another,
 // a new server's copy of Retail's having Retail's), made from Retail's boot.txt when it isn't there, so it starts with what
-// Retail loads (`blank`: an empty one, for a server whose own install's boot script it gets instead)
+// Retail loads (`blank`: only what ships with Tsunagi, for a server whose own install's boot script it gets as well)
 void Home::ensure_boot(const Server& s, bool fresh, bool blank)
 {
     const std::wstring ini = server_dir(s) + L"\\vanacore.ini";
@@ -199,7 +200,9 @@ void Home::ensure_boot(const Server& s, bool fresh, bool blank)
     if (exists(path))
         return;
     CreateDirectoryW(scripts.c_str(), nullptr);
-    if (blank || !CopyFileW((scripts + L"\\boot.txt").c_str(), path.c_str(), TRUE))
+    if (blank)
+        write_shipped_boot(path);
+    else if (!CopyFileW((scripts + L"\\boot.txt").c_str(), path.c_str(), TRUE))
         write_script(path, Script{});
 }
 
@@ -373,6 +376,24 @@ bool Home::own_install(const Server& s, migrate::Kind kind, migrate::Found& foun
     return false;
 }
 
+// The boot script `path` with only boot.txt's loads of what ships with Tsunagi (addons\vanacore, plugins\vanacore: FarplaneUI,
+// the menus in its themes), for another install's lines to go after: those know nothing of them
+bool Home::write_shipped_boot(const std::wstring& path) const
+{
+    Script out;
+    for (const std::string& line : read_script(dir_ + L"\\scripts\\boot.txt").lines)
+        for (const bool plugin : {false, true}) {
+            std::vector<std::string> names;
+            std::string kind;
+            if (load_line(line, plugin, names, kind) && (plugin ? kind.empty() : kind == "vanacore") &&
+                std::all_of(names.begin(), names.end(), [&](const std::string& name) {
+                    return exists(dir_ + (plugin ? L"\\plugins\\vanacore\\" : L"\\addons\\vanacore\\") + net::wide(name) + (plugin ? L".dll" : L""));
+                }))
+                out.lines.push_back(line);
+        }
+    return write_script(path, out);
+}
+
 // From Ashita / From Windower: the server's own install's (else the folder picked), what's in it said and asked, then
 // copied on a thread of its own. From its own install, its boot script can start the server's over: the way that install's
 // launcher starts the game (the old one kept as <boot>.before-migrate)
@@ -419,7 +440,7 @@ void Home::start_migrate(migrate::Kind kind)
         if (exists(path) && !CopyFileW(path.c_str(), keep.c_str(), TRUE))
             return; // (not kept: left as it is)
         CreateDirectoryW((dir_ + L"\\scripts").c_str(), nullptr);
-        if (!write_script(path, Script{}))
+        if (!write_shipped_boot(path))
             return;
     }
     run_migrate({found}, boot);

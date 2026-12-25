@@ -10,6 +10,40 @@
 > [Carver](https://github.com/CarverXI). It isn't VanaCore, and they neither make nor endorse it: please bring problems
 > with Tsunagi here, not to them. There is no release to download yet; see [Building](#building).
 
+## Made for Phoenix XI
+
+VanaCore works with any server. Tsunagi is set up for [Phoenix XI](https://phoenix-xi.com), and leaves out three VanaCore
+features that could go against a server's rules on automation and fair play.
+
+**Taken out**
+
+- **The AI (MCP) server.** It let AI tools on your PC read and write the game's memory, inject packets and run commands.
+- **Multi-account start.** It started several PlayOnline profiles one after another. START starts the one you picked.
+- **Longer targeting.** A setting let you target characters as far away as they were drawn, even behind walls. The game's
+  own targeting distance always applies.
+
+**Set up for Phoenix**
+
+- **Ready on first start.** Tsunagi finds your Phoenix install, fills in the server's address and turns on the graphics
+  overlays you already use. You add your account and press START. If Phoenix isn't installed, it shows you where to get it.
+- **Phoenix is the default server.** You can still add other servers, or play retail.
+- **Your game files stay Phoenix's.** Tsunagi doesn't include or update them: keep using Phoenix's own launcher for updates.
+
+**Added in the download**
+
+- **[FarplaneUI](https://github.com/rhaba/farplaneui)**, Spongeh's interface.
+- **The game's menus in FarplaneUI's themes**, a changed copy of [ChadcoreMenu](https://github.com/ChadBrowick/Chadcore-Menus)
+  by ChadBrowick, based on [YunaUI](https://github.com/YunasXI/yunaui) by Yunas.
+- **[BeastVoice](https://github.com/OpMoonRise2/BeastVoice)** by MoonRise: optional monster voices, off until you turn it on.
+  Its sound pack is a separate download.
+
+**Kept, and yours to turn off**
+
+- The free camera, longer draw distance, faster cutscenes and packet flow (quicker zoning) are still here, as Phoenix
+  allows addons that do the same. Server rules can change, and other servers have their own, so check them before you play.
+
+Tsunagi is a fan project. It isn't made or endorsed by Phoenix XI.
+
 ## About
 
 Tsunagi makes FINAL FANTASY XI look and run like a modern game: a new renderer, upscaling and frame generation, an

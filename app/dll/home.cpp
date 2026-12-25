@@ -117,7 +117,7 @@ bool Home::can_play() const
     const Server& s = current();
     const bool settings = GetFileAttributesW(server_ini(s).c_str()) != INVALID_FILE_ATTRIBUTES ||
                           (s.retail() && _wcsicmp(server_ini(s).c_str(), app_ini_.c_str()) == 0); // (no vanacore.ini: VanaCore's defaults, fine)
-    return !game_.empty() && !install_.pol.empty() && (!s.accounts.empty() || !s.signin.empty()) && settings; // (a website sign-in: START signs in)
+    return !game_.empty() && !install_.pol.empty() && (!s.accounts.empty() || !s.signin.empty()) && settings && !missing_client(); // (a website sign-in: START signs in)
 }
 
 // VanaCore.exe --retail (PlayOnline as installed), or a private server's login (home_servers.cpp), with its account's settings
@@ -181,7 +181,7 @@ void Home::render()
     if (menu_)
         draw_menu();
     const bool drops = (view_ == kAppView && app_tab_ == kAppSettings) ||
-                       (view_ == kAddView && add_tab_ == kByHand) || (view_ == kServerView && tab_ == kConfig) ||
+                       (view_ == kAddView && add_tab_ == kByHand && !missing_client()) || (view_ == kServerView && tab_ == kConfig) ||
                        (view_ == kServerView && tab_ == kAccounts); // (an account's graphics, a profile's PlayOnline slot)
     if (drop_ >= 0 && drops)
         draw_drop();
@@ -773,6 +773,10 @@ LRESULT Home::handle(UINT message, WPARAM wparam, LPARAM lparam)
         const D2D1_POINT_2F at = canvas_.to_card(p.x, p.y);
         return menu_ || drop_ >= 0 || hits_.at(at, kNone) != kNone || bar_at(at) >= 0 ? HTCLIENT : HTCAPTION;
     }
+    case WM_ACTIVATE: // (back from installing the client the page is waiting for; not from a dialog of the App's)
+        if (LOWORD(wparam) != WA_INACTIVE && lparam == 0 && find_client())
+            render();
+        break;
     case WM_CHAR:
         if (form_key(message, wparam))
             render();

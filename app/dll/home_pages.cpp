@@ -360,7 +360,9 @@ void Home::draw_page(const D2D1_RECT_F& r)
     canvas_.outline(r.left, r.top, r.right - r.left, r.bottom - r.top, 8, ui::rgb(ui::pal::white, 0.08f));
     const D2D1_RECT_F in = D2D1::RectF(r.left + 16, r.top + 14, r.right - 16, r.bottom - 14);
     if (view_ == kAddView) {
-        if (add_tab_ == kByHand)
+        if (missing_client())
+            page_get_client(in);
+        else if (add_tab_ == kByHand)
             page_server_form(in);
         else if (add_tab_ == kDirectory)
             page_directory(in);
@@ -432,6 +434,8 @@ void Home::page_overview(const D2D1_RECT_F& r)
                             : s.name + L" signs in on its website, as its own launcher does: press " + directory::button(s.host) + L".";
     else if (!s.retail() && s.accounts.empty())
         title = L"Add an account", ready = false, next = s.name + L" needs the account you log in with: add it on the Accounts tab.";
+    else if (const directory::Listing* l = directory::find(s.host); s.own && l != nullptr && !l->settings.empty())
+        next = L"When " + s.name + L" has a game update, run its own launcher first: Tsunagi doesn't update its game files.";
     float cy = r.top + canvas_.callout(r.left, r.top, w, title, next, ready ? ui::pal::accent : ui::pal::amber) + 30;
     // the game files: a tick and their folder, or a cross and Locate (the retail install's)
     const float bw = canvas_.button_width(L"Locate\x2026", ui::icon::folder);

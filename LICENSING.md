@@ -96,6 +96,7 @@ credited.
 | `third_party/fsr/` | MIT: AMD's FSR SDK headers, unmodified (AMD's licence, `third_party/fsr/license.md`, lists them under its MIT part). Its signed DLLs (`bin/`, MIT too) aren't in the repository: `fetch-fsr.ps1` downloads them from AMD |
 | FarplaneUI, in a Tsunagi download only (`plugins/vanacore/FarplaneUI.dll`, `resources/farplaneui/`) | MIT, Copyright (c) 2026 spongeh; the parts from others in it are listed in `licenses/FarplaneUI/THIRD_PARTY_NOTICES.md` |
 | `addons/vanacore/chadcoremenu/`, in a Tsunagi download only | GPL-3.0: ChadcoreMenu by ChadBrowick, based on YunaUI by Yunas, changed by Spongeh (`CHANGES.md` there) |
+| `addons/ashita/beastvoice/` | MIT, Copyright (c) 2026 OpMoonRise (its `LICENSE`); no recordings are included, and that licence doesn't cover them. Its window was changed by Spongeh to take FarplaneUI's themes |
 | `fonts/material-symbols-outlined.woff2` | Apache-2.0 |
 | `fonts/imgui/` | OFL-1.1 (Agave, Font Awesome Free's fonts); CC-BY-4.0 (Font Awesome Free's icons) |
 | Tsunagi's mark, icon and name in pictures: `assets/brand/` (not the font), and what `tools/make_brand.py` and `app/res/make_steam.py` make from it | Copyright (C) 2026 Spongeh (rhaba on GitHub), all rights reserved: Tsunagi's own, not VanaCore's, and not licensed under the GPL |
