@@ -36,6 +36,9 @@ features that could go against a server's rules on automation and fair play.
   by ChadBrowick, based on [YunaUI](https://github.com/YunasXI/yunaui) by Yunas.
 - **[BeastVoice](https://github.com/OpMoonRise2/BeastVoice)** by MoonRise: optional monster voices, off until you turn it on.
   Its sound pack is a separate download.
+- **A Get ZoneMusic button** on the launcher's Addons tab. [ZoneMusic](https://github.com/OpMoonRise2/ZoneMusic-), also by
+  MoonRise, plays music by zone and battle. It isn't in the download: the button gets it from its author's GitHub, off until
+  you turn it on. Its [sound pack](https://www.nexusmods.com/finalfantasy11/mods/34) is a separate download too.
 
 **Kept, and yours to turn off**
 

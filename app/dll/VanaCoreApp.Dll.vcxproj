@@ -51,6 +51,7 @@
     <ClCompile Include="home_servers.cpp" />
     <ClCompile Include="signin.cpp" />
     <ClCompile Include="directory.cpp" />
+    <ClCompile Include="zonemusic.cpp" />
     <ClCompile Include="home_news.cpp" />
     <ClCompile Include="home_settings.cpp" />
     <ClCompile Include="home_update.cpp" />
@@ -69,6 +70,7 @@
     <ClInclude Include="home.h" />
     <ClInclude Include="signin.h" />
     <ClInclude Include="directory.h" />
+    <ClInclude Include="zonemusic.h" />
     <ClInclude Include="ini_file.h" />
     <ClInclude Include="migrate.h" />
     <ClInclude Include="steam_art.h" />

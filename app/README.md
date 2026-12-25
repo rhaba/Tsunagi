@@ -163,6 +163,11 @@ A server lists itself with a pull request that adds an entry to `app\res\server_
 
 ## Addons tab
 
+**Get ZoneMusic** (`zonemusic.cpp`) downloads MoonRise's ZoneMusic from its author's own repository, as it has no licence to
+pass it on in the package. It asks first; every file is held to a SHA-256 of the release named there, and nothing is written
+unless all are right. The button goes once it's in `addons\ashita`. Its switch is also its helper plugin's (ZMHelper), which
+loads first. For a newer ZoneMusic, change the version, the commit and the files' SHA-256 there.
+
 **From Ashita** and **From Windower** bring a player's setup over: they pick the folder they played with (Ashita's or
 Windower's own, or the one it's in), are told what was found and asked, then it's copied in the background with a bar.
 Nothing Tsunagi's folder has already is replaced, so running it again adds only what's new. A server with its own client
