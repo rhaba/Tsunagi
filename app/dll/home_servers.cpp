@@ -921,6 +921,11 @@ void Home::close_form(bool save)
                 const BYTE bom[] = {0xFF, 0xFE};
                 write_file(ini, bom, sizeof bom);
             }
+            // the renderer its listing starts it with (a PC without Direct3D 12 is moved to 11 by VanaCore: graphics.cpp), but for the player's
+            wchar_t renderer[16];
+            if (const directory::Listing* l = directory::find(s.host); l != nullptr && !l->renderer.empty() &&
+                GetPrivateProfileStringW(L"graphics", L"renderer", L"", renderer, 16, ini.c_str()) == 0)
+                set_in(ini, L"graphics", L"renderer", &l->renderer);
             // the names over heads left to FarplaneUI, which ships in the package and draws them only while VanaCore hasn't hooked
             // them (nameplates.cpp: wants_name_call), but for what the player has set
             if (exists(dir_ + L"\\plugins\\vanacore\\FarplaneUI.dll")) {

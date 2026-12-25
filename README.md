@@ -26,6 +26,9 @@ features that could go against a server's rules on automation and fair play.
 
 - **Ready on first start.** Tsunagi finds your Phoenix install, fills in the server's address and turns on the graphics
   overlays you already use. You add your account and press START. If Phoenix isn't installed, it shows you where to get it.
+- **DirectX 12 from the start**, for the graphics effects and DLSS. A PC that can't run it is switched to DirectX 11. To
+  change it, click the graphics button beside your account in the launcher. DLSS itself is off until you turn it on in
+  game: `/vana`, then Graphics > DLSS / FSR (an NVIDIA RTX card).
 - **Phoenix is the default server.** You can still add other servers, or play retail.
 - **Your game files stay Phoenix's.** Tsunagi doesn't include or update them: keep using Phoenix's own launcher for updates.
 

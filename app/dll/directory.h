@@ -15,6 +15,7 @@ struct Listing {
     std::wstring settings;                        // its launcher's settings file (JSON; "" none known)
     std::string key;                              // the client's folder in it ("settings.gameDirectory")
     std::vector<std::wstring> folders;            // where else the client may be
+    std::wstring renderer;                        // the [graphics] renderer its settings start with ("" the game's own)
 };
 
 // The listings, in the file's order (read the first time)
