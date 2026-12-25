@@ -80,9 +80,11 @@ it when the exe or `VANACOREAPP_API` does.
 ## Servers
 
 The rail down the left picks the server, and everything right of it is that server's: its Overview, Accounts, Addons and
-Pivot, and START. Until a server's been picked (no `[app] server`), the App opens on Add a server with the directory's
-first, Phoenix, filled in: its client's folder is all it needs, and the Pivot overlays that install has on (its
-`config\pivot\pivot.ini`, in its order) come with it. Retail is always first (PlayOnline as installed, with its own login: `Tsunagi.exe --retail`).
+Pivot, and START. Until a server's been picked (no `[app] server`), the App adds the directory's first,
+Phoenix, itself: its client is looked for where its launcher puts it (`installed` in `res/server_directory.json`: the launcher's
+settings file, then the usual folder), the Pivot overlays that install has on (its `config\pivot\pivot.ini`, in its order) come
+with it, and the App opens on its first account's form. When the client isn't there, the page says so instead, with Get Phoenix
+(its website) and Choose Folder, and looks again each time the window's come back to. Retail is always first (PlayOnline as installed, with its own login: `Tsunagi.exe --retail`).
 PlayOnline does Retail's login, so in place of accounts it has profiles, picked beside START the same way: a name and a
 settings file each (`vanacore.ini`, always there, then `vanacore.profile-<n>.ini`, each made as a copy of the one in use),
 listed in `[app.profiles]` as `<n>=<name>|<file>`, `[app] profile` the one picked; START passes `--ini <file>`, and each can

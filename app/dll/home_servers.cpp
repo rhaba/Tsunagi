@@ -826,17 +826,48 @@ void Home::fill_form(int listing)
     import_.reset();
     add_tab_ = kByHand;
     field_ = -1;
+    find_client();
 }
 
-// Nothing picked yet, not even Retail: the directory's first server (Phoenix) ready to add, its client's folder left to choose
-void Home::offer_default()
+// Nothing picked yet, not even Retail
+bool Home::first_start() const
 {
     const std::vector<std::wstring> keys = keys_of(app_ini_, L"app");
-    if (unread_ || servers_.size() > 1 || directory::list().empty() ||
-        std::any_of(keys.begin(), keys.end(), [](const std::wstring& key) { return same(key, L"server"); }))
+    return !unread_ && servers_.size() < 2 && std::none_of(keys.begin(), keys.end(), [](const std::wstring& key) { return same(key, L"server"); });
+}
+
+// The first start: the directory's first server (Phoenix) added, its account left to type; with its client not found, its page
+// says where to get it (page_get_client)
+void Home::offer_default()
+{
+    if (!first_start() || directory::list().empty())
         return;
     open_add();
     fill_form(0);
+}
+
+// The form's server is the directory's, and its client's folder isn't known: page_get_client in the form's place
+bool Home::missing_client() const
+{
+    const directory::Listing* l = directory::find(form_.host);
+    return view_ == kAddView && add_tab_ == kByHand && editing_ < 0 && l != nullptr && (!l->settings.empty() || !l->folders.empty()) &&
+           form_.own && form_.folder.empty() && !source_.empty();
+}
+
+// The client missing_client() is about, looked for where its launcher puts it: into the form, and saved on the first start.
+// False: it isn't there
+bool Home::find_client()
+{
+    if (!missing_client())
+        return false;
+    for (const std::wstring& root : directory::installed(*directory::find(form_.host)))
+        if (const std::wstring main = find_under(root, L"FFXiMain.dll", 4); !main.empty()) {
+            take_client(main);
+            if (first_start() && !game_.empty()) // (with no Tsunagi beside the App yet, there's no boot.txt to start its own from)
+                close_form(true);
+            return true;
+        }
+    return false;
 }
 
 // The Config tab's form: the server picked as it's saved
@@ -1013,7 +1044,7 @@ bool Home::form_key(UINT message, WPARAM wparam)
         close_form(false);
         return true;
     }
-    const bool server_form = (view_ == kAddView && add_tab_ == kByHand) || (view_ == kServerView && tab_ == kConfig && !current().retail());
+    const bool server_form = (view_ == kAddView && add_tab_ == kByHand && !missing_client()) || (view_ == kServerView && tab_ == kConfig && !current().retail());
     const bool account_form = view_ == kServerView && tab_ == kAccounts && account_form_ != -2;
     if (!server_form && !account_form)
         return false;
@@ -1371,6 +1402,12 @@ void Home::choose_client()
         MessageBoxW(window_, L"There's no FINAL FANTASY XI (FFXiMain.dll) in that folder.", L"Tsunagi", MB_OK | MB_ICONWARNING);
         return;
     }
+    take_client(main);
+}
+
+// The form's own client, the one with FFXiMain.dll at `main`
+void Home::take_client(const std::wstring& main)
+{
     form_.folder = parent(main);
     form_.own = true;
     if (editing_ >= 0) // (a server that's there: its Pivot is the Pivot tab's)
@@ -1727,6 +1764,31 @@ void Home::page_install(const D2D1_RECT_F& r)
         hits_.add(kScanUse, u);
 }
 
+// In the server form's place while the client of the directory's server isn't on this PC: where to get it, or its folder. Looked
+// for again each time the window's come back to (home.cpp's WM_ACTIVATE)
+void Home::page_get_client(const D2D1_RECT_F& r)
+{
+    const float w = r.right - r.left;
+    float y = r.top + canvas_.callout(r.left, r.top, w, form_.name + L" isn't on this PC yet",
+                                      L"Tsunagi needs " + form_.name + L"'s own game files. Its launcher installs them, and keeps them up to date.", ui::pal::amber) + 26;
+    const std::wstring steps[] = {L"1.  Press Get " + form_.name + L", then install the game with its launcher.",
+                                  L"2.  Come back here: Tsunagi finds it by itself.",
+                                  L"Installed already? Press Choose Folder and show Tsunagi where it is."};
+    for (const std::wstring& step : steps) {
+        y += canvas_.paragraph(step, ui::Font::Body, r.left, y, w, ui::rgb(ui::pal::text2)) + 12;
+    }
+    y += ui::kButtonH / 2 + 6;
+    const std::wstring get = L"Get " + form_.name, choose = L"Choose Folder\x2026";
+    const float gw = canvas_.button_width(get, ui::icon::open), cw = canvas_.button_width(choose, ui::icon::folder), h = ui::kButtonH / 2;
+    const D2D1_RECT_F g = D2D1::RectF(r.left, y - h, r.left + gw, y + h), c = D2D1::RectF(g.right + 8, y - h, g.right + 8 + cw, y + h);
+    canvas_.button(g, get, ui::Button::Accent, t_of(kGetClient), true, ui::icon::open);
+    hits_.add(kGetClient, g);
+    tip(kGetClient, form_.link);
+    canvas_.button(c, choose, ui::Button::Secondary, t_of(kFilesChoose), true, ui::icon::folder);
+    hits_.add(kFilesChoose, c);
+    canvas_.text(L"Another server? Pick it in the Directory, or add it from its install.", ui::Font::Small, r.left, r.bottom - 8, ui::rgb(ui::pal::dim));
+}
+
 // The server form (Add a server by hand, filled by the directory or an install; Edit): its icon, name, host, XI Loader version
 // and link, its game files, then Delete server (Edit), where it was filled from, Cancel and Save
 void Home::page_server_form(const D2D1_RECT_F& r)
@@ -1844,6 +1906,11 @@ bool Home::press_servers(int hit)
         close_form(true);
         return true;
     }
+    if (hit == kGetClient) {
+        if (form_.link.rfind(L"https://", 0) == 0)
+            ShellExecuteW(window_, nullptr, form_.link.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        return true;
+    }
     if (hit == kOtpGuide) { // (the form stays as it is)
         ShellExecuteW(window_, nullptr, kOtpGuidePage, nullptr, nullptr, SW_SHOWNORMAL);
         return true;
@@ -1952,8 +2019,11 @@ bool Home::press_servers(int hit)
         return true;
     }
     if (hit == kFilesOwn || hit == kFilesChoose) {
+        const bool first = missing_client() && first_start() && !game_.empty();
         if (hit == kFilesChoose || form_.folder.empty())
             choose_client();
+        if (first && form_ready()) // (nothing else to ask)
+            close_form(true);
         else
             form_.own = true;
         return true;

@@ -100,6 +100,7 @@ private:
         kOpenAddons,
         kBundledCheck = 5920, // the Addons tab's: a bundled addon's status, to check again
         kOtpGuide = 5930,     // Retail's profile form's Open Instructions: the One-Time Password key's setup page (GitHub)
+        kGetClient = 5931,    // a listed server whose client isn't on this PC: its website
         kFormDetails = 5935,  // an account's or profile's two pages: its name and login, its graphics
         kFormGraphics,
         kScrollBar = 5950,  // a scroll bar under the mouse: + its place in bars_
@@ -351,7 +352,12 @@ private:
     void open_add();
     void open_config();
     void fill_form(int listing);
+    bool first_start() const;
     void offer_default();
+    bool find_client();
+    void take_client(const std::wstring& main);
+    bool missing_client() const;
+    void page_get_client(const D2D1_RECT_F& r);
     void close_form(bool save);
     void delete_server();
     bool form_key(UINT message, WPARAM wparam);
@@ -396,6 +402,7 @@ private:
     std::wstring boot_name(const Server& s) const;
     static std::wstring boot_in(const std::wstring& ini); // the boot script a settings file names
     void ensure_boot(const Server& s, bool fresh, bool blank = false);
+    bool write_shipped_boot(const std::wstring& path) const;
     void load_addons();
     bool ini_on(const std::wstring& name) const;
     void toggle_addon(int index);

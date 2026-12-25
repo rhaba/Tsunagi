@@ -81,11 +81,12 @@ Add-Content "$stage\scripts\boot.txt" "`r`n# FarplaneUI (/fpui) and the game's m
 foreach ($file in 'Tsunagi.exe', 'VanaCore.Core.dll', 'LuaCore.dll', 'TsunagiApp.exe', 'TsunagiApp.dll', 'dlss\VanaCore.Dlss.exe',
     'scripts\boot.txt', 'vanacore.example.ini', 'LICENSE.txt', 'LICENSING.md', 'THIRD_PARTY_NOTICES.md',
     'plugins\vanacore\FarplaneUI.dll', 'resources\farplaneui\fonts\OFL-Inter.txt', 'licenses\FarplaneUI\LICENSE',
-    'addons\vanacore\chadcoremenu\chadcoremenu.lua', 'addons\vanacore\chadcoremenu\LICENSE') {
+    'addons\vanacore\chadcoremenu\chadcoremenu.lua', 'addons\vanacore\chadcoremenu\LICENSE',
+    'addons\ashita\beastvoice\beastvoice.lua', 'addons\ashita\beastvoice\LICENSE') {
   if (-not (Test-Path (Join-Path $stage $file))) { throw "The package has no $file" }
 }
-# DLSS 5 (NVIDIA's, not out yet), a player's settings and logins, and the auction house addon (it has no licence)
-$never = 'nvngx_dlssnr.dll', 'vanacore.ini', 'server.ini', 'trust.ini', 'auctionhouse-vanacore'
+# DLSS 5 (NVIDIA's, not out yet), a player's settings and logins, and the addons with no licence to pass them on (the auction house, ZoneMusic)
+$never = 'nvngx_dlssnr.dll', 'vanacore.ini', 'server.ini', 'trust.ini', 'auctionhouse-vanacore', 'zonemusic', 'ZMHelper.dll'
 $found = @(Get-ChildItem $stage -Recurse -Force | Where-Object Name -in $never)
 if ($found) { throw "The package has what must never be released: $($found.FullName -join ', ')" }
 
