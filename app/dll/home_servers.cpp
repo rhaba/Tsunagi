@@ -921,6 +921,17 @@ void Home::close_form(bool save)
                 const BYTE bom[] = {0xFF, 0xFE};
                 write_file(ini, bom, sizeof bom);
             }
+            // the names over heads left to FarplaneUI, which ships in the package and draws them only while VanaCore hasn't hooked
+            // them (nameplates.cpp: wants_name_call), but for what the player has set
+            if (exists(dir_ + L"\\plugins\\vanacore\\FarplaneUI.dll")) {
+                static constexpr const wchar_t* kNames[][2] = {{L"nameplates", L"stretched"}, {L"nameplates.gm", L"0"}, {L"nameplates.center", L"0"},
+                                                               {L"nameplates.smooth", L"0"}, {L"nameplates.framegen", L"0"}, {L"nameplates.order", L"0"}};
+                for (const auto& [key, value] : kNames) {
+                    wchar_t set[8];
+                    if (GetPrivateProfileStringW(L"graphics", key, L"", set, 8, ini.c_str()) == 0)
+                        WritePrivateProfileStringW(L"graphics", key, value, ini.c_str());
+                }
+            }
         }
         // its game files: its own client's folders, else the retail install (the registry's, as VanaCore finds it)
         const std::wstring pol = parent(s.folder) + L"\\PlayOnlineViewer";
