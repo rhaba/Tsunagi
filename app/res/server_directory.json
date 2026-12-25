@@ -1,5 +1,5 @@
 {
-  "about": "The App's server directory (Add a server > Directory; the first is what the App offers while no server's been picked), built into TsunagiApp.dll. Each server: name, host (its login), version (its XI Loader's, \"\" for Auto), link (its site or Discord), icon (an RCDATA resource in VanaCoreApp.Dll.rc, \"\" for initials), client (\"own\": its launcher installs its own client; \"retail\": the retail install), installed (where its launcher puts that client: settings, a JSON file of the launcher's, key, the folder's in it, a dot a level, and folders, tried after it; %VARIABLES% filled in), and signin when its launcher signs in on its website instead of a name and password: site (the website's origin, which serves /api/launcher/session/...) and button (the Sign In button's label).",
+  "about": "The App's server directory (Add a server > Directory; the first is what the App offers while no server's been picked), built into TsunagiApp.dll. Each server: name, host (its login), version (its XI Loader's, \"\" for Auto), link (its site or Discord), icon (an RCDATA resource in VanaCoreApp.Dll.rc, \"\" for initials), client (\"own\": its launcher installs its own client; \"retail\": the retail install), renderer ([graphics] renderer= its settings start with, unless the player has one; left out: the game's own), installed (where its launcher puts that client: settings, a JSON file of the launcher's, key, the folder's in it, a dot a level, and folders, tried after it; %VARIABLES% filled in), and signin when its launcher signs in on its website instead of a name and password: site (the website's origin, which serves /api/launcher/session/...) and button (the Sign In button's label).",
   "servers": [
     {
       "name": "Phoenix",
@@ -8,6 +8,7 @@
       "link": "https://phoenix-xi.com",
       "icon": "",
       "client": "own",
+      "renderer": "d3d12",
       "installed": {
         "settings": "%APPDATA%\\com.phoenixxi.launcher\\settings.json",
         "key": "settings.gameDirectory",

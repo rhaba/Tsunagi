@@ -68,6 +68,7 @@ std::vector<Listing> load()
         l.button = net::wide(s["signin"]["button"].str());
         l.settings = filled(net::wide(s["installed"]["settings"].str()));
         l.key = s["installed"]["key"].str();
+        l.renderer = net::wide(s["renderer"].str());
         for (const json::Value& folder : s["installed"]["folders"].items)
             l.folders.push_back(filled(net::wide(folder.str())));
         out.push_back(std::move(l));
