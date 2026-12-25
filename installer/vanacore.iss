@@ -117,17 +117,29 @@ begin
   Result := '';
 end;
 
-// whether the player can write in Dir, or in the nearest folder above it that's there (Program Files, Windows: no)
+// whether the player can write in Dir. One that isn't there yet is tried with a folder of its own, made in the nearest folder
+// above it that's there: in C:\ Windows lets the player make folders, though not files (Program Files, Windows: neither)
 function Writable(Dir: String): Boolean;
 var
-  Probe: String;
+  Above, Made, Probe: String;
 begin
   Dir := RemoveBackslashUnlessRoot(Dir);
-  while (Dir <> '') and not DirExists(Dir) and (ExtractFileDir(Dir) <> Dir) do
-    Dir := ExtractFileDir(Dir);
-  Probe := AddBackslash(Dir) + 'vanacore-setup.tmp';
-  Result := DirExists(Dir) and SaveStringToFile(Probe, '', False);
+  Above := Dir;
+  while (Above <> '') and not DirExists(Above) and (ExtractFileDir(Above) <> Above) do
+    Above := ExtractFileDir(Above);
+  Result := DirExists(Above);
+  if not Result then Exit;
+  Made := '';
+  if Above <> Dir then begin
+    Made := AddBackslash(Above) + 'tsunagi-setup.tmp';
+    Result := CreateDir(Made);
+    if not Result then Exit;
+    Above := Made;
+  end;
+  Probe := AddBackslash(Above) + 'vanacore-setup.tmp';
+  Result := SaveStringToFile(Probe, '', False);
   if Result then DeleteFile(Probe);
+  if Made <> '' then RemoveDir(Made);
 end;
 
 // The desktop shortcut made only when there isn't one to this install already: made again (each update the App runs), Windows
