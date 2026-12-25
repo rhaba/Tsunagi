@@ -6,6 +6,7 @@
 // server's boot script, in the background with a bar, asked first with what was found.
 #include "home.h"
 #include "net.h"
+#include "zonemusic.h"
 
 #include <shellapi.h>
 
@@ -313,6 +314,11 @@ void Home::toggle_addon(int index)
     Addon& a = addons_[index];
     if (a.locked)
         return;
+    // ZoneMusic goes with its helper plugin, loaded before it: its switch is both's
+    if (!a.plugin && a.kind == L"ashita" && _wcsicmp(a.name.c_str(), L"zonemusic") == 0)
+        for (std::size_t i = 0; i < addons_.size(); ++i)
+            if (addons_[i].plugin && addons_[i].on == a.on && _wcsicmp(addons_[i].name.c_str(), L"ZMHelper") == 0)
+                toggle_addon(static_cast<int>(i));
     const std::wstring path = dir_ + L"\\scripts\\" + boot_name(current());
     Script script = read_script(path);
     bool changed = false;
@@ -492,8 +498,34 @@ void Home::run_migrate(std::vector<std::shared_ptr<migrate::Found>> found, const
     }).detach();
 }
 
+// Get ZoneMusic: asked first, then downloaded from its author's repository. It's off till it's switched on.
+void Home::get_zonemusic()
+{
+    if (getting_->running)
+        return;
+    const std::wstring ask = std::wstring(L"Download ZoneMusic ") + zonemusic::kVersion + L" by MoonRise from " + zonemusic::kPage +
+                             L"?\n\nIt plays your own choice of music by zone and battle. It isn't part of Tsunagi: this gets it from its author. "
+                             L"It goes in addons\\ashita, with its helper ZMHelper.dll in plugins\\ashita, and stays off until you switch it on.\n\n"
+                             L"It's silent until you add its sound pack, from Nexus Mods (finalfantasy11, mod 34).";
+    if (MessageBoxW(window_, ask.c_str(), L"Tsunagi", MB_OKCANCEL | MB_ICONQUESTION) != IDOK)
+        return;
+    getting_->running = true;
+    std::thread([state = getting_, dir = dir_, window = window_] {
+        const std::wstring why = zonemusic::get(dir);
+        {
+            std::lock_guard<std::mutex> lock(state->mutex);
+            state->why = why;
+            state->done = state->fresh = true;
+        }
+        state->running = false;
+        PostMessageW(window, ui::kRedraw, 0, 0);
+    }).detach();
+}
+
 void Home::page_addons(const D2D1_RECT_F& r)
 {
+    bool got = false;
+    std::wstring got_why;
     bool done = false, fresh = false;
     std::wstring now;
     migrate::Result result;
@@ -504,6 +536,13 @@ void Home::page_addons(const D2D1_RECT_F& r)
         migration_->fresh = false;
         now = migration_->now;
         result = migration_->result;
+    }
+    {
+        std::lock_guard<std::mutex> lock(getting_->mutex);
+        got = getting_->done;
+        got_why = getting_->why;
+        fresh = fresh || getting_->fresh;
+        getting_->fresh = false;
     }
     if (fresh)
         load_addons();
@@ -591,10 +630,25 @@ void Home::page_addons(const D2D1_RECT_F& r)
         tip(kFromAshita + k, k == 0 ? L"Copy an Ashita folder's addons and plugins into Tsunagi" : L"Copy a Windower folder's addons and plugins into Tsunagi");
         x = b.right + 8;
     }
+    const bool getting = getting_->running;
+    if (getting || !zonemusic::installed(dir_)) { // (gone once it's there)
+        const std::wstring label = getting ? L"Getting it\x2026" : L"Get ZoneMusic";
+        const float w = canvas_.button_width(L"Get ZoneMusic", ui::icon::download);
+        const D2D1_RECT_F b = D2D1::RectF(x, by - h, x + w, by + h);
+        const bool ready = !running && !getting;
+        canvas_.button(b, label, ui::Button::Secondary, t_of(kGetZoneMusic), ready, ui::icon::download);
+        if (ready)
+            hits_.add(kGetZoneMusic, b);
+        tip(kGetZoneMusic, got_why.empty() ? L"Music by zone and battle, by MoonRise: downloaded from its author's GitHub" : got_why);
+        x = b.right + 8;
+    }
     const float room = r.right - x - 8;
     if (running) {
         canvas_.text(canvas_.fit(L"Copying " + now + L"\x2026", ui::Font::Small, room, true), ui::Font::Small, x + 8, by - 8, ui::rgb(ui::pal::text2));
         canvas_.bar(x + 8, by + 6, room, migration_->progress);
+    } else if (got && !getting) {
+        canvas_.text(canvas_.fit(got_why.empty() ? L"ZoneMusic added: switch it on above" : got_why, ui::Font::Small, room, true), ui::Font::Small, x + 8,
+                     by, ui::rgb(got_why.empty() ? ui::pal::teal : ui::pal::amber));
     } else if (done) {
         const bool bad = result.failed > 0 || result.boot_failed;
         const std::wstring line = result.addons + result.plugins + result.libs == 0 && result.lines == 0
@@ -612,6 +666,10 @@ bool Home::press_addons(int hit)
 {
     if (hit == kFromAshita || hit == kFromWindower) {
         start_migrate(hit == kFromAshita ? migrate::Kind::Ashita : migrate::Kind::Windower);
+        return true;
+    }
+    if (hit == kGetZoneMusic) {
+        get_zonemusic();
         return true;
     }
     if (hit == kOpenBoot) {

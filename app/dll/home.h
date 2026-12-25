@@ -98,6 +98,7 @@ private:
         kFromWindower,
         kOpenBoot,
         kOpenAddons,
+        kGetZoneMusic, // ... Get ZoneMusic (zonemusic.h)
         kBundledCheck = 5920, // the Addons tab's: a bundled addon's status, to check again
         kOtpGuide = 5930,     // Retail's profile form's Open Instructions: the One-Time Password key's setup page (GitHub)
         kGetClient = 5931,    // a listed server whose client isn't on this PC: its website
@@ -399,6 +400,13 @@ private:
         std::atomic<float> progress{0};
         migrate::Result result;
     };
+    struct Getting { // Get ZoneMusic, on a thread of its own (zonemusic.h)
+        std::mutex mutex;
+        std::atomic<bool> running{false};
+        bool done = false, fresh = false; // (as Migration's)
+        std::wstring why;                 // why it couldn't be had, "" when it was
+    };
+    void get_zonemusic();
     std::wstring boot_name(const Server& s) const;
     static std::wstring boot_in(const std::wstring& ini); // the boot script a settings file names
     void ensure_boot(const Server& s, bool fresh, bool blank = false);
@@ -470,6 +478,7 @@ private:
     int settings_scroll_ = 0; // the Settings tab scrolled this many DIPs (clamped when drawn)
     mutable std::vector<Choice> fonts_; // the addon windows' font's choices, read from the font folders once
     std::shared_ptr<Migration> migration_ = std::make_shared<Migration>(); // (shared with its thread)
+    std::shared_ptr<Getting> getting_ = std::make_shared<Getting>(); // (shared with its thread)
     std::vector<Addon> addons_; // the Addons tab's list, read as it opens and as the server changes
     int addons_scroll_ = 0;
     bool menu_ = false; // the glass bar's account pick-list is open
