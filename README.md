@@ -8,7 +8,11 @@
 
 > **Tsunagi is a modified version of VanaCore**, by [Vekien](https://github.com/vekien) and
 > [Carver](https://github.com/CarverXI). It isn't VanaCore, and they neither make nor endorse it: please bring problems
-> with Tsunagi here, not to them. There is no release to download yet; see [Building](#building).
+> with Tsunagi here, not to them.
+
+**[Download Tsunagi](https://github.com/rhaba/Tsunagi/releases/latest):** run `TsunagiInstaller.exe`, or unpack the zip
+into a folder of its own. You need Phoenix XI's game installed first. Windows may warn you about the installer, as it isn't
+signed. To build it yourself, see [Building](#building).
 
 ## Made for Phoenix XI
 
@@ -38,10 +42,11 @@ features that could go against a server's rules on automation and fair play.
 - **The game's menus in FarplaneUI's themes**, a changed copy of [ChadcoreMenu](https://github.com/ChadBrowick/Chadcore-Menus)
   by ChadBrowick, based on [YunaUI](https://github.com/YunasXI/yunaui) by Yunas.
 - **[BeastVoice](https://github.com/OpMoonRise2/BeastVoice)** by MoonRise: optional monster voices, off until you turn it on.
-  Its sound pack is a separate download.
+  Its sound pack is a separate download, and goes in `addons\ashita\beastvoice\sounds`.
 - **A Get ZoneMusic button** on the launcher's Addons tab. [ZoneMusic](https://github.com/OpMoonRise2/ZoneMusic-), also by
   MoonRise, plays music by zone and battle. It isn't in the download: the button gets it from its author's GitHub, off until
-  you turn it on. Its [sound pack](https://www.nexusmods.com/finalfantasy11/mods/34) is a separate download too.
+  you turn it on. Its [sound pack](https://www.nexusmods.com/finalfantasy11/mods/34) is a separate download too, and goes in
+  `addons\ashita\zonemusic\sounds`.
 
 **Kept, and yours to turn off**
 

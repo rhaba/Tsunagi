@@ -2,7 +2,29 @@
 
 Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's own, in its words.
 
-What's new in each VanaCore release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
+What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
+
+## 1.0.0
+
+Tsunagi's first release: a launcher and client for Phoenix XI, by Spongeh. It's for testers, so expect some rough edges.
+
+### New
+- **Phoenix XI:** Tsunagi finds your Phoenix install, fills in the server's address and turns on the graphics overlays you already use. Add your account and press START.
+- **FarplaneUI:** Spongeh's interface is included and on from the start. Type /fpui for its settings.
+- **Nameplates:** A monster's nameplate shows its own level and difficulty once you /check it or widescan.
+- **Game Menus:** The game's menus are drawn in FarplaneUI's themes, with a changed copy of ChadBrowick's ChadcoreMenu, based on YunaUI by Yunas. Type /cmenu for its commands.
+- **BeastVoice:** MoonRise's monster voices are included, off until you turn them on in the Addons tab. The sound pack is a separate download.
+- **ZoneMusic:** A button on the Addons tab gets MoonRise's music addon from its author's GitHub. The sound pack is a separate download.
+
+### Changed
+- **Graphics:** DirectX 12 is on from the start, and a PC that can't run it is switched to DirectX 11. DLSS and FSR are off until you turn them on (Vana > Graphics > DLSS / FSR).
+- **Automation and Fair Play:** VanaCore's AI (MCP) server, multi-account start and longer targeting are taken out.
+
+### Misc
+- Windows may warn you about the installer, as it isn't signed.
+- DLSS 5 isn't included. It needs an NVIDIA RTX 50 card and NVIDIA's own nvngx_dlssnr.dll in Tsunagi's dlss folder.
+- When a newer version is out, Tsunagi tells you and you install it yourself.
+- Tsunagi is a fan project. It isn't made or endorsed by Phoenix XI, or by VanaCore's authors.
 
 ## 0.9.87
 
