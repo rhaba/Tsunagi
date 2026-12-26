@@ -17,7 +17,7 @@ the features to say yes or no to. Phoenix XI hasn't approved Tsunagi yet.
 
 ## Watch how it works
 
-[![Watch the Tsunagi video](https://i.ytimg.com/vi/lgj9hMecmxo/hqdefault.jpg)](https://youtu.be/lgj9hMecmxo)
+[![Watch the Tsunagi video](https://i.ytimg.com/vi/d9uAtOrVJkQ/hqdefault.jpg)](https://youtu.be/d9uAtOrVJkQ)
 
 ## Download
 
