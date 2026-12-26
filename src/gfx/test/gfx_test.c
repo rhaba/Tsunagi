@@ -2417,6 +2417,10 @@ static void test_scene_refl_grass(void)
 }
 #endif
 
+#ifdef VANACORE
+#include "gfx_test_char_marks.h" /* test_scene_char_marks */
+#endif
+
 static void test_scene_effects(void)
 {
     test_large_target_mips();
@@ -2454,6 +2458,7 @@ static void test_scene_effects(void)
     test_scene_refl_grass();
     test_scene_outline();
     test_scene_outline_chars();
+    test_scene_char_marks();
     test_scene_bands();
     test_scene_smooth();
     test_scene_dof();
