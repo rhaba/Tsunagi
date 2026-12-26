@@ -4,6 +4,22 @@ Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's o
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.1
+
+Fixes for the themed game menus and FarplaneUI's Items window.
+
+### New
+- **Moving Items:** Picking an item in the Satchel, Sack, Case or a Wardrobe takes it out to your Inventory; it was used instead. "Move items" at the top of those bags opens the bag beside your Inventory, to move things both ways.
+
+### Fixed
+- **Item Order:** SORT GAME and FarplaneUI's Items window list items in the game's own order: crystals, keys, medicines and food, weapons, armor, then materials.
+- **Mog House Exit:** The exit menu could show scrambled words. It shows the game's own now.
+- **Menu Width:** Menus no longer stretch sideways to fit the help line. A long one goes on more lines and is no longer cut short.
+- **How Many?:** The box for how many to move or trade no longer opens behind the list.
+
+### Misc
+- Tsunagi tells you about this version, and you install it yourself.
+
 ## 1.0.0
 
 Tsunagi's first release: a launcher and client for Phoenix XI, by Spongeh. It's for testers, so expect some rough edges.
