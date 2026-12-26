@@ -10,6 +10,7 @@ Fixes for the themed game menus and FarplaneUI's Items window.
 
 ### New
 - **Moving Items:** Picking an item in the Satchel, Sack, Case or a Wardrobe takes it out to your Inventory; it was used instead. "Move items" at the top of those bags opens the bag beside your Inventory, to move things both ways.
+- **Dropping Items:** Pick an item in your Inventory in the themed Items menu and choose DROP. It asks how many of a stack, and always asks before it drops anything.
 
 ### Fixed
 - **Item Order:** SORT GAME and FarplaneUI's Items window list items in the game's own order: crystals, keys, medicines and food, weapons, armor, then materials.
