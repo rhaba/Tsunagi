@@ -135,6 +135,7 @@ struct GfxTex
     uint64_t used;        /* the last submission that referenced it */
     int has_stencil, x8;
     uint8_t game_stencil, marked; /* a depth surface's: the game's scene draws with its stencil; it holds our bits (gfx_d3d12_cmask.h) */
+    uint8_t theirs;               /* ... a draw of the game's or an addon's may have written to its stencil since it was cleared */
     D3D12_RESOURCE_STATES state;
     int32_t srv;          /* its slot in the shader-visible heap, or -1 */
     int32_t* views;       /* RTV (or DSV) slots per subresource, created on first use; -1 until then */
@@ -3526,7 +3527,9 @@ static ID3D12PipelineState* pipeline_for(const PipeKey* k, const uint32_t* vs_to
 /* ... and the zone's pieces drawn by the game's Bump Mapping, the mask's blue: no smooth normal reached the snow there, and their
  * paving and stairs stayed bare in straight-edged patches (issue 98). It lies on them by the depth's slope (snow_bump) */
 #define BUMP_STENCIL 0x20
+#define OUR_STENCIL (CHAR_STENCIL | WATER_STENCIL | BUMP_STENCIL)
 static void game_stencil(const GfxDraw* d, GfxTex* ds); /* a draw of the game's or an addon's with the stencil on */
+static uint32_t stencil_clear(GfxTex* ds, uint32_t flags, uint32_t stencil, int whole); /* (gfx_d3d12_cmask.h) */
 static int cmask_usable(const GfxTex* ds);
 static uint8_t stencil_mark(const GfxDraw* d, const GfxTex* ds, uint8_t* ref);
 #endif
@@ -4688,6 +4691,9 @@ void gfx_clear(uint32_t nrects, const int32_t* rects, uint32_t flags, uint32_t c
     if (flags & 1)
         ID3D12GraphicsCommandList_ClearRenderTargetView(g_list, target_view(g_rt, g_rt_face, g_rt_level), c, n, whole ? NULL : r);
     GfxTex* ds = depth_attachment();
+#ifdef VANACORE
+    flags = stencil_clear(ds, flags, stencil, whole);
+#endif
     if (ds && (flags & 6))
     {
         ds->marked &= !(flags & 4);

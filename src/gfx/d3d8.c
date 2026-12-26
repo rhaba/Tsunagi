@@ -4743,6 +4743,13 @@ static int scene_effect_ends(const GfxDraw* d, uint32_t nverts)
 {
     if (game_shadow_laid(d))
         return 0;
+#ifdef VANACORE
+    /* Nor a draw with the stencil on, which the game's scene never uses: an addon's outline round a character (FarplaneUI's),
+     * drawn before the character it's round. Its first draw only marks the stencil, blended to leave the colour alone, and it
+     * ended the scene there: that monster and all drawn after it went without the effects */
+    if (d->depth.stencil)
+        return 0;
+#endif
     const int round_camera = g_dev.cur.xf[2][12] == 0.0f && g_dev.cur.xf[2][13] == 0.0f && g_dev.cur.xf[2][14] == 0.0f;
     /* ... or an effect's own model near the camera, added (Hu'Xzoi's door glow), once most of the world is drawn (a character,
      * or 60% of the draws the last frames took: scene_far_along): the game's effect order put it before the first particle

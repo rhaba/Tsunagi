@@ -60,6 +60,10 @@ static int wmask_usable(const GfxTex* ds)
  * such draw used to end them for the session, on any surface: the settling snow then lay on NPCs, on the Starlight trees and on water */
 static void game_stencil(const GfxDraw* d, GfxTex* ds)
 {
+    /* one that reads and writes none of our bits (FarplaneUI's outline round a monster, drawn between its pieces) shares the
+     * stencil with us: cleared for it, its own marks went too, and every piece had an outline of its own */
+    if (!((d->depth.sread | d->depth.swrite) & OUR_STENCIL))
+        return;
     if (d->vs.rhw || g_fx.cmask_serial == g_serial)
     {
         if (ds->marked)
@@ -71,6 +75,20 @@ static void game_stencil(const GfxDraw* d, GfxTex* ds)
         fprintf(stderr, "[recomp] gfx: the game draws its scene with the stencil: the characters' share of the occlusion (ao_chars) stays on "
                         "their depth drawn again\n");
     ds->game_stencil = 1;
+}
+
+/* A clear's flags, less the stencil's where it needn't be: an addon clearing the stencil alone partway through the scene (FarplaneUI,
+ * before its first outline), where nobody but us has written to it. It is clear already but for our bits, which the characters
+ * drawn before it need */
+static uint32_t stencil_clear(GfxTex* ds, uint32_t flags, uint32_t stencil, int whole)
+{
+    if (!ds || !(flags & 4))
+        return flags;
+    if (!(flags & 2) && !stencil && !ds->theirs)
+        return flags & ~4u;
+    if (whole)
+        ds->theirs = stencil != 0;
+    return flags;
 }
 
 /* What a draw marks the stencil with (*ref) and the bits it writes there, 0 for a draw that marks nothing: a character, or whatever else
@@ -128,6 +146,8 @@ static void draw_stencil_ref(ID3D12GraphicsCommandList* l, const GfxDraw* d, Gfx
 {
     uint32_t sref = d->stencil_ref;
     int suse = ds && ds->has_stencil && d->depth.stencil;
+    if (suse && d->depth.swrite)
+        ds->theirs = 1;
     uint8_t ref;
     if (!d->depth.stencil && stencil_mark(d, ds, &ref)) /* its pipeline writes one of our bits (pipeline) */
         suse = 1, sref = ref, ds->marked = 1;
