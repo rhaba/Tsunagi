@@ -8,13 +8,15 @@ It describes version 1.0.0.
 
 ## What was removed for Phoenix
 
-These are in VanaCore. They're deleted from Tsunagi's code, not just switched off:
+These are in VanaCore. They're deleted from Tsunagi's code, not only switched off:
 
 | Removed | What it did |
 |---------|-------------|
 | **The AI (MCP) server** | Let AI tools on the player's PC read and write the game's memory, inject packets and run commands |
 | **Multi-account start** | Started several PlayOnline profiles one after another |
 | **Longer targeting** | Let a player target characters as far away as they were drawn, even behind walls |
+
+FarplaneUI also had an option that cancelled the player's own Utsusemi shadows by itself during an Ichi cast. It's deleted too.
 
 You can check this in [the commit that removed them](https://github.com/rhaba/Tsunagi/commit/2eed08780b232609d7178fa7ec41fd0c6dc7226b).
 It also turned packet flow off, which was [turned back on later](https://github.com/rhaba/Tsunagi/commit/54d02a989cbdf55503339f3df1aaad02d99f8c51);
@@ -47,7 +49,7 @@ addons that do 1, 2, 5, 6, 7 and 11; please confirm or correct that.
 | 5 | **Free camera** | Off until used | Moves the camera away from the character, for screenshots and video (`/freecam`) |
 | 6 | **Faster cutscenes** | Off | Plays cutscenes up to 10 times faster. It returns to normal speed at a question |
 | 7 | **Wireframe view** | Off until used | Draws the world as lines (`/fillmode`) |
-| 8 | **Utsusemi: Ichi reset** | Off | Late in an Ichi cast, cancels the older Ni or San shadows so Ichi lands. **The player starts the cast, but the cancel is automatic** |
+| 8 | **Gear swap profiles** | Off | For players who add LuAshitacast, Ashita's gear swap addon, which isn't in the download. FarplaneUI can install [Rag's profiles](https://github.com/yzyii/luashitacast) for it, which change gear by themselves as the player acts. They can also cancel old shadows, Stoneskin or Sneak during a recast, but **that part is off, and turning it on means editing a file** |
 | 9 | **Auto Login** | Off | Picks a character at the title screen, up to entering the game |
 | 10 | **Ready check summary** | Off | After a ready check the player started, tells the party who wasn't ready |
 | 11 | **Command scripts** | Player's own | A text file of commands with `/wait`, as Ashita has |
@@ -73,7 +75,8 @@ Sorting or moving several items sends one request at a time, a quarter of a seco
 - the player's currencies and Records of Eminence
 - the player's own accuracy and attack totals (`/checkparam`), if they turn on stats in the Equipment window
 
-**Also without a click:** the Ichi reset and ready check summary above, if turned on.
+**Also without a click:** the ready check summary above, if turned on, and what the gear swap profiles do, if installed: gear
+changes, and requests for the player's nation and conquest results.
 
 There's an optional teleport list for Home Points and Survival Guides. It's off at first, and answers the NPC as the
 game does when the player picks a place.
@@ -111,7 +114,7 @@ The files aren't signed, so Windows may warn about the installer. Each release l
 | To check | Look in |
 |----------|---------|
 | Packet flow, cutscene speed, draw distance | `/vana` |
-| Minimap dots, nameplates, Ichi reset | `/fpui` |
+| Minimap dots, nameplates, gear swap profiles | `/fpui` |
 | What loads at start | `scripts\boot.txt` |
 | What happened at login and in game | `logs\vanacore.log` |
 
@@ -130,7 +133,7 @@ Decision: approved / approved with changes / not approved
 5  Free camera:            yes / no
 6  Faster cutscenes:       yes / no
 7  Wireframe view:         yes / no
-8  Ichi reset:             yes / no
+8  Gear swap profiles:     yes / no
 9  Auto Login:             yes / no
 10 Ready check summary:    yes / no
 11 Command scripts:        yes / no
