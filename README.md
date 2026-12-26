@@ -6,6 +6,21 @@
   <b>A launcher and client for FINAL FANTASY XI by Spongeh, based on <a href="https://github.com/CatsAndBoats/VanaCore">VanaCore</a>.</b>
 </p>
 
+**Removed to make it Phoenix-friendly:**
+
+- **The AI (MCP) server**, which let AI tools read and write the game's memory, inject packets and run commands
+- **Multi-account start**, which started several PlayOnline profiles one after another
+- **Longer targeting**, which let you target characters as far away as they were drawn, even behind walls
+
+**Phoenix XI staff:** [the review page](docs/phoenix-review.md) covers what was removed, what Tsunagi sends to the server, and
+the features to say yes or no to. Phoenix XI hasn't approved Tsunagi yet.
+
+## Watch how it works
+
+[![Watch the Tsunagi video](https://i.ytimg.com/vi/lgj9hMecmxo/hqdefault.jpg)](https://youtu.be/lgj9hMecmxo)
+
+## Download
+
 > **Tsunagi is a modified version of VanaCore**, by [Vekien](https://github.com/vekien) and
 > [Carver](https://github.com/CarverXI). It isn't VanaCore, and they neither make nor endorse it: please bring problems
 > with Tsunagi here, not to them.
@@ -16,15 +31,9 @@ signed. To build it yourself, see [Building](#building).
 
 ## Made for Phoenix XI
 
-VanaCore works with any server. Tsunagi is set up for [Phoenix XI](https://phoenix-xi.com), and leaves out three VanaCore
-features that could go against a server's rules on automation and fair play.
-
-**Taken out**
-
-- **The AI (MCP) server.** It let AI tools on your PC read and write the game's memory, inject packets and run commands.
-- **Multi-account start.** It started several PlayOnline profiles one after another. START starts the one you picked.
-- **Longer targeting.** A setting let you target characters as far away as they were drawn, even behind walls. The game's
-  own targeting distance always applies.
+VanaCore works with any server. Tsunagi is set up for [Phoenix XI](https://phoenix-xi.com), and leaves out the three VanaCore
+features listed at the top, which could go against a server's rules on automation and fair play. START starts the one
+profile you picked, and the game's own targeting distance always applies.
 
 **Set up for Phoenix**
 
