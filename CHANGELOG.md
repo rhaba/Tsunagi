@@ -14,6 +14,7 @@ Fixes for the themed game menus and FarplaneUI's Items window.
 
 ### Fixed
 - **Item Order:** SORT GAME and FarplaneUI's Items window list items in the game's own order: crystals, keys, medicines and food, weapons, armor, then materials.
+- **Signed Items:** The menus' item cards and FarplaneUI's Items and Equipment windows show who signed an item, as [Name] at the top right. Signed gear looked unsigned.
 - **Mog House Exit:** The exit menu could show scrambled words. It shows the game's own now.
 - **Menu Width:** Menus no longer stretch sideways to fit the help line. A long one goes on more lines and is no longer cut short.
 - **How Many?:** The box for how many to move or trade no longer opens behind the list.
