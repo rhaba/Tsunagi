@@ -24,9 +24,9 @@ see [question 1](#what-we-need-you-to-decide).
 
 ## See it first
 
-[![Watch the Tsunagi video](https://i.ytimg.com/vi/lgj9hMecmxo/hqdefault.jpg)](https://youtu.be/lgj9hMecmxo)
+[![Watch the Tsunagi video](https://i.ytimg.com/vi/d9uAtOrVJkQ/hqdefault.jpg)](https://youtu.be/d9uAtOrVJkQ)
 
-[Tsunagi - VanaCore Launcher - For Phoenix](https://youtu.be/lgj9hMecmxo) (YouTube)
+[Tsunagi - A modified VanaCore Launcher for Phoenix](https://youtu.be/d9uAtOrVJkQ) (YouTube)
 
 ## What it doesn't do
 
