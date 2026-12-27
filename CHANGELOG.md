@@ -17,7 +17,11 @@ The game's own menus, in FarplaneUI's themes. If the installer put Tsunagi 1.0.2
 
 ### Fixed
 - **Side Buttons:** FarplaneUI's side buttons no longer cover the edge of an open game menu.
+- **Typing in Game Menus:** What you typed in one of the game's own boxes, such as a delivery box recipient, showed in FarplaneUI's chat bar too. It stays in its box now.
+- **Minimap Zoom:** Ctrl + mouse wheel over FarplaneUI's minimap zooms it again.
+- **Space After a Craft:** With the craft's result still up, Space opens FarplaneUI's chat line. It opened the game's own chat bar before.
 - **Menu Words in One Piece:** With sharp text on, some labels in the game's menus came apart: "Hi g h", "Auto  - Disconnect", "Mouse  / Camera". They're whole words now.
+- **Delivery Box Buttons:** With sharp text on, "Drop" and "Return" stood left of their buttons. Each label is on its own button now.
 - **Menu Titles:** With the plain line frame, the line ran through a menu's title ("Commands", "Config"). It stops on either side of the title now.
 
 ### Misc

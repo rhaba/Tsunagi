@@ -36,11 +36,13 @@ static int cf_number_part(const uint16_t* order, uint32_t n, uint32_t m)
  * or two between them; where a number starts or stops (a long name runs up to its HP; the Status window's "Lv" and its level,
  * right-aligned 11 units on, were one word with "Dancer" and stretched to end where it does: "D a n c e r", reported
  * 2026-11-06); and between two of a number's a gap apart, where a comma or a space stands that the font may not draw (the gil's
- * "4,821,789" with the titles' font off: the digits were laid as one number over the game's commas) */
+ * "4,821,789" with the titles' font off: the digits were laid as one number over the game's commas); and in different buttons
+ * (CfGlyph.room), however near: the delivery box's "Take", "Drop" and "Return", 4 and 5 units apart in buttons side by side,
+ * were one word laid from the first, the others left of their buttons (reported 2026-12-27) */
 static int cf_apart(const CfGlyph* a, const CfGlyph* b, int na, int nb)
 {
     const float gap = b->px - a->px - a->label_w, s = a->scale[0];
-    return gap > 5.0f * s || na != nb || (na && gap > 1.5f * s);
+    return a->room != b->room || gap > 5.0f * s || na != nb || (na && gap > 1.5f * s);
 }
 
 /* Big letter order[m] (of a row's n, across; number: cf_number_part's) a number's unit: a lone letter just after a number, a
@@ -135,6 +137,8 @@ static int cf_big_word(const uint16_t* order, uint32_t n, int font, int number, 
         g->py = py, cf_laid[order[m]] = 1;
     }
     cf_fit_word(order, n, number, e, map, rt);
+    if (!number && g_cf.font[k[order[0]].font].upper) /* (not squeezed there: a button's made to end inside it) */
+        cf_label_fit(order, n, e, map, rt);
     return 1;
 }
 
@@ -189,6 +193,8 @@ static void cf_big_words(uint32_t i, float* e, const float map[4], const float r
     for (uint32_t from = 0, m = 1; m <= n; ++m)
         if (m == n || (cf_apart(&k[order[m - 1]], &k[order[m]], number[m - 1], number[m]) && !cf_unit(order, n, m, number)))
         {
+            if (from > 0 && k[order[from]].room != k[order[from - 1]].room) /* (another button's: from its own place) */
+                before = -1.0e9f;
             const int kind = !number[from] ? 0 : number[m - 1] ? 1 : 2;
             if (cf_big_word(order + from, m - from, big, kind, py, e, map, rt))
                 before = cf_big_after(order + from, m - from, kind, before, e, map, rt);

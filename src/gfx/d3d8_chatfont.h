@@ -1214,13 +1214,14 @@ static void cf_glyph(uint32_t i, float x, const GfxDraw* lay, const float map[4]
  * letters step on by their sprites' width or a texel less, a space 2 to 6 texels more ("Region Info", "Shut Down",
  * "Character Information": ROM\119\51.DAT's labels). A wider gap is another label's: the game's place, or a space after the
  * font's word where that reaches past it. (Labels side by side on a row were one word up to a 12-texel gap: the Delivery
- * window's "OK" and "Exit", 12 apart under their buttons, came out "OK Exit" under the first: reported 2026-11-06.) */
+ * window's "OK" and "Exit", 12 apart under their buttons, came out "OK Exit" under the first: reported 2026-11-06.) Another
+ * button's (CfGlyph.room) is always at the game's place: each is made to fit its own (cf_label_fit). */
 static float cf_word(const CfGlyph* a, const CfGlyph* b, float at, const float map[4], const float rt[2])
 {
     const CfFont* f = &g_cf.font[a->font];
     const float s = a->scale[0], gap = b->px - a->px - a->label_w;
     const float per = map[1] * cf_scale(&g_cf.runs[a->run], 0) / rt[0]; /* the screen's pixels per interface pixel */
-    if (!(per > 0.0f))
+    if (!(per > 0.0f) || a->room != b->room)
         return b->px;
     /* (the font's advances: the screen's pixels at the picture's own size) */
     const float pen = at + f->glyphs[f->slot[a->code]].adv * s / per;
