@@ -6,12 +6,19 @@ What's new in each release. A release's notes on GitHub are its section here, he
 
 ## 1.0.2
 
-Tsunagi updates itself from this version on.
+Tsunagi updates itself from this version on. The themed menus gain synthesis, and macros are typed where you see them.
 
 ### New
 - **Updates by Themselves:** When you open Tsunagi, it downloads and installs a newer version, and keeps your settings. SKIP lets you play first. It only installs versions signed with Tsunagi's own key. This works where the installer put Tsunagi; if you use the zip, keep updating by hand.
+- **Synthesis:** Using a crystal from the themed Items menu opens a synthesis window in the menus' look, with your items beside it. The crystal was sent as an ordinary item before, and nothing happened.
+- **Text Size:** `/cmenu settings` > General makes the themed menus' text smaller or larger, from 80% to 150%.
 
 ### Fixed
+- **Typing Macros:** A macro's name and lines are typed in the macro window, and macro book and equipment set names in their list. The text went to the chat line, or in both places.
+- **Targeting:** The game's own target window stays hidden behind FarplaneUI's target bar; it had come back. The target bar shows the game's own name for things like a Mog House door.
+- **Signatures:** Who signed an item shows at the bottom right of its card, in larger letters.
+- **Corsair Rolls:** FarplaneUI's Rolls have their background again.
+- **Menu Settings:** A click on a value's `<` in `/cmenu settings` lowers it. Every click raised it.
 - **Ambient Light Keeps Your Setting:** An Ashita boot script can hold `/ambient 255 255 255`. Brought over to Tsunagi, it set Ambient Light Strength to 100% at every login, over the one you had saved. It's now left alone.
 
 ### Misc

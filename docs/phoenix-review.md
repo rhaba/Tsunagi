@@ -2,7 +2,7 @@
 
 Tsunagi is a launcher and client for FINAL FANTASY XI by Spongeh, set up for Phoenix XI. It's a modified version of
 [VanaCore](https://github.com/CatsAndBoats/VanaCore). This page is for Phoenix staff deciding whether players may use it.
-It describes version 1.0.1.
+It describes version 1.0.2.
 
 **Phoenix XI hasn't approved Tsunagi.** That's what this page asks for.
 
@@ -123,7 +123,7 @@ The files have no code signing certificate, so Windows may warn about the instal
 Copy this and send it to Spongeh:
 
 ```
-Tsunagi 1.0.1
+Tsunagi 1.0.2
 Decision: approved / approved with changes / not approved
 
 1  Packet flow:            yes / no
