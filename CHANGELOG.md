@@ -6,7 +6,7 @@ What's new in each release. A release's notes on GitHub are its section here, he
 
 ## 1.0.4
 
-The game's own menus, in FarplaneUI's themes.
+The game's own menus, in FarplaneUI's themes. If the installer put Tsunagi 1.0.2 or 1.0.3 on your PC, this version installs itself when you open it.
 
 ### New
 - **The Game's Own Menus, Themed:** The game's menus can wear FarplaneUI's theme and keep their own order, places, keys and cursor. `/cmenu off` uses them, `/cmenu on` uses the new panels, and `/cmenu look off` takes the theme off.
@@ -19,6 +19,9 @@ The game's own menus, in FarplaneUI's themes.
 - **Side Buttons:** FarplaneUI's side buttons no longer cover the edge of an open game menu.
 - **Menu Words in One Piece:** With sharp text on, some labels in the game's menus came apart: "Hi g h", "Auto  - Disconnect", "Mouse  / Camera". They're whole words now.
 - **Menu Titles:** With the plain line frame, the line ran through a menu's title ("Commands", "Config"). It stops on either side of the title now.
+
+### Misc
+- If you use the zip, download this version and copy it over yours by hand.
 
 ## 1.0.3
 
