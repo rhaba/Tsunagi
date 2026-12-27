@@ -87,7 +87,7 @@ game does when the player picks a place.
 - A saved password is encrypted for that Windows user, so the file doesn't work on another PC or account.
 - Tsunagi doesn't check the login server's certificate unless the player turns that on (`keycheck=1`).
 - **Phoenix's website:** while the World Info panel is open, it asks `api.phoenix-xi.com` for the day's guild point items, once a day.
-- **GitHub:** the launcher looks there for Tsunagi's releases and news, and for updates to VanaStore and the addons from it.
+- **GitHub:** the launcher looks there for Tsunagi's releases and news, installs a newer Tsunagi signed with its maker's key, and looks for updates to VanaStore and the addons from it.
 - **Discord:** the player's Discord profile can show their character, job and level, through the Discord app on their PC.
   It can be turned off.
 
@@ -103,7 +103,7 @@ game does when the player picks a place.
 Not in the download: VanaStore, which the launcher fetches when it opens, and ZoneMusic by MoonRise, which a button in the
 launcher gets from its author's GitHub.
 
-The files aren't signed, so Windows may warn about the installer. Each release lists its files' SHA-256 checksums.
+The files have no code signing certificate, so Windows may warn about the installer. Each release lists its files' SHA-256 checksums.
 
 ## Try it yourself
 

@@ -26,8 +26,8 @@ the features to say yes or no to. Phoenix XI hasn't approved Tsunagi yet.
 > with Tsunagi here, not to them.
 
 **[Download Tsunagi](https://github.com/rhaba/Tsunagi/releases/latest):** run `TsunagiInstaller.exe`, or unpack the zip
-into a folder of its own. You need Phoenix XI's game installed first. Windows may warn you about the installer, as it isn't
-signed. To build it yourself, see [Building](#building).
+into a folder of its own. You need Phoenix XI's game installed first. Windows may warn you about the installer, as it has
+no code signing certificate. From 1.0.2 on, an installed Tsunagi updates itself when you open it; a zip doesn't. To build it yourself, see [Building](#building).
 
 ## Made for Phoenix XI
 

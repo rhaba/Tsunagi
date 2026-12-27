@@ -1,6 +1,6 @@
 # Tsunagi App
 
-A Windows app for starting Tsunagi, in two signed files:
+A Windows app for starting Tsunagi, in two files:
 
 - **TsunagiApp.exe**: the splash, the update check (to come), then loads TsunagiApp.dll. Kept small and changed rarely,
   since a new signed exe starts its certificate's reputation over.
@@ -21,6 +21,8 @@ Both land in `app\build\Release\` (Debug in `app\build\Debug\`), each with its `
 
 ## Updating
 
+Only in an App signed with a code signing certificate, which Tsunagi's isn't: Tsunagi's own update brings a new App.
+
 At the splash, TsunagiApp.exe asks GitHub for the newest published App release (`app-v<version>`, not a draft) and
 compares it with TsunagiApp.dll's own version. A newer one is downloaded (the release's `TsunagiApp.dll`), checked
 against `app.json`'s SHA-256, its signature and signer (the exe's), and its version, then swapped in; the old DLL stays
@@ -32,8 +34,10 @@ leaves the DLL as it was, says so on the splash in amber, and the app starts. `-
 ## Tsunagi's version
 
 Where TsunagiInstaller.exe put Tsunagi (its `unins000.dat` beside the App), the App keeps it up to date as it opens: the
-newest release's installer, checked (signed, by whoever signed the App) and run silently over the folder (`dll/home_update.cpp`).
-An unsigned App, as Tsunagi's releases have now, only says that a newer version is out: the player gets it from GitHub.
+newest release's installer, checked and run silently over the folder (`dll/update_run.cpp`; its line and bar are
+`dll/home_update.cpp`'s). SKIP beside the bar stops the download till the App next opens. Checked: the release's
+`TsunagiUpdate.txt` is signed with Tsunagi's own key and names that version and that installer (`shared/update_check.h`).
+A release without that file is only told about: the player gets it from GitHub.
 Settings > About's **Tsunagi version** picks which: Auto (the newest), or any published release with an installer (0.9.10 on,
 read with the Updates tab's list of GitHub's releases). A version picked is written as `[app] vanacore.version=0.9.38` in the
 App's `vanacore.ini`, and its release's installer is run, straight away and at every start, whenever the installed Tsunagi

@@ -55,12 +55,14 @@
     <ClCompile Include="home_news.cpp" />
     <ClCompile Include="home_settings.cpp" />
     <ClCompile Include="home_update.cpp" />
+    <ClCompile Include="update_run.cpp" />
     <ClCompile Include="ini_file.cpp" />
     <ClCompile Include="migrate.cpp" />
     <ClCompile Include="steam_art.cpp" />
     <ClCompile Include="support.cpp" />
     <ClCompile Include="..\exe\json.cpp" />
     <ClCompile Include="..\shared\net.cpp" />
+    <ClCompile Include="..\shared\update_check.cpp" />
     <ClCompile Include="..\shared\ui.cpp" />
     <ClCompile Include="..\..\src\core\zipread.cpp" />
     <ClCompile Include="..\..\third_party\stb\stb_zlib.c"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
@@ -78,6 +80,8 @@
     <ClInclude Include="..\exe\json.h" />
     <ClInclude Include="..\shared\app_api.h" />
     <ClInclude Include="..\shared\net.h" />
+    <ClInclude Include="..\shared\update_check.h" />
+    <ClInclude Include="update_run.h" />
     <ClInclude Include="..\shared\ui.h" />
     <ClInclude Include="..\shared\version.h" />
   </ItemGroup>

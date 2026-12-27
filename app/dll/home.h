@@ -35,9 +35,9 @@ struct Value;
 
 // `path`'s ProductVersion (its version resource's string), "" when it has none
 std::wstring product_version(const std::wstring& path);
-// `dir`'s VanaCore in use: its VanaCore.exe running, or VanaCore.Core.dll in a game (home_update.cpp)
+// `dir`'s VanaCore in use: its VanaCore.exe running, or VanaCore.Core.dll in a game (update_run.cpp)
 bool vanacore_in_use(const std::wstring& dir);
-// Version `a` ("0.9.40", a leading v allowed) newer than `b`; false when either isn't one (home_update.cpp)
+// Version `a` ("0.9.40", a leading v allowed) newer than `b`; false when either isn't one (update_run.cpp)
 bool version_newer(const std::wstring& a, const std::wstring& b);
 
 class Home {
@@ -56,6 +56,7 @@ private:
         kClose,
         kPlay,
         kAccount,    // the glass bar's account button
+        kUpdateSkip, // the update download's SKIP
         kRailAdd,    // the rail's +
         kRailApp,    // the head's gear: VanaCore's own settings
         kTab = 10,   // + the server's Tab
@@ -279,16 +280,20 @@ private:
 
     // home_update.cpp: VanaCore updated where the installer put it, or installed beside the app when it isn't there (its newest
     // release's VanaCoreInstaller.exe, run silently)
+public: // (update_run.cpp reports its stages)
     struct Update {
         enum Stage { kNone, kChecking, kCurrent, kDownloading, kInstalling, kDone, kFailed }; // (kCurrent: nothing newer)
         std::mutex mutex;
         Stage stage = kNone;
         std::wstring version, note; // the release's version, what went wrong
         std::atomic<float> progress{0};
+        std::atomic<bool> skip{false}; // SKIP pressed: the download stopped
         bool fresh = false;   // no VanaCore beside the app: installing it, not updating it
         bool applied = false; // (kDone: the head's version read again)
         bool picked = false;  // a version picked ([app] vanacore.version), not the newest: kCurrent is that one's there
     };
+
+private:
     // home_bundled.cpp: our own addons kept up to date (bundled.h), checked after VanaCore on the same thread
     struct Bundled {
         enum Stage { kNone, kChecking, kUnknown, kCurrent, kDownloading, kInstalling, kWaiting, kFailed }; // (kNone: off, not
@@ -304,6 +309,7 @@ private:
         std::atomic<bool> busy{false};
     };
     void check_update();
+    void draw_skip(float x, float mid);
     bool updates_vanacore() const; // this folder's VanaCore is the installer's, or there's none: the App keeps it up to date
     std::wstring picked_version() const; // [app] vanacore.version: "" Auto (the newest), else the version kept ("0.9.38")
     std::vector<Choice> vanacore_choices() const;

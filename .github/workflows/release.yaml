@@ -10,7 +10,8 @@ run-name: Tsunagi release (${{ inputs.make }})
 # Players get nothing until the draft is published by hand on the Releases page. The version is
 # src/shared/vanacore/version.hpp's and the notes CHANGELOG.md's section for it: set both in a pull request first.
 #
-# The files aren't signed (docs/reference.md, A release). No secrets are used.
+# The files have no code signing certificate, and no secrets are used. A draft gets its update signature on the releaser's
+# PC, where the key is: tools/sign_release.ps1 (docs/reference.md, A release).
 on:
   workflow_dispatch:
     inputs:
@@ -57,6 +58,33 @@ jobs:
         shell: pwsh
         run: ./tools/release.ps1 -Release:$('${{ inputs.make }}' -eq 'draft release')
 
+      # The last release installed on this machine, then updated to the new one as Tsunagi App does it (update_run.cpp)
+      - name: Update an install
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          & cmd /c 'tools\updatetest\build.bat'
+          if ($LASTEXITCODE) { throw 'updatetest failed' }
+          $old = Join-Path $env:RUNNER_TEMP 'old'; $install = Join-Path $env:RUNNER_TEMP 'Tsunagi'
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern TsunagiInstaller.exe --dir $old
+          if ($LASTEXITCODE) { throw 'No released installer to start from' }
+          $p = Start-Process "$old\TsunagiInstaller.exe" '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$install" -Wait -PassThru
+          if ($p.ExitCode) { throw "The last release's installer: $($p.ExitCode)" }
+          $mine = 'vanacore.ini', 'scripts\boot.txt', 'config\mine.txt', 'servers\mine\server.ini'
+          foreach ($f in $mine) { New-Item (Split-Path "$install\$f") -ItemType Directory -Force | Out-Null; Set-Content "$install\$f" "the player's" }
+          $version = [regex]::Match((Get-Content src/shared/vanacore/version.hpp -Raw), 'kVersion\[\] = L"([\d.]+)"').Groups[1].Value
+          & build\obj\updatetest\updatetest.exe apply (Resolve-Path build/dist).Path $version $install
+          if ($LASTEXITCODE) { Get-Content "$install\logs\vanacore.log" -ErrorAction Ignore; throw 'The update failed' }
+          $new = 'build\package\Tsunagi'
+          foreach ($f in Get-ChildItem $new -Recurse -File | Where-Object Extension -notin '.map', '.pdb') {
+            $name = [IO.Path]::GetRelativePath((Resolve-Path $new).Path, $f.FullName)
+            if ($name -eq 'scripts\boot.txt') { continue }
+            if ((Get-FileHash $f).Hash -ne (Get-FileHash -LiteralPath "$install\$name").Hash) { throw "$name wasn't updated" }
+          }
+          foreach ($f in $mine) { if ((Get-Content "$install\$f") -ne "the player's") { throw "The player's $f was changed" } }
+          "Updated, and the player's files kept"
+
       - name: Keep the files
         uses: actions/upload-artifact@v4
         with:
@@ -97,4 +125,4 @@ jobs:
           fi
           gh release create "$tag" dist/Tsunagi-*.zip dist/TsunagiInstaller.exe dist/SHA256SUMS.txt \
             --draft --target "$GITHUB_SHA" --title "Tsunagi ${tag#v}" --notes-file dist/notes.md
-          echo "Draft $tag made: look it over on the Releases page and publish it there." >> "$GITHUB_STEP_SUMMARY"
+          echo "Draft $tag made. Sign it (tools/sign_release.ps1 -Version ${tag#v}), look it over on the Releases page and publish it there." >> "$GITHUB_STEP_SUMMARY"

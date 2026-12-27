@@ -133,6 +133,11 @@ bool swap_in(const std::wstring& dll, const std::wstring& fresh)
 
 std::wstring update_dll(const std::wstring& dir, const UpdateUi& ui)
 {
+    // Only an exe with a signer of its own can hold a new DLL to it. Tsunagi's isn't signed: it's kept up to date whole
+    // (update_run.cpp), never by a lone DLL.
+    const std::wstring mine_signer = signer_of(self_path());
+    if (mine_signer.empty())
+        return {};
     ui.status(L"Checking for updates\x2026", -1);
     const std::wstring dll = dir + L"\\TsunagiApp.dll";
     Version mine;
@@ -178,9 +183,8 @@ std::wstring update_dll(const std::wstring& dir, const UpdateUi& ui)
     const std::wstring fresh = dll + L".new";
     if (!write_file(fresh, data))
         return L"Couldn't update Tsunagi App: its folder can't be written to";
-    const std::wstring mine_signer = signer_of(self_path());
     Version got;
-    const bool good = signature_valid(fresh) && (mine_signer.empty() || signer_of(fresh) == mine_signer) && file_version(fresh, got) &&
+    const bool good = signature_valid(fresh) && signer_of(fresh) == mine_signer && file_version(fresh, got) &&
                       compare(got, newest) == 0;
     if (!good || !swap_in(dll, fresh)) {
         DeleteFileW(fresh.c_str());

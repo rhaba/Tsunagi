@@ -42,9 +42,13 @@ To release:
 
 1. In a pull request, set the version in `src/shared/vanacore/version.hpp` (both lines) and write its section in `CHANGELOG.md`. Tsunagi is based on VanaCore, whose own version tags are in this repository too, so its version must be above that one's.
 2. Once it's merged, run **Tsunagi Release** (`.github/workflows/release.yaml`) from the Actions tab with **draft release**. **trial build** makes the same files on the run's page only, from any branch.
-3. Install the draft's files and play with them, then publish the draft on the Releases page. Nobody else sees it before that.
+3. Install the draft's files and play with them. Nobody else sees them before they're published.
+4. Sign it: `pwsh tools\sign_release.ps1 -Version <version>` adds `TsunagiUpdate.txt` to the draft. Without it, players are told about the version and have to install it by hand.
+5. Publish the draft on the Releases page. Tsunagi App installs it for players as they next open it.
 
-The files aren't signed, as Tsunagi has no code signing certificate: Windows SmartScreen warns about the installer, and Tsunagi App says when a newer version is out instead of installing it, as it only installs one signed by its own signer.
+Tsunagi App only installs a version whose `TsunagiUpdate.txt` is signed with Tsunagi's own key (ECDSA, P-256) and names the installer's version, size and SHA-256. The key's public half is in `app/shared/update_check.cpp`. Its private half is on the releaser's PC only (`Tsunagi Signing Key\private-key.pem` in the user's folder), never in the repository or on GitHub, so someone who got into the repository couldn't send players an update. Keep a backup of it: if it's lost, make another with `-NewKey` and put its public half in the App, and players install that one version by hand. `tools\updatetest\build.bat` tests the update.
+
+That isn't a code signing certificate, which Tsunagi doesn't have: Windows SmartScreen still warns about an installer downloaded in a browser.
 
 ## Run
 Everything comes from `vanacore.ini` next to `Tsunagi.exe` (see `vanacore.example.ini`). Relative paths in it are from `Tsunagi.exe`'s folder.
