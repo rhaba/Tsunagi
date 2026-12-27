@@ -469,6 +469,10 @@ static void cf_printing(const GfxDraw* d)
  * drawn (scale: the interface's pixels a texel, across and down; a texel to a pixel, or squeezed to fit a button, or the big
  * letters at about half; in the party and alliance lists, any size down to a fifth: their MP and TP are drawn smaller than
  * their HP) */
+static int cf_label_is(const VanaLabelGlyph* l, const int r[4])
+{
+    return abs(r[0] - l->u) <= 2 && abs(r[1] - l->v) <= 2 && abs(r[2] - l->w) <= 2 && abs(r[3] - l->h) <= 2;
+}
 static const VanaLabelGlyph* cf_label(const GfxDraw* d, float lo[2], float hi[2], int* top, float scale[2])
 {
     const Obj* t = obj(g_dev.cur.tex[0]);
@@ -490,9 +494,12 @@ static const VanaLabelGlyph* cf_label(const GfxDraw* d, float lo[2], float hi[2]
     for (int sheet = 0; sheet < (g_cf.area == VANA_FONT_MACROBAR ? 3 : 2); ++sheet)
     {
         const int at = g_cf.label_at[sheet][(r[1] + r[3] / 2) * 256 + r[0] + r[2] / 2];
-        const VanaLabelGlyph* l = at ? &g_cf.labels[at - 1] : NULL;
-        if (l && abs(r[0] - l->u) <= 2 && abs(r[1] - l->v) <= 2 && abs(r[2] - l->w) <= 2 && abs(r[3] - l->h) <= 2)
-            return *top = r[1], l;
+        if (at && cf_label_is(&g_cf.labels[at - 1], r))
+            return *top = r[1], &g_cf.labels[at - 1];
+        /* (another cut of the same place: the sheet's '-' is drawn 8 tall in some labels and 4 in others) */
+        for (int i = 0; at && i < 255 && g_cf.labels[i].w; ++i)
+            if (g_cf.labels[i].sheet == sheet && cf_label_is(&g_cf.labels[i], r))
+                return *top = r[1], &g_cf.labels[i];
     }
     return NULL;
 }

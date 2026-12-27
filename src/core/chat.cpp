@@ -58,6 +58,7 @@
 #include "raise.hpp"
 #include "scan.hpp"
 #include "targetwin.hpp"
+#include "titlegap.hpp"
 #include "ui.hpp"
 #include "uispace.hpp"
 #include "window.hpp"
@@ -1466,6 +1467,7 @@ void __fastcall ctrl_draw_hook(void* ctrl, void* edx)
         CornerScope(const CornerScope&) = delete;
         CornerScope& operator=(const CornerScope&) = delete;
     } const corners;
+    const titlegap::Drawing title_gap(g_border_solid ? ctrl : nullptr); // window.border.solid: the line kept off its title
     const hudwin::Scaled scaled(ctrl); // [client] <id>.scale: drawn bigger or smaller about its anchor point
     left_out.drawn = true; // (the game's draw runs its calc itself)
     {

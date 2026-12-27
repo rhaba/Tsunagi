@@ -23,16 +23,24 @@ void d3d8_set_window_corners(int shape, float size)
     g_corner_size = !(size >= 1.0f) ? 1.0f : size > 32.0f ? 32.0f : size;
 }
 
+static float g_title_gap[3]; /* the window being drawn's title: its left and right, and the edge it stands across (none: 0, 0) */
+
+void d3d8_set_title_gap(float left, float right, float top)
+{
+    g_title_gap[0] = left, g_title_gap[1] = right, g_title_gap[2] = top;
+}
+
 /* The draw window_alpha marked (cleared for each draw by draw_packet) */
 static struct
 {
-    int kind;               /* 0 none; 1 a window's background, drawn in the shape; 2 a frame's corner piece, as the line round it */
+    int kind;               /* 0 none; 1 a window's background, drawn in the shape; 2 a frame's corner piece, as the line round it;
+                             * 3 a strip of its line along the top, with a gap for the window's title */
     float r[4];             /* the window's background: left, top, right, bottom */
     float c;                /* (1) the corners' size on it */
     float px[2];            /* one of the target's pixels in the interface's units, across and down */
     int right, top, bottom; /* (2) the piece's side (0 the left) and which of its corners it has */
     float reach[2];         /* (2) how far down its side the line goes from the top corner, and how far up from the bottom one */
-    uint32_t colour;        /* (2) the line's colour and alpha */
+    uint32_t colour;        /* (2, 3) the line's colour and alpha */
     uint32_t quad;          /* (1) the background's four vertices as window_alpha left them (tips_gradient lays its own over them) */
     float in[WC_MOST][2];   /* (1) the shape half a pixel in from its edge, clockwise (tips_gradient keeps inside it) */
     int n_in;
@@ -320,6 +328,25 @@ static uint32_t wc_line(uint32_t data)
     return (uint32_t)((w - g_wc_out) / 28);
 }
 
+/* (3) The line along the top either side of the window's title: r its box, reach where the gap starts and ends. Its vertices */
+static uint32_t wc_gapped(uint32_t data)
+{
+    const float from[2] = { g_wc.r[0], g_wc.reach[1] }, to[2] = { g_wc.reach[0], g_wc.r[2] };
+    WcVert v;
+    memcpy(&v, GUEST_PTR(data), 28);
+    v.c = g_wc.colour;
+    uint8_t* w = g_wc_out;
+    for (int i = 0; i < 2; ++i)
+    {
+        const float x0 = from[i], x1 = fmaxf(to[i], x0); /* (a side the gap leaves nothing of: drawn as nothing) */
+        const float xs[6] = { x0, x1, x0, x1, x1, x0 };
+        const float ys[6] = { g_wc.r[1], g_wc.r[1], g_wc.r[3], g_wc.r[1], g_wc.r[3], g_wc.r[3] };
+        for (int k = 0; k < 6; ++k)
+            w = wc_put(w, &v, xs[k], ys[k], 1.0f);
+    }
+    return (uint32_t)((w - g_wc_out) / 28);
+}
+
 /* Each window's contents kept to its corners: while the game draws a window (d3d8_window_drawing: chat.cpp's window draw hook,
  * nested), the first background drawn in the corners' shape is its own, and what's drawn after it inside it (its text, list
  * rows, item squares) is drawn as its part inside the shape (wc_cut_draw); what crosses its edge (a title's tab on its top) is
@@ -438,6 +465,14 @@ static uint32_t wc_solid(const GfxDraw* dr, uint32_t up_data, const WcEdge* e, i
             return up_data;
         x1 = x0, y1 = y0; /* (nothing of it left beside the corners: drawn as nothing) */
     }
+    if (e->on_edge == 2 && e->top && fabsf(r[1] - g_title_gap[2]) < 1.0f && g_title_gap[0] < x1 && g_title_gap[1] > x0)
+    {
+        g_wc.kind = 3, g_wc.r[0] = x0, g_wc.r[1] = y0, g_wc.r[2] = x1, g_wc.r[3] = y1;
+        g_wc.reach[0] = g_title_gap[0], g_wc.reach[1] = fminf(g_title_gap[1], x1);
+        g_wc.colour = e->colour;
+        *tinted = 3;
+        return up_data;
+    }
     memcpy(line, GUEST_PTR(up_data), 4 * 28);
     const float xs[4] = { x0, x1, x0, x1 }, ys[4] = { y0, y0, y1, y1 }; /* the strip's order: top left, top right, ... */
     for (int i = 0; i < 4; ++i)
@@ -458,6 +493,7 @@ static uint32_t wc_apply(GfxDraw* d, uint32_t* prim, uint32_t* count, uint32_t* 
         return up_data;
     const uint32_t n = d->indices || up_stride != 28 || *prim != GFX_TRIANGLESTRIP || *nverts != 4 ? 0
                        : g_wc.kind == 1                                                          ? wc_background(up_data)
+                       : g_wc.kind == 3                                                          ? wc_gapped(up_data)
                                                                                                   : wc_line(up_data);
     if (!n)
     {

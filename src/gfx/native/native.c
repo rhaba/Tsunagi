@@ -1048,6 +1048,7 @@ void vanacore_gfx_set_input_rect(const float* rect)
         d3d8_set_input_rect(rect);
 }
 void vanacore_gfx_set_border_solid(int all, int chat, int input) { IN_TURN(d3d8_set_border_solid, (uint32_t)all, (uint32_t)chat, (uint32_t)input); }
+void vanacore_gfx_set_title_gap(float left, float right, float top) { IN_TURN(d3d8_set_title_gap, fbits(left), fbits(right), fbits(top)); }
 void vanacore_gfx_set_window_corners(int shape, float size) { IN_TURN(d3d8_set_window_corners, (uint32_t)shape, fbits(size)); }
 int vanacore_gfx_window_corners(float* size) { return d3d8_window_corners(size); } /* (a setting: read as it is) */
 void vanacore_gfx_clip_to_corners(const float* rect) { d3d8_fe_sync(); d3d8_clip_to_corners(rect); }
