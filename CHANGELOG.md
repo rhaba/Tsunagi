@@ -4,6 +4,20 @@ Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's o
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.3
+
+A Skill-up Finder, and two fixes for the themed menus. If the installer put Tsunagi 1.0.2 on your PC, this version installs itself when you open it.
+
+### New
+- **Skill-up Finder:** `/fpui skillup` lists the zones and monsters that can still raise one of your job's weapon or magic skills, by Phoenix's own rule, and shows where they are on the map. It's also in `/fpui` > Activities. The game's skill number counts gear and merits, which don't count for skill-ups: a slider in the window takes them off.
+
+### Fixed
+- **Trade:** The themed action menu has Trade when you target another player, and every other command the game offers there. It had a fixed list that left some out.
+- **Crystals From Ctrl+I:** Using a crystal in FarplaneUI's Items window opens the synthesis window with that crystal. The server refused it before.
+
+### Misc
+- If you use the zip, download this version and copy it over yours by hand.
+
 ## 1.0.2
 
 Tsunagi updates itself from this version on. The themed menus gain synthesis, and macros are typed where you see them.

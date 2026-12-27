@@ -2,7 +2,7 @@
 
 Tsunagi is a launcher and client for FINAL FANTASY XI by Spongeh, set up for Phoenix XI. It's a modified version of
 [VanaCore](https://github.com/CatsAndBoats/VanaCore). This page is for Phoenix staff deciding whether players may use it.
-It describes version 1.0.2.
+It describes version 1.0.3.
 
 **Phoenix XI hasn't approved Tsunagi.** That's what this page asks for.
 
@@ -54,6 +54,7 @@ addons that do 1, 2, 5, 6, 7 and 11; please confirm or correct that.
 | 10 | **Ready check summary** | Off | After a ready check the player started, tells the party who wasn't ready |
 | 11 | **Command scripts** | Player's own | A text file of commands with `/wait`, as Ashita has |
 | 12 | **VanaStore** | On | An in-game list of addons to download, by VanaCore's authors. The launcher installs it and keeps it up to date from [their GitHub](https://github.com/CatsAndBoats/cexi-addons), so **it can change without a new Tsunagi release**. Other addons from there are the player's choice |
+| 13 | **Skill-up Finder** | Off until used | Lists the zones and monsters that can still raise a skill, and marks where they spawn on the zone's map (`/fpui skillup`). The levels, skill caps and places come from Phoenix's public server data, not from the running game. It targets nothing and sends nothing |
 
 Two more things to know:
 
@@ -123,7 +124,7 @@ The files have no code signing certificate, so Windows may warn about the instal
 Copy this and send it to Spongeh:
 
 ```
-Tsunagi 1.0.2
+Tsunagi 1.0.3
 Decision: approved / approved with changes / not approved
 
 1  Packet flow:            yes / no
@@ -138,6 +139,7 @@ Decision: approved / approved with changes / not approved
 10 Ready check summary:    yes / no
 11 Command scripts:        yes / no
 12 VanaStore:              yes / no
+13 Skill-up Finder:        yes / no
 
 Anything else to change:
 May Tsunagi say Phoenix XI allows it:   yes / no
