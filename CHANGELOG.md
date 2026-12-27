@@ -6,7 +6,7 @@ What's new in each release. A release's notes on GitHub are its section here, he
 
 ## 1.0.4
 
-The game's own menus, in FarplaneUI's themes.
+The game's own menus, in FarplaneUI's themes. If the installer put Tsunagi 1.0.2 or 1.0.3 on your PC, this version installs itself when you open it.
 
 ### New
 - **The Game's Own Menus, Themed:** The game's menus can wear FarplaneUI's theme and keep their own order, places, keys and cursor. `/cmenu off` uses them, `/cmenu on` uses the new panels, and `/cmenu look off` takes the theme off.
@@ -17,8 +17,15 @@ The game's own menus, in FarplaneUI's themes.
 
 ### Fixed
 - **Side Buttons:** FarplaneUI's side buttons no longer cover the edge of an open game menu.
+- **Typing in Game Menus:** What you typed in one of the game's own boxes, such as a delivery box recipient, showed in FarplaneUI's chat bar too. It stays in its box now.
+- **Minimap Zoom:** Ctrl + mouse wheel over FarplaneUI's minimap zooms it again.
+- **Space After a Craft:** With the craft's result still up, Space opens FarplaneUI's chat line. It opened the game's own chat bar before.
 - **Menu Words in One Piece:** With sharp text on, some labels in the game's menus came apart: "Hi g h", "Auto  - Disconnect", "Mouse  / Camera". They're whole words now.
+- **Delivery Box Buttons:** With sharp text on, "Drop" and "Return" stood left of their buttons. Each label is on its own button now.
 - **Menu Titles:** With the plain line frame, the line ran through a menu's title ("Commands", "Config"). It stops on either side of the title now.
+
+### Misc
+- If you use the zip, download this version and copy it over yours by hand.
 
 ## 1.0.3
 
