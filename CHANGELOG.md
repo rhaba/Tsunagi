@@ -11,6 +11,9 @@ Tsunagi updates itself from this version on.
 ### New
 - **Updates by Themselves:** When you open Tsunagi, it downloads and installs a newer version, and keeps your settings. SKIP lets you play first. It only installs versions signed with Tsunagi's own key. This works where the installer put Tsunagi; if you use the zip, keep updating by hand.
 
+### Fixed
+- **Ambient Light Keeps Your Setting:** An Ashita boot script can hold `/ambient 255 255 255`. Brought over to Tsunagi, it set Ambient Light Strength to 100% at every login, over the one you had saved. It's now left alone.
+
 ### Misc
 - Install this version yourself, one last time: 1.0.0 and 1.0.1 can't update themselves.
 

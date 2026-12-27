@@ -8,7 +8,8 @@
 @rem (src\core\lua_x509.cpp), the same way; then how an addon's require finds
 @rem modules (the package.path code in src\core\lua_api.cpp, run against a made-up folder); then addons' settings
 @rem (vana.settings and vana.json, src\core\lua\settings.lua with src\core\lua\vana.lua, in build\obj\luatest\settings_test);
-@rem then vana.gamedata over the data in addons\vanacore\libs\gamedata, as CatsEyeXI and as retail; then Lua 5.1 chunks for
+@rem then vana.gamedata over the data in addons\vanacore\libs\gamedata, as CatsEyeXI and as retail; then /ambient
+@rem (addons\vanacore\vana\zonelight.lua): a strength is saved, Ashita's colour never; then Lua 5.1 chunks for
 @rem Windower addons (src\core\lua\compat\lua51.lua): lua51_test.lua's program, compiled by Windower's own Lua
 @rem (plugins\LuaCore.dll of the Windower folder VANACORE_WINDOWER names; skipped without one) and run through lua51.lua,
 @rem plain and stripped, must print what Windower's Lua prints from the source, line for line; and the same for 5.1's `arg`
@@ -69,6 +70,8 @@ powershell -NoProfile -Command "$pem = Get-ChildItem Cert:\LocalMachine\Root | F
 "%OUT%\luarun.exe" "%HERE%settings_test.lua" "%ROOT%src\core\lua\vana.lua" "%ROOT%src\core\lua\settings.lua" "%OUT%\settings_test"
 
 "%OUT%\luarun.exe" "%HERE%gamedata_test.lua" "%ROOT%src\core\lua\vana.lua" "%ROOT%addons\vanacore\libs\gamedata"
+"%OUT%\luarun.exe" "%HERE%ambient_test.lua" "%ROOT%addons\vanacore\vana\zonelight.lua"
+if errorlevel 1 exit /b 1
 
 if not defined VANACORE_WINDOWER (
     echo lua51: skipped, no VANACORE_WINDOWER ^(the Windower folder, for its LuaCore.dll^)

@@ -223,6 +223,11 @@ void ashita_line(const std::string& line, const Found& f, Found& out)
         ++out.loads;
         return;
     }
+    // Ashita's /ambient <r> <g> <b>, a colour: Tsunagi's own /ambient takes a strength, and its setting is saved
+    if (command == "/ambient" && parts.size() >= 4) {
+        out.lines.push_back("# " + line + "   (Ashita's ambient colour: set Ambient Light Strength in /vana > Graphics > Lighting)");
+        return;
+    }
     // Ashita's /input <command> (the command straight to the game) as the command itself, alone or as a bind's: VanaCore
     // has no /input
     if (command == "/input" && parts.size() >= 2) {
