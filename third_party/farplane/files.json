@@ -1,13 +1,13 @@
 {
-  "tag": "farplane-10",
+  "tag": "farplane-11",
   "files": [
     {
-      "name": "FarplaneUI-3.38-60875ca.zip",
-      "sha256": "3bd45cff81fd8b61f89c7c4ea26c4f3689b8861f058bc3067efdfcc83a67f371"
+      "name": "FarplaneUI-3.38-a3de527.zip",
+      "sha256": "27d80dbfa9563f0038b0b6b6ff75f6d1d0d4aa180530ff7785916183564a8136"
     },
     {
-      "name": "farplane-menus-3.16.12-c018ef7.zip",
-      "sha256": "6d762d1217b21a0cbc0aebdf582f23852debc3cec9a6847fdd4693a4a7679b1a"
+      "name": "farplane-menus-3.16.12-555ca6c.zip",
+      "sha256": "4669679f7426e8a83f322ab4eda44b0f606659b06912f830014a66fc99369f91"
     }
   ]
 }
