@@ -13,7 +13,8 @@ A setting added to Lighting goes in KEYS too. A key a zone hasn't saved (added s
 
 /ambient (a key bind's too): Ambient Light Strength off, or back on at the level it had (as Graphics > Toggles' Ambient light
 chip: [vana] layers.value.graphics.effects.ambient_force, 0.5 when it had none); /ambient on, off, or a level (0 to 1, or a
-percent: /ambient 50). Switched off in Client > Commands ([commands] ambient=0) for an addon of yours with an /ambient.
+percent: /ambient 50). Ashita's /ambient <r> <g> <b>, a colour an Ashita boot script can set at every login (/ambient 255 255 255),
+is taken and changes nothing: read as a level, it put the player's own at 100% each time they logged in. Switched off in Client > Commands ([commands] ambient=0) for an addon of yours with an /ambient.
 
 Loaded by vana.lua with `local M = ...`.
 ]]
@@ -211,6 +212,10 @@ vana.events.on('command', function (e)
     local value = (vana.config.get('commands', 'ambient') or ''):gsub('%s', ''):lower()
     if value == '0' or value == 'off' or value == 'false' then -- (as vana.lua's OWN_COMMANDS)
         return false
+    end
+    if e.command:match('^/+%S+%s+%d+%s+%d+%s+%d+') then -- Ashita's, with a colour: not a level
+        vana.log('/ambient with a colour (Ashita\'s) left alone: Ambient Light Strength stays as it is saved')
+        return true
     end
     arg = arg:lower():gsub('%%$', '')
     local number = tonumber(arg)
