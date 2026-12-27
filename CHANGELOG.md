@@ -4,6 +4,11 @@ Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's o
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.5
+
+### New
+- **Fresh Addons for Each Character:** When you log out to change characters, your addons and the plugins in your startup list unload, and the list loads again as the next character logs in. Changing zones does nothing. To keep them loaded, turn off "Reload addons when you change characters" in `/vana` > Game Options > Settings.
+
 ## 1.0.4
 
 The game's own menus, in FarplaneUI's themes. If the installer put Tsunagi 1.0.2 or 1.0.3 on your PC, this version installs itself when you open it.

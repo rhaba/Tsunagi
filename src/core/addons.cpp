@@ -64,6 +64,7 @@
 #include "stats.hpp"
 #include "plugins.hpp"
 #include "raise.hpp"
+#include "relog.hpp"
 #include "resource.hpp"
 #include "screenshot.hpp"
 #include "shellopen.hpp"
@@ -1746,6 +1747,8 @@ void run_script_string(const std::string& text, const std::vector<std::string>& 
     run_lines(lines, queued);
 }
 
+#include "addon_relog.h" // relog_frame: addons unloaded at a logout, boot.txt again at the next login
+
 // //keybinds apply: scripts\keybinds.txt, the binds the keybinds window saved (its changes to what boot.txt and the addons
 // bound), run without a word in the chat log. Queued after boot.txt's lines at every start.
 void apply_saved_binds()
@@ -3236,6 +3239,7 @@ void on_frame()
             queue_after("//keybinds apply");
         }
     }
+    relog_frame(); // a logout and the next login ([addons] reload.login)
     if (g_boot_pending && GetTickCount64() >= g_next_login_check) {
         g_next_login_check = GetTickCount64() + 250;
         const std::string character = game::local_player_name();
