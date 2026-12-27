@@ -4,6 +4,16 @@ Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's o
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.2
+
+Tsunagi updates itself from this version on.
+
+### New
+- **Updates by Themselves:** When you open Tsunagi, it downloads and installs a newer version, and keeps your settings. SKIP lets you play first. It only installs versions signed with Tsunagi's own key. This works where the installer put Tsunagi; if you use the zip, keep updating by hand.
+
+### Misc
+- Install this version yourself, one last time: 1.0.0 and 1.0.1 can't update themselves.
+
 ## 1.0.1
 
 Fixes for the themed game menus and FarplaneUI's Items window.

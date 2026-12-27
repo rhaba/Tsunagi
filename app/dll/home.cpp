@@ -560,6 +560,10 @@ void Home::press(int hit)
         DestroyWindow(window_);
         return;
     }
+    if (hit == kUpdateSkip) {
+        update_->skip = true;
+        return;
+    }
     if (hit == kPlay && !current().signin.empty()) { // (a website sign-in: the login got on a thread; pressed again, stopped)
         if (signing_in())
             signin_->stop = true;
