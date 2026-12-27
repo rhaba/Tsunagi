@@ -21,6 +21,9 @@ namespace {
 constexpr wchar_t kLatest[] = L"https://api.github.com/repos/" VCAPP_GITHUB_REPO L"/releases/latest";
 constexpr wchar_t kTag[] = L"https://api.github.com/repos/" VCAPP_GITHUB_REPO L"/releases/tags/v"; // + the version picked
 constexpr std::size_t kMostJson = 4u << 20, kMostManifest = 1024, kMostSetup = 512u << 20;
+constexpr int kTries = 3; // at the installer's download
+constexpr ULONGLONG kCrawlTime = 10 * 1000; // ms in which less than kCrawl came (50 KB a second): that connection is let go
+constexpr std::size_t kCrawl = 512u << 10;
 constexpr DWORD kMostInstall = 5 * 60 * 1000; // ms the installer has
 
 // "0.9.11" (a leading v allowed) into its three numbers; false when it isn't one
@@ -245,6 +248,42 @@ bool vanacore_in_use(const std::wstring& dir)
 
 namespace update {
 
+namespace {
+
+// The installer into `data`, on a new connection when one drops or crawls: GitHub's now and then slows to almost nothing
+// while the next one has it all in seconds. The last try takes whatever speed there is, for a line that's only slow.
+bool download(const Job& job, const std::wstring& url, std::size_t size, std::string& data)
+{
+    for (int tries = 1; tries <= kTries && job.going(); ++tries) {
+        if (tries > 1)
+            log_line(job.dir, L"the installer's download stopped or crawled: try " + std::to_wstring(tries) + L" of " + std::to_wstring(kTries));
+        job.progress(0);
+        int shown = -1;
+        ULONGLONG since = job.clock();
+        std::size_t from = 0;
+        const auto going = [&](std::size_t done, std::size_t total) {
+            const int percent = total > 0 ? static_cast<int>(static_cast<std::uint64_t>(done) * 100 / total) : 0;
+            if (percent != shown) {
+                shown = percent;
+                job.progress(static_cast<float>(percent) / 100.0f);
+            }
+            const ULONGLONG now = job.clock();
+            if (now - since >= kCrawlTime) {
+                if (tries < kTries && done - from < kCrawl && done < total)
+                    return false;
+                since = now;
+                from = done;
+            }
+            return job.going();
+        };
+        if (job.get(url, L"application/octet-stream", size, data, going))
+            return true;
+    }
+    return false;
+}
+
+} // namespace
+
 void run(const Job& job)
 {
     using Stage = Home::Update::Stage;
@@ -281,16 +320,7 @@ void run(const Job& job)
     job.progress(0);
     set(Stage::kDownloading, {}, version);
     std::string data;
-    int shown = -1;
-    const bool got = job.get(url, L"application/octet-stream", static_cast<std::size_t>(manifest.size), data, [&](std::size_t done, std::size_t total) {
-        const int percent = total > 0 ? static_cast<int>(static_cast<std::uint64_t>(done) * 100 / total) : 0;
-        if (percent != shown) {
-            shown = percent;
-            job.progress(static_cast<float>(percent) / 100.0f);
-        }
-        return job.going();
-    });
-    if (!got)
+    if (!download(job, url, static_cast<std::size_t>(manifest.size), data))
         return job.going() ? set(Stage::kFailed, L"Couldn't download " + name) : set(Stage::kNone, name + L" is out: skipped for now");
     set(Stage::kInstalling); // (checked and saved first: the marquee for that too, not a bar short of full)
     if (!matches(data, manifest))
