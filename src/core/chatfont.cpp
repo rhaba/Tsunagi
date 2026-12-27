@@ -513,6 +513,8 @@ constexpr LabelSprite kLabelSprites[] = {
     {'r', 98, 80, 7, 9, 78},   {'s', 106, 80, 9, 9, 78},  {'t', 0, 92, 6, 10, 91},   {'u', 7, 93, 9, 9, 91},
     {'v', 17, 93, 9, 9, 91},   {'w', 27, 93, 9, 9, 91},   {'x', 39, 93, 9, 9, 91},   {'y', 50, 93, 9, 12, 91},
     {'z', 60, 93, 8, 9, 91},
+    // the smaller cuts of three of them the menus' labels have ("Auto-Disconnect", "Mouse/Camera", "Commands, Cursor, etc.")
+    {'-', 11, 17, 8, 4, 13},   {'/', 30, 16, 9, 8, 13},   {',', 2, 17, 5, 7, 13},
 };
 // The name plates' big letters, on the same sheet below the labels' (rows 24 apart from v 131), 19 texels to a capital where
 // the labels' are 9, each standing 21 below its row's top: the Status window's numbers and words, the clock, the name and

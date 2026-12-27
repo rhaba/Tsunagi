@@ -4,6 +4,22 @@ Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's o
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.4
+
+The game's own menus, in FarplaneUI's themes.
+
+### New
+- **The Game's Own Menus, Themed:** The game's menus can wear FarplaneUI's theme and keep their own order, places, keys and cursor. `/cmenu off` uses them, `/cmenu on` uses the new panels, and `/cmenu look off` takes the theme off.
+
+### Changed
+- **Default Menus:** A new character starts on the game's own menus with the theme. A character you've already played keeps the menus it has.
+- **Menu Size:** A new server's menus are laid out at 1920x1080 on a larger screen, so they're easier to read. On a screen that isn't 16:9 they're 1080 high in its own shape. Servers you already have keep theirs: it's UI resolution in Config, or `/vana` > Graphics > Display.
+
+### Fixed
+- **Side Buttons:** FarplaneUI's side buttons no longer cover the edge of an open game menu.
+- **Menu Words in One Piece:** With sharp text on, some labels in the game's menus came apart: "Hi g h", "Auto  - Disconnect", "Mouse  / Camera". They're whole words now.
+- **Menu Titles:** With the plain line frame, the line ran through a menu's title ("Commands", "Config"). It stops on either side of the title now.
+
 ## 1.0.3
 
 A Skill-up Finder, and two fixes for the themed menus. If the installer put Tsunagi 1.0.2 on your PC, this version installs itself when you open it.

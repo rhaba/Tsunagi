@@ -262,6 +262,7 @@ void d3d8_set_window_image_look(int fit, int chat, int input);
 void d3d8_set_chat_rects(const float* rects, unsigned count);
 void d3d8_set_input_rect(const float* rect);
 void d3d8_set_border_solid(int all, int chat, int input);
+void d3d8_set_title_gap(float left, float right, float top);
 void d3d8_set_window_corners(int shape, float size);
 int d3d8_window_corners(float* size);
 void d3d8_clip_to_corners(const float* rect);

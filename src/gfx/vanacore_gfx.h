@@ -634,6 +634,9 @@ void vanacore_gfx_set_input_look(float alpha, float border_alpha, int tint_on, u
 /* The windows' frames drawn as a solid line along their edges in their frame colour (the frame texture left out): every
  * window's, the chat windows', the chat line's. */
 void vanacore_gfx_set_border_solid(int all, int chat, int input);
+/* While a window is drawn: its solid frame's line along `top` left out from `left` to `right` (the interface's pixels), where
+ * its title stands. Left not under right: whole again. */
+void vanacore_gfx_set_title_gap(float left, float right, float top);
 /* The windows' corners (on those with a solid frame or none): `shape` 0 square (the game's), 1 cut across, 2 rounded;
  * `size` how far from each corner, in the interface's pixels (1 to 32). */
 void vanacore_gfx_set_window_corners(int shape, float size);

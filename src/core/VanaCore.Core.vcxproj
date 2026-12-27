@@ -143,6 +143,7 @@ exit /b 0</Command>
     <ClCompile Include="macrobar.cpp" />
     <ClCompile Include="macrotext.cpp" />
     <ClCompile Include="labeltext.cpp" />
+    <ClCompile Include="titlegap.cpp" />
     <ClCompile Include="listtext.cpp" />
     <ClCompile Include="netstat.cpp" />
     <ClCompile Include="discord.cpp" />
@@ -536,6 +537,7 @@ exit /b 0</Command>
     <ClInclude Include="macrobar.hpp" />
     <ClInclude Include="macrotext.hpp" />
     <ClInclude Include="labeltext.hpp" />
+    <ClInclude Include="titlegap.hpp" />
     <ClInclude Include="listtext.hpp" />
     <ClInclude Include="netstat.hpp" />
     <ClInclude Include="discord.hpp" />

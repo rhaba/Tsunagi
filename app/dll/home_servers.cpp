@@ -885,6 +885,19 @@ bool Home::form_ready() const
     return !trimmed(form_.name).empty() && !trimmed(form_.host).empty() && (!form_.own || exists(form_.folder + L"\\FFXiMain.dll"));
 }
 
+// What a new server's settings lay the game's menus out at: 1920x1080 on a larger 16:9 screen (their letters are small at its
+// full size), and 1080 high in the screen's own shape on another. Empty: the screen isn't larger, and the menus are its size
+static std::wstring menus_size()
+{
+    MONITORINFO mi{sizeof mi};
+    if (!GetMonitorInfoW(MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY), &mi)) // (the main one: the game starts there)
+        return L"";
+    const int w = mi.rcMonitor.right - mi.rcMonitor.left, h = mi.rcMonitor.bottom - mi.rcMonitor.top;
+    if (h <= 1080 || w < h)
+        return L"";
+    return std::to_wstring((w * 1080 / h + 1) / 2 * 2) + L"x1080";
+}
+
 // The form shut: saved (a new server's folder, settings and icon made, what an install brought copied over, and it's picked:
 // its Accounts tab, the form for its first account open), or left as it was
 void Home::close_form(bool save)
@@ -926,6 +939,10 @@ void Home::close_form(bool save)
             if (const directory::Listing* l = directory::find(s.host); l != nullptr && !l->renderer.empty() &&
                 GetPrivateProfileStringW(L"graphics", L"renderer", L"", renderer, 16, ini.c_str()) == 0)
                 set_in(ini, L"graphics", L"renderer", &l->renderer);
+            wchar_t menus[32];
+            if (const std::wstring size = menus_size(); !size.empty() &&
+                GetPrivateProfileStringW(L"ffxi", L"resolution.ui", L"", menus, 32, ini.c_str()) == 0)
+                set_in(ini, L"ffxi", L"resolution.ui", &size);
             // the names over heads left to FarplaneUI, which ships in the package and draws them only while VanaCore hasn't hooked
             // them (nameplates.cpp: wants_name_call), but for what the player has set
             if (exists(dir_ + L"\\plugins\\vanacore\\FarplaneUI.dll")) {

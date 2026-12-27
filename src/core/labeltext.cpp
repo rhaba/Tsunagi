@@ -97,7 +97,7 @@ struct Frame {
     short rect[4];
     bool button;  // bars in it: its labels are its window's buttons' (buttons)
     int buttons;  // its window's buttons' area (Now's)
-    bool squeeze; // its squeezed labels are taken too (the main menu's with mainmenu.font.fixed, the Action Menu's)
+    bool squeeze; // its squeezed labels are taken too (the main menu's with mainmenu.font.fixed, the Action Menu's, a Config window's)
     float scale[3]; // its window's scale and the point it's about (Now's)
     Letter letters[kLettersMost];
     int count;
@@ -259,7 +259,7 @@ bool word_starts(char a, char b, int gap, int usual, bool squeezed)
 {
     if (gap >= (squeezed ? kSqueezedSpace : kSpace) || (small_letter(a) && capital(b)))
         return true;
-    return gap >= (squeezed ? 1 : kSqueezedSpace) && gap >= usual + kWiderSpace && a != '(' && b != ')';
+    return gap >= (squeezed ? 1 : kSqueezedSpace) && gap >= usual + kWiderSpace && a != '(' && a != '-' && b != ')';
 }
 
 // `label`'s words told apart, once all its letters are in it: a space put before each
@@ -287,9 +287,37 @@ void space_words(Label& label)
     }
 }
 
-// The frame's letters put together into labels: each pass's (the letters', then the shadow copies'), line by line, left to right
-void group(Frame& f)
+// Label `b` stands a unit above or below `a`'s line and beside it: the game puts some letters so ("High"'s g, "Auto-Disconnect"'s
+// dash, "Macro Palette Size"'s last word), and they're of the same text
+bool off_line(const Label& a, const Label& b)
 {
+    const int gap = std::max(a.left, b.left) - std::min(a.right, b.right);
+    return a.shadow == b.shadow && a.tint == b.tint && std::abs(a.base - b.base) == 1 && gap >= -kOverlap && gap <= kJoin;
+}
+
+// The letters of each label that stands so put on the line of the longest label beside it. Whether any was
+bool straighten(Frame& f)
+{
+    short to[kLabelsMost];
+    bool any = false;
+    for (int i = 0; i < f.label_count; ++i) {
+        const Label& label = f.labels[i];
+        int most = label.n;
+        to[i] = label.base;
+        for (int j = 0; j < f.label_count; ++j)
+            if (f.labels[j].n > most && off_line(f.labels[j], label))
+                most = f.labels[j].n, to[i] = f.labels[j].base, any = true;
+    }
+    for (int i = 0; any && i < f.count; ++i)
+        if (f.letters[i].label >= 0)
+            f.letters[i].base = to[f.letters[i].label];
+    return any;
+}
+
+// The frame's letters put together into labels: each pass's (the letters', then the shadow copies'), line by line, left to right
+void group_lines(Frame& f)
+{
+    f.label_count = 0;
     static short order[kLettersMost];
     for (int i = 0; i < f.count; ++i)
         order[i] = static_cast<short>(i);
@@ -312,6 +340,13 @@ void group(Frame& f)
         l.label = static_cast<short>(current);
         last = &l;
     }
+}
+
+void group(Frame& f)
+{
+    group_lines(f);
+    if (straighten(f))
+        group_lines(f);
     for (int i = 0; i < f.label_count; ++i)
         space_words(f.labels[i]);
 }
@@ -583,7 +618,7 @@ Shape::Shape(const void* shape) : pushed_(false)
     pushed_ = true;
     f.window = g_now.window, f.button = false, f.count = 0, f.label_count = 0, f.next = 0;
     f.buttons = g_now.buttons;
-    f.squeeze = f.buttons == VANA_FONT_ACTIONMENU || (f.buttons == VANA_FONT_MAINMENU && chatfont::label_fixed());
+    f.squeeze = f.buttons != VANA_FONT_MAINMENU || chatfont::label_fixed();
     std::memcpy(f.scale, g_now.scale, sizeof f.scale);
     std::memcpy(f.rect, g_now.rect, sizeof f.rect);
     if (!collect(f, static_cast<const char*>(shape))) {

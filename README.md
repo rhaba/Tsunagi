@@ -49,7 +49,8 @@ profile you picked, and the game's own targeting distance always applies.
 
 - **[FarplaneUI](https://github.com/rhaba/farplaneui)**, Spongeh's interface.
 - **The game's menus in FarplaneUI's themes**, a changed copy of [ChadcoreMenu](https://github.com/ChadBrowick/Chadcore-Menus)
-  by ChadBrowick, based on [YunaUI](https://github.com/YunasXI/yunaui) by Yunas.
+  by ChadBrowick, based on [YunaUI](https://github.com/YunasXI/yunaui) by Yunas. New characters start on the game's own menus
+  in the theme's colours; `/cmenu on` gives the new panels.
 - **[BeastVoice](https://github.com/OpMoonRise2/BeastVoice)** by MoonRise: optional monster voices, off until you turn it on.
   Its sound pack is a separate download, and goes in `addons\ashita\beastvoice\sounds`.
 - **A Get ZoneMusic button** on the launcher's Addons tab. [ZoneMusic](https://github.com/OpMoonRise2/ZoneMusic-), also by
