@@ -27,6 +27,7 @@ struct Job {
     std::function<void(Home::Update::Stage stage, const std::wstring& note, const std::wstring& version)> stage;
     std::function<void(float share)> progress; // the download's
     std::function<bool()> going;               // false: stop the download
+    std::function<ULONGLONG()> clock = [] { return GetTickCount64(); }; // ms, for a download that crawls (the test has its own)
     const char* key = kPublicKey;
 };
 

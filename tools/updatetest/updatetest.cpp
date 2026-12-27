@@ -102,6 +102,7 @@ struct Result {
     std::vector<Stage> stages;
     std::wstring note;
     bool setup_asked = false; // the installer's download begun
+    int tries = 0;            // how many times
     Stage last() const { return stages.empty() ? Stage::kNone : stages.back(); }
 };
 
@@ -109,6 +110,8 @@ struct Release {
     std::string tag = "v1.0.2", text, setup;
     bool has_text = true, drops = false; // (drops: the connection goes partway through the installer)
     bool stop = false;                   // SKIP pressed
+    int bad_tries = 0;                   // the first tries at the installer that drop
+    int slow_tries = 0;                  // the first tries that crawl: an eighth of it every 11 s
 };
 
 const std::wstring kLatest = L"https://api.github.com/repos/rhaba/Tsunagi/releases/latest";
@@ -129,7 +132,9 @@ Result go(const Release& r, const Key& key, const std::wstring& installed = L"1.
         json += ",{\"browser_download_url\":\"" + at + "TsunagiUpdate.txt\"}";
     json += "]}";
     Result out;
+    ULONGLONG clock = 1000;
     update::Job job{folder, installed, picked, false};
+    job.clock = [&] { return clock; };
     job.key = key.half.c_str();
     job.get = [&](const std::wstring& url, const wchar_t*, std::size_t most, std::string& body, const update::Going& going) {
         const bool release = url == (picked.empty() ? kLatest : L"https://api.github.com/repos/rhaba/Tsunagi/releases/tags/v" + picked);
@@ -138,6 +143,15 @@ Result go(const Release& r, const Key& key, const std::wstring& installed = L"1.
             return false;
         body = release ? json : setup ? r.setup : r.text;
         out.setup_asked = out.setup_asked || setup;
+        out.tries += setup ? 1 : 0;
+        if (setup && out.tries <= r.slow_tries)
+            for (std::size_t i = 1; i < 8; ++i) {
+                clock += 11000;
+                if (!going(body.size() * i / 8, body.size()))
+                    return false;
+            }
+        if (setup && out.tries <= r.bad_tries)
+            return false;
         if (body.size() > most || (setup && going && !going(body.size() / 2, body.size())))
             return false;
         return !(setup && r.drops) && (!going || going(body.size(), body.size()));
@@ -269,8 +283,20 @@ void updates(const Key& key, const std::string& self)
     bad = good, bad.drops = true;
     r = go(bad, key);
     check(r.last() == Stage::kFailed && untouched(), "the connection dropped: nothing changed");
+    check(r.tries == 3, "after three tries");
+    bad = good, bad.bad_tries = 2;
+    r = go(bad, key);
+    check(r.last() == Stage::kDone && r.tries == 3, "two tries dropped: the third installs");
+    bad = good, bad.slow_tries = 1;
+    r = go(bad, key);
+    check(r.last() == Stage::kDone && r.tries == 2, "a download that crawls is let go, and the next one installs");
+    bad = good, bad.slow_tries = 3;
+    r = go(bad, key);
+    check(r.last() == Stage::kDone && r.tries == 3, "a line that's only slow still gets it, on the last try");
+    check(go(good, key).tries == 1, "a good one is asked for once");
     bad = good, bad.stop = true;
     r = go(bad, key);
+    check(r.tries == 0, "SKIP isn't tried again");
     check(r.last() == Stage::kNone && r.note.find(L"skipped") != std::wstring::npos && untouched(), "SKIP: nothing changed");
     const std::string fails = self + "FAIL5";
     r = go({"v1.0.2", manifest(key, "1.0.2", fails), fails}, key);
