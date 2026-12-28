@@ -291,6 +291,51 @@ void placed(const void* shape, std::uint32_t& x, std::uint32_t& y, bool centred)
     x = static_cast<std::uint32_t>(at_x), y = static_cast<std::uint32_t>(at_y);
 }
 
+// A shape's number while it's drawn, if it holds a label of two letters or more and no bars (0 otherwise): the delivery box's
+// Take, Drop and Return are pictures of keys with a label each, 4 and 5 units apart, and True Font laid them as one line
+// (reported 2026-12-27). Of letters alone: the game draws its big letters a shape each, and those stay one word.
+std::uint32_t label_part(const char* shape)
+{
+    static std::uint32_t number = 0;
+    int letters = 0;
+    __try {
+        const int count = *reinterpret_cast<const int*>(shape + kShapeCount);
+        const char* node = *reinterpret_cast<char* const*>(shape + kShapeList);
+        for (int i = 0; node != nullptr && i < count && i < kQuadsAtMost && letters < 2; ++i, node = *reinterpret_cast<char* const*>(node)) {
+            const char* quad = *reinterpret_cast<char* const*>(node + kNodeQuad);
+            if (quad != nullptr && starts(quad, kFont, sizeof kFont - 1) && static_cast<std::uint8_t>(quad[kBlendA]) != kTakeAway)
+                ++letters;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0;
+    }
+    if (letters < 2)
+        return 0;
+    number = number == UINT32_MAX ? 1 : number + 1;
+    return number;
+}
+
+// Around a shape's draw: its label's number told to True Font (label_part)
+class Part {
+public:
+    explicit Part(const void* shape)
+        : told_(!g_now.button && chatfont::labels_on() ? label_part(static_cast<const char*>(shape)) : 0)
+    {
+        if (told_ != 0)
+            vanacore_gfx_label_part(told_);
+    }
+    ~Part()
+    {
+        if (told_ != 0)
+            vanacore_gfx_label_part(0);
+    }
+    Part(const Part&) = delete;
+    Part& operator=(const Part&) = delete;
+
+private:
+    std::uint32_t told_;
+};
+
 void __fastcall shape_hook(void* shape, void* edx, ShapeArgs args)
 {
     const Drawing outer = g_now;
@@ -300,6 +345,7 @@ void __fastcall shape_hook(void* shape, void* edx, ShapeArgs args)
                              std::bit_cast<float>(args.at[3]), args.at[kArgColour]); // a macro bar key's label: VanaCore's text
     const labeltext::Shape whole(shape); // a Config or main menu window's labels: read, to be drawn whole (labeltext.cpp)
     const sliders::Shape gauges(shape);  // ... and its sliders' parts found, to be drawn flat (sliders.cpp)
+    const Part part(shape);
     if (g_now.button)
         vanacore_gfx_button_drawing(1);
     jplabels::shape_begin(shape); // (a game in Japanese: its labels' parts put together)
@@ -322,6 +368,7 @@ void __fastcall plain_hook(void* shape, void* edx, PlainArgs args)
     const macrotext::Key key(shape, static_cast<int>(args.at[0]), static_cast<int>(args.at[1]), 1.0f, 1.0f, args.at[kPlainColour]);
     const labeltext::Shape whole(shape);
     const sliders::Shape gauges(shape);
+    const Part part(shape);
     if (g_now.button)
         vanacore_gfx_button_drawing(1);
     jplabels::shape_begin(shape);
