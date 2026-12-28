@@ -12,6 +12,7 @@ What's new in each release. A release's notes on GitHub are its section here, he
 ### Fixed
 - **Updates That Hang While Downloading:** An update's download that stops or slows to a crawl starts again on a new connection, up to three times, instead of leaving you at a bar that doesn't move.
 - **Labels on the Delivery Box's Buttons:** Take, Drop and Return each sit in the middle of their own button when you collect an item.
+- **NM Respawn Timers:** A timer goes 30 seconds after the respawn instead of staying for 10 minutes. It shows only the NM's name; point at it to see the placeholder.
 
 ## 1.0.4
 
