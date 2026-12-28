@@ -85,6 +85,7 @@ typedef struct CfGlyph
                          * clock at about half their size, are 19 to the labels' 9) */
     float room;         /* a button's label's letter: where its button's room for the label ends, the interface's pixels
                          * (d3d8_button_room, cf_label_fit); 0 none */
+    uint32_t part;      /* a trade window's label's letter: its shape's number (d3d8_label_part, cf_part_centre); 0 none */
 } CfGlyph;
 
 static struct
@@ -94,6 +95,7 @@ static struct
     int lists;               /* ... its font sheet text Menu Lists' (VANA_TEXT_LISTS: cf_area), its labels still the area's */
     int button;              /* a menu button's shape is being drawn, nested (d3d8_button_drawing): its labels' letters the buttons' */
     float room;              /* ... where its room for its label ends, the interface's pixels (d3d8_button_room); 0 not told */
+    uint32_t part;           /* a shape with a label of its own being drawn, no button by its pictures: its number (d3d8_label_part) */
     int clock;               /* the clock is being drawn, nested (d3d8_clock_drawing): its letters the clock's */
     int game;                /* letters no label's are being drawn, nested (d3d8_game_letters): no sprite taken for one (cf_label) */
     int rolling;             /* a scrolling line's letters are being drawn, nested (d3d8_text_rolling): each laid where the game's is (CfGlyph.rolled) */
@@ -231,6 +233,8 @@ void d3d8_chat_drawing(int on) { g_chat_drawing = on ? g_chat_drawing + 1 : g_ch
 void d3d8_button_drawing(int on) { g_cf.button = on ? g_cf.button + 1 : g_cf.button > 0 ? g_cf.button - 1 : 0; }
 
 void d3d8_button_room(float right) { g_cf.room = right; }
+
+void d3d8_label_part(uint32_t part) { g_cf.part = part; }
 
 void d3d8_clock_drawing(int on) { g_cf.clock = on ? g_cf.clock + 1 : g_cf.clock > 0 ? g_cf.clock - 1 : 0; }
 
@@ -898,6 +902,7 @@ static int chatfont_keep(const GfxDraw* d)
     g->cut = (uint8_t)(l && l->sheet == 1), g->rolled = (uint8_t)(g_cf.rolling > 0);
     g->centred = g_cf.centring, g->right = (uint8_t)(g_cf.centring ? g_cf.right : 0), g->cx = g_cf.centre_x;
     g->room = l && g_cf.button > 0 ? g_cf.room : 0.0f; /* (a button's label: made to end inside its button, cf_label_fit) */
+    g->part = l && w.which == VANA_FONT_TRADE ? g_cf.part : 0;
     for (int c = 0; c < 2; ++c) /* (the printer's cell is 16 x 16 times its size: a label's and a picture's are as they are) */
         g->gs[c] = l || w.pic || !(hi[c] - lo[c] > 1.0f) ? 1.0f : cf_snap((hi[c] - lo[c]) / 16.0f);
     const float cap = l ? lo[1] + (float)((int)l->v + (int)l->base - w.top - (int)l->cap) * scale[1] : lo[1]; /* (its row's capitals' top) */
@@ -1221,7 +1226,7 @@ static float cf_word(const CfGlyph* a, const CfGlyph* b, float at, const float m
     const CfFont* f = &g_cf.font[a->font];
     const float s = a->scale[0], gap = b->px - a->px - a->label_w;
     const float per = map[1] * cf_scale(&g_cf.runs[a->run], 0) / rt[0]; /* the screen's pixels per interface pixel */
-    if (!(per > 0.0f) || a->room != b->room)
+    if (!(per > 0.0f) || a->room != b->room || a->part != b->part)
         return b->px;
     /* (the font's advances: the screen's pixels at the picture's own size) */
     const float pen = at + f->glyphs[f->slot[a->code]].adv * s / per;
@@ -1433,7 +1438,7 @@ static void cf_onto_screen(void)
  * never laid onto the screen are lost, and the next frames' are the game's until it lays the target again */
 static void chatfont_present(void)
 {
-    g_chat_drawing = 0, g_cf.button = 0;
+    g_chat_drawing = 0, g_cf.button = 0, g_cf.part = 0;
     g_cf.chat_ago += g_cf.chat_ago < 1000;
     cf_line_frame();
     if (g_cf.target && g_cf.target != g_dev.backbuffer && ++g_cf.unlaid == 600)

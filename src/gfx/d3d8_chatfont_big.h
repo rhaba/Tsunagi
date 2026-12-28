@@ -38,11 +38,12 @@ static int cf_number_part(const uint16_t* order, uint32_t n, uint32_t m)
  * 2026-11-06); and between two of a number's a gap apart, where a comma or a space stands that the font may not draw (the gil's
  * "4,821,789" with the titles' font off: the digits were laid as one number over the game's commas); and in different buttons
  * (CfGlyph.room), however near: the delivery box's "Take", "Drop" and "Return", 4 and 5 units apart in buttons side by side,
- * were one word laid from the first, the others left of their buttons (reported 2026-12-27) */
+ * were one word laid from the first, the others left of their buttons (reported 2026-12-27). Those are icon buttons, with no
+ * room told as they have no bars: their shapes' numbers (CfGlyph.part) tell them apart */
 static int cf_apart(const CfGlyph* a, const CfGlyph* b, int na, int nb)
 {
     const float gap = b->px - a->px - a->label_w, s = a->scale[0];
-    return a->room != b->room || gap > 5.0f * s || na != nb || (na && gap > 1.5f * s);
+    return a->room != b->room || a->part != b->part || gap > 5.0f * s || na != nb || (na && gap > 1.5f * s);
 }
 
 /* Big letter order[m] (of a row's n, across; number: cf_number_part's) a number's unit: a lone letter just after a number, a
@@ -163,6 +164,35 @@ static float cf_big_after(const uint16_t* order, uint32_t n, int number, float b
     return e[order[n - 1]] + (f->glyphs[f->slot[last->code]].adv + space) * last->scale[0] / per;
 }
 
+/* Whether a row's labels (order[0..n)) are of two shapes or more (CfGlyph.part): icon buttons side by side */
+static int cf_parts(const uint16_t* order, uint32_t n)
+{
+    uint32_t first = 0;
+    for (uint32_t m = 0; m < n; ++m)
+    {
+        const uint32_t part = g_cf.kept[order[m]].part;
+        if (part && first && part != first)
+            return 1;
+        first = first ? first : part;
+    }
+    return 0;
+}
+
+/* An icon button's label (order[0..n), laid: cf_big_word) moved to the middle of the game's own, which is as wide as its
+ * button: one in a font narrower than the game's stood at its button's left edge */
+static void cf_part_centre(const uint16_t* order, uint32_t n, float* e, const float map[4], const float rt[2])
+{
+    const CfGlyph *first = &g_cf.kept[order[0]], *last = &g_cf.kept[order[n - 1]];
+    const CfFont* f = &g_cf.font[last->font];
+    const float per = map[1] * cf_scale(&g_cf.runs[last->run], 0) / rt[0]; /* the screen's pixels per interface pixel */
+    if (!(per > 0.0f) || f->slot[last->code] < 0)
+        return;
+    const float right = e[order[n - 1]] + f->glyphs[f->slot[last->code]].adv * last->scale[0] / per;
+    const float shift = (first->px + last->px + last->label_w - e[order[0]] - right) * 0.5f;
+    for (uint32_t m = 0; m < n; ++m)
+        e[order[m]] += shift;
+}
+
 /* The big letters' row from kept glyph i (a cf_big font's): the big letters and the labels' letters of its pass (op: the
  * game's shadow copies are their own) and row not laid yet, wherever they are in the kept list (the game draws each letter a
  * shape of its own: a row's needn't follow each other), across, a word at a time (cf_big_word), a number's unit with it
@@ -189,14 +219,23 @@ static void cf_big_words(uint32_t i, float* e, const float map[4], const float r
     for (uint32_t m = 0; m < n; ++m)
         number[m] = (uint8_t)cf_number_part(order, n, m);
     const float py = k[i].py;
+    const int parts = cf_parts(order, n);
     float before = -1.0e9f; /* the word before's end and a space (cf_big_after) */
     for (uint32_t from = 0, m = 1; m <= n; ++m)
         if (m == n || (cf_apart(&k[order[m - 1]], &k[order[m]], number[m - 1], number[m]) && !cf_unit(order, n, m, number)))
         {
-            if (from > 0 && k[order[from]].room != k[order[from - 1]].room) /* (another button's: from its own place) */
+            const CfGlyph *own = &k[order[from]], *last = from > 0 ? &k[order[from - 1]] : own;
+            if (own->room != last->room || own->part != last->part) /* (another button's: from its own place) */
                 before = -1.0e9f;
             const int kind = !number[from] ? 0 : number[m - 1] ? 1 : 2;
-            if (cf_big_word(order + from, m - from, big, kind, py, e, map, rt))
+            const int icon = parts && own->part && !kind && (from == 0 || own->part != last->part) &&
+                             (m == n || k[order[m]].part != own->part); /* (an icon button's whole label, one word) */
+            for (uint32_t q = from; icon && q < m; ++q) /* (its room: the game's label's, as wide as its button) */
+                g_cf.kept[order[q]].room = k[order[m - 1]].px + k[order[m - 1]].label_w;
+            const int laid = cf_big_word(order + from, m - from, big, kind, py, e, map, rt);
+            if (laid && icon)
+                cf_part_centre(order + from, m - from, e, map, rt);
+            if (laid)
                 before = cf_big_after(order + from, m - from, kind, before, e, map, rt);
             from = m;
         }

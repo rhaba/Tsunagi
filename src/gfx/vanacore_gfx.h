@@ -700,6 +700,9 @@ void vanacore_gfx_button_drawing(int on);
  * less a little; 0 none told: buttonfit.cpp): True Font's letters of a label that would run past it are drawn a little narrower,
  * then smaller, so the label ends there ("Mog Wardrobe 5" in a font wider than the game's ran out of its button) */
 void vanacore_gfx_button_room(float right);
+/* Around the game's drawing of a shape with a label of its own that is no button by its pictures (its number before, 0 after;
+ * buttons.cpp): the trade windows' labels of different numbers are different words (the delivery box's icon buttons) */
+void vanacore_gfx_label_part(uint32_t part);
 /* Around the game's drawing of the clock under the compass (1 before, 0 after; chat.cpp's hook of KaCompass::DrawTime): the
  * labels' and big letters drawn meanwhile are the clock's (VANA_FONT_CLOCK: its digits and its ":", "(" and ")" one font) */
 void vanacore_gfx_clock_drawing(int on);
