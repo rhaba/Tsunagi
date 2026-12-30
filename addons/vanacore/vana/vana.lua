@@ -2183,7 +2183,7 @@ local function draw_range(row, id, sx, cy, enabled, alpha, width, value_w)
         if st.picker ~= nil and st.picker.id == id and st.picker.row == part then
             st.picker = nil
         else
-            open_number(part, id, cy, row.label .. (value_clicked == 1 and ', lowest' or ', highest'))
+            open_number(part, id, cy, row.label .. ', ' .. (row.pins or { 'lowest', 'highest' })[value_clicked])
         end
     end
     if reset_clicked then
@@ -3072,13 +3072,14 @@ local function draw_extension(row, id, x, w, lx, right, cy, alpha)
     end
 end
 
--- a Pivot overlay: its name; in use, arrows to move it and a switch to take it out; the server's own locked on
+-- a Pivot overlay: its name; in use, arrows to move it and a switch to take it out; the server's own locked on. Its name is
+-- red while Pivot is off (row.pivot_off), as none is used then: a switched off one's fainter
 local function draw_overlay(row, id, lx, right, cy, alpha)
     local dl = imgui.GetWindowDrawList()
     if row.server then
         M.switch(id, right - S(M.SW_W), cy, true, false, alpha)
         M.icon_centred(dl, lx + S(6), cy, 'lock', P.server, 9)
-        M.text_mid(dl, lx + S(20), cy, row.label, P.server, fonts.text, BODY, alpha)
+        M.text_mid(dl, lx + S(20), cy, row.label, row.pivot_off and P.rose or P.server, fonts.text, BODY, alpha)
         if M.over(lx, cy - S(12), right - lx, S(24)) then
             M.tooltip(row.tip)
         end
@@ -3103,7 +3104,11 @@ local function draw_overlay(row, id, lx, right, cy, alpha)
         end
     end
     M.icon_centred(dl, lx + S(6), cy, 'folder', row.on and P.accent or P.faint, 9)
-    M.text_mid(dl, lx + S(20), cy, row.label, row.on and P.text or P.dim, fonts.text, BODY, alpha)
+    if row.pivot_off then
+        M.text_mid(dl, lx + S(20), cy, row.label, P.rose, fonts.text, BODY, row.on and alpha or (alpha or 1) * 0.5)
+    else
+        M.text_mid(dl, lx + S(20), cy, row.label, row.on and P.text or P.dim, fonts.text, BODY, alpha)
+    end
 end
 
 -- The banner at the top of Client > VanaCore, as the README's: banner.png (the logo and VANACORE) centred and the line
@@ -5260,13 +5265,13 @@ function M.hy.nav(x, top, w, bottom, searching)
                 vana.chat.run('/keybinds')
             end
             ny = ny + ih
-            -- the tools: Stats, Graphs, Debug and Console (/vana stats, /vana graph, /vana debug, /vana console)
+            -- the tools: Stats, Graphs, Debug and Logs (/vana stats, /vana graph, /vana debug, /vana console)
             line()
             local tools = {
                 { 'Stats', 'stats', '/vana stats', 'Where a frame goes (/vana stats)' },
                 { 'Graphs', 'chart', '/vana graph', 'FPS and more, 1 minute (/vana graph)' },
                 { 'Debug', 'bug', '/vana debug', 'DLSS crash tests, frame recording (/vana debug)' },
-                { 'Console', 'terminal', '/vana console', "Addons' and plugins' output and errors, and a command line (/console)" },
+                { 'Logs', 'terminal', '/vana console', "Addons' and plugins' output and errors, and a command line (/logs)" },
             }
             for i, tool in ipairs(tools) do
                 local hov, clicked = M.hit('##hy.tool.' .. i, x, ny, w, ih)
@@ -5479,7 +5484,7 @@ local function draw_page(x, y, w, h)
         local by, bx = y + title_h / 2, x + (st.content or w) - S(15) - S(RIGHT)
         for i = #hy_buttons, 1, -1 do
             local b = hy_buttons[i]
-            local icon = b[3] == 'refresh' and 'reload' or b[3] == 'show_chart' and 'chart' or b[3] == 'account_tree' and 'stats' or b[3] == 'eye' and 'eye' or b[3] == 'hud' and 'hud' or nil
+            local icon = b[3] == 'refresh' and 'reload' or b[3] == 'folder' and 'folder' or b[3] == 'show_chart' and 'chart' or b[3] == 'account_tree' and 'stats' or b[3] == 'eye' and 'eye' or b[3] == 'hud' and 'hud' or nil
             bx = bx - M.button_width(b[1], icon)
             local clicked = M.button('##hy.button.' .. page.id .. i, bx, by, b[1], icon, 'ghost')
             if imgui.IsItemHovered() and b[4] then
@@ -5488,7 +5493,8 @@ local function draw_page(x, y, w, h)
             if clicked then
                 if b[2] ~= nil then
                     pcall(b[2])
-                else
+                end
+                if b[2] == nil or b.rebuild then -- (b.rebuild: the page built again after what it runs, Pivot's Check)
                     M.rebuild()
                 end
             end
@@ -6158,7 +6164,7 @@ hud.NAMES = { action = 'Action Menu', actionmagic = 'Action Menu: Magic Sub-Menu
               conqbalance = 'Conquest: Balance', conqpoints = 'Conquest: Points', conqcontrol = 'Conquest: Regional Control',
               besorders = 'Besieged: Orders', besstanding = 'Besieged: Standing', colorank = 'Colonization: Rank',
               colobayld = 'Colonization: Bayld', mapcontrols = 'Map: Controls', ['equip.stats'] = 'Equipment Stats',
-              ['equip.stats.check'] = 'Check Window Stats', battletimer = 'Battle Timer', shopconfirm = 'Shop Confirm' }
+              ['equip.stats.check'] = 'Check Window Stats', battletimer = 'Battle Timer', shopconfirm = 'Shop Confirm', passinput = 'Password Box' }
 -- which side of a box snaps to the grid ([vana] hud.anchor.<id>, data.lua's Anchor rows): each its own; the windows at the
 -- right of the screen snap their right edges unless set. A box can go by another's instead (its id -> the other's): none do
 hud.ANCHOR_OF = {}
@@ -7027,7 +7033,7 @@ local function print_commands(command, unknown)
         { ' fps [<1-60>|capped|uncapped]', 'the most FPS the game draws' },
         { ' fps cutscene [<1-60>|uncapped|off]', 'the FPS in cutscenes' },
         { ' debug', 'the Debug window: DLSS crash tests, frame recording' },        { ' debug <seconds>|stop', 'record frames and find hitches (logs folder)' },
-        { ' console', 'the console, as /console (works with that switched off)' },
+        { ' console', 'the Logs window, as /logs (works with that switched off)' },
         { ' abtest <setting>=<a>,<b>', 'compare two values\' FPS' },
         { ' telemetry [on|off]', 'clocks, temperatures and power to a CSV' },
         { ' logs [on|off]', 'Tsunagi\'s log file' },

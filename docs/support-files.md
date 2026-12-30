@@ -8,6 +8,8 @@ Follow the part for how you start the game:
 - [VanaCore App](#vanacore-app): Retail, or any private server you've added to the App
 - [CatsEyeXI Launcher](#catseyexi-launcher)
 
+Or make it [in the game](#in-the-game), however you start it.
+
 ## Before you start
 
 - **Make the problem happen first, then make the zip soon after.** Some files only go in if they're from the last 3 days.
@@ -40,6 +42,14 @@ To find it again later, look in the `support` folder where the launcher is insta
 The same button is in VanaCore's settings: click the **VanaCore logo** beside the account selector on Home, and it's on the
 **Bugs & Support** tab. Use that one if you've been asked for [crash dumps](#crash-dumps).
 
+## In the game
+
+1. Type `/logs`.
+2. Click **Package Support Files**.
+3. A folder opens with `support-files.zip` selected. [Send that file](#sending-it).
+
+It has what the VanaCore App's zip has, and goes in the `support` folder where VanaCore is installed.
+
 ## Sending it
 
 Send `support-files.zip` on Discord to the person helping you, or in the support thread they pointed you to. Please say:
@@ -62,12 +72,16 @@ Each new zip replaces the last one. If you're sending more than one, send the fi
 | VanaCore's settings, with the username and password lines taken out | Yes | Yes |
 | The lists of addons and plugins that load when the game starts | Yes | Yes, Ashita's too |
 | The launcher's log, settings and lists of installed files | | Yes |
+| A week of crashes, power losses and hardware errors from Windows | Yes, unless you turn it off | No |
 | Your passwords | No | No |
 | Chat logs | No | No |
 | Crash dumps | No | Only if you tick the box |
 
 The logs can include your character names, and folder names from your PC (which may include your Windows username). If you'd
 rather not post that in public, send the zip in a direct message. It's an ordinary zip, so you can open it and look first.
+
+The list from Windows is `windows-events.txt`. It has only the game's and VanaCore's own crashes, not other programs', and not your
+Windows username. To leave it out, click the **gear** in the VanaCore App, then **SETTINGS**, and turn off **Windows events**.
 
 If you've been asked to turn on packet logging (**Addon packets**, or `packets.addons=1`), those logs are in the zip too
 and can include chat your addons sent. Send that zip in a direct message.

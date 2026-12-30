@@ -44,6 +44,7 @@
 #include "itemslot.hpp"
 #include "itemtips.hpp"
 #include "imports.hpp"
+#include "input.hpp"
 #include "itemlist.hpp"
 #include "log.hpp"
 #include "labeltext.hpp"
@@ -57,6 +58,7 @@
 #include "profilewin.hpp"
 #include "raise.hpp"
 #include "scan.hpp"
+#include "searchtext.hpp"
 #include "targetwin.hpp"
 #include "titlegap.hpp"
 #include "ui.hpp"
@@ -134,12 +136,12 @@ bool is_shutdown(const char* line)
     return _strnicmp(line, kCommand, kLength) == 0 && (line[kLength] == '\0' || line[kLength] == ' ' || line[kLength] == '\t');
 }
 
-#include "chat_raw.h" // raw_command, handled_line, expand_alias, console_line: /raw, a plugin's /raw copy, aliases, /console <command>
+#include "chat_raw.h" // to_game, raw_command, handled_line, expand_alias, console_line: /raw, a plugin's /raw copy, aliases, /console <command>
 
 int __cdecl parse_input(const char* line, int mode)
 {
     if (const char* raw = raw_command(line))
-        return g_parse(raw, mode);
+        return to_game(raw, mode);
     // An alias (/alias /dt /lac fwd dt) is put in its command's place before anything else sees the line
     std::string expanded;
     if (line != nullptr && (expand_alias(line, expanded) || console_line(line, expanded)))
@@ -177,9 +179,9 @@ int __cdecl parse_input(const char* line, int mode)
         if (blocked)
             return 0;
         if (text.modified != text.message || text.mode_modified != text.mode)
-            return g_parse(text.modified.c_str(), (mode & ~0xFF) | (text.mode_modified & 0xFF));
+            return to_game(text.modified.c_str(), (mode & ~0xFF) | (text.mode_modified & 0xFF));
     }
-    return g_parse(line, mode);
+    return to_game(line, mode);
 }
 
 // [client] chatlog=1: every line that reaches the chat log is also appended to logs\chatlog.<character>.<date>.log
@@ -1352,6 +1354,9 @@ void hold_slide(bool on)
 // shut over the frames after, and a hide that holds them shut can't show a line in them. The frame of one of those, laid
 // over the addon's window, was a dark empty box with an outline stuck above YunaUI (its support log, 2026-10-31: both logs
 // at 126 high 0.3 s after a zone-in, chat.hide=1 on).
+// A window an addon hides by its layout's name (gameui::veiled) is no more than that: it's up and drawn into nothing, so its
+// copy was a patch of the scene over the other addons' windows (the hidden main menu over VanaMaps' minimap, reported
+// 2026-12-28).
 constexpr int kMinRaised = 16;
 constexpr std::ptrdiff_t kCtrlState = 0x10;
 constexpr std::uint32_t kCtrlClosed = 0xE;
@@ -1359,7 +1364,7 @@ bool over_rect(const void* ctrl, short* rect, bool& chat)
 {
     __try {
         if (*reinterpret_cast<const std::uint32_t*>(static_cast<const char*>(ctrl) + kCtrlState) == kCtrlClosed ||
-            helpbar::idle(ctrl))
+            helpbar::idle(ctrl) || gameui::veiled(ctrl))
             return false;
         const char* object = *reinterpret_cast<const char* const*>(static_cast<const char*>(ctrl) + 0xc);
         chat = is_chat_window(object);
@@ -1455,9 +1460,11 @@ void __fastcall ctrl_draw_hook(void* ctrl, void* edx)
     const void* buff_outer = buffwin::enter_window(ctrl); // [client] buffs.scale: the status icons' square and arrow
     const char* layout = layout_of(ctrl);
     const chatfont::Area area(layout); // True Font: the text in it in its area's font (items.font, help.font, input.font)
-    const macrotext::Window macro_bar(layout); // ... the macro bar's names and keys' labels VanaCore's own text, drawn whole
+    // ... the macro bar's names and keys' labels VanaCore's own text, drawn whole (none for a palette drawn into nothing)
+    const macrotext::Window macro_bar(gameui::veiled(ctrl) ? nullptr : layout);
     const labeltext::Window whole_labels(ctrl, layout); // ... and the Config and main menu windows' labels
     const listtext::Window whole_names(ctrl, layout);   // ... and the item lists' names (windows noted as they're drawn)
+    const searchtext::Window whole_results(ctrl, layout); // ... and the search results' words
     const itemrarity::Details details(chatfont::details_window(layout) ? ctrl : nullptr); // tips.rarity: its item's colour
     // [client] window.corners: what the window draws inside its background (text, rows, item squares) kept inside its cut or
     // round corners (reported in game 2026-11-06: letters and item squares stood out past them)
@@ -1473,10 +1480,12 @@ void __fastcall ctrl_draw_hook(void* ctrl, void* edx)
     {
         const xiuiplus::HoldMask holds(ctrl); // XIUI+ asks whether a menu is open in this draw: the hold windows aren't one
         g_ctrl_draw(ctrl, edx);
+        whole_results.finish();
     }
     buffwin::leave_window(buff_outer);
     itemslot::leave_window(outer);
-    phraselist::on_draw(ctrl); // the auto-translate list: where it was drawn, to lay it over addons' drawing
+    if (!gameui::veiled(ctrl))
+        phraselist::on_draw(ctrl); // the auto-translate list: where it was drawn, to lay it over addons' drawing
     if (gameontop::any())
         raise_over(ctrl); // a game window over fancychat's chat or an addon's that asks (menus.ontop, vana.ui.game_on_top)
 }
@@ -2903,6 +2912,8 @@ bool outline_placed(int which, int ui_left, int ui_top, int ui_width, int ui_hei
         bottom = std::max(ui_top + high, std::min(bottom, ui_top + ui_height));
         box = {left, bottom - high, left + wide, bottom};
     }
+    if (which == 3) // (placed by its middle and bottom, so half of it can go past the area's sides)
+        outline::reach({ui_left - kCompassHalf, ui_top - (box.bottom - box.top), ui_left + ui_width + kCompassHalf, ui_top + ui_height});
     outline::Drag drag;
     if (!outline::draw(which == 3 ? "compass" : "menus", box, 0, drag))
         return false;
@@ -2949,11 +2960,14 @@ bool outline_clock(int ui_left, int ui_top, int ui_width, int ui_height, double*
     }
     const int wide = kClockIcon - kClockText + g_clock_text_w;
     const outline::Box box = {left, top, left + wide, top + kClockHigh};
+    // (placed by its left, middle or right, and its top, with nothing keeping the rest of it in the area)
+    const int before = g_clock_align == 2 ? wide : g_clock_align == 1 ? wide / 2 : 0;
+    outline::reach({ui_left - before, ui_top, ui_left + ui_width + wide - before, ui_top + ui_height + kClockHigh});
     outline::Drag drag;
     if (!outline::draw("clock", box, 0, drag))
         return false;
     if (drag.held) {
-        const int x = drag.left + (g_clock_align == 2 ? wide : g_clock_align == 1 ? wide / 2 : 0);
+        const int x = drag.left + before;
         g_clock_move = true;
         g_clock_px = std::max(0.0, std::min(100.0, std::round((x - ui_left) * 10000.0 / ui_width) / 100.0));
         g_clock_py = std::max(0.0, std::min(100.0, std::round((drag.top - ui_top) * 10000.0 / ui_height) / 100.0));

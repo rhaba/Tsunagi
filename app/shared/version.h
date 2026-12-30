@@ -4,8 +4,8 @@
 
 #define VCAPP_EXE_VERSION_NUM 0, 1, 1, 0
 #define VCAPP_EXE_VERSION_STR "0.1.1"
-#define VCAPP_DLL_VERSION_NUM 0, 1, 29, 0
-#define VCAPP_DLL_VERSION_STR "0.1.29"
+#define VCAPP_DLL_VERSION_NUM 0, 1, 32, 0
+#define VCAPP_DLL_VERSION_STR "0.1.32"
 
 // Where Tsunagi's releases are (.github/workflows/release.yaml), the App in them: the update checks ask it. Tsunagi's own,
 // never VanaCore's: the App installs whatever is newest there over itself.

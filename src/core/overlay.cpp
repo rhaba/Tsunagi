@@ -37,6 +37,7 @@
 #include "x87.hpp"
 #include "dxvk.hpp"
 #include "fishing.hpp"
+#include "footprints.hpp"
 #include "autologin.hpp"
 #include "titlesnow.hpp"
 #include "chatpages.hpp"
@@ -66,6 +67,7 @@
 #include "menulog.hpp"
 #include "partymenu.hpp"
 #include "d3d8.hpp"
+#include "d3d8_object.hpp"
 #include "damagetext.hpp"
 #include "discord.hpp"
 #include "entityhp.hpp"
@@ -83,6 +85,8 @@
 #include "geobubbles.hpp"
 #include "resmem.hpp"
 #include "bighead.hpp"
+#include "castweapons.hpp"
+#include "weaponglow.hpp"
 #include "createload.hpp"
 #include "freezewatch.hpp"
 #include "backdrop.hpp"
@@ -725,77 +729,9 @@ void set_logo()
     g_logo_path.clear();
 }
 
-// The label's box colour (font.background), `opacity` times as opaque, as text::fill takes it.
-std::uint32_t background_argb(double opacity)
-{
-    const auto channel = [](float value) { return static_cast<std::uint32_t>(std::lround(value < 0 ? 0 : value > 255 ? 255 : value)); };
-    return channel(g_style.background[3] * 255.0f * static_cast<float>(opacity)) << 24 | channel(g_style.background[0]) << 16 |
-           channel(g_style.background[1]) << 8 | channel(g_style.background[2]);
-}
-
 #include "overlay_label.h" // pick_label_font, label_style, set_label, draw_label: "VanaCore" and its version, top-left
 
-// The window's icons (the title bar's and Alt+Tab's, and the taskbar's) as VanaCore's, in place of the
-// game's own (PlayOnline's on retail): VanaCore.Core.dll's own icon 1, the one VanaCore.exe and the App carry.
-HICON g_big_icon = nullptr;   // what load_icons made, kept so update_title can put them back
-HICON g_small_icon = nullptr;
-
-void load_icons()
-{
-    static bool tried = false;
-    if (tried)
-        return;
-    tried = true;
-    HMODULE self = nullptr;
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                       reinterpret_cast<LPCWSTR>(&load_icons), &self);
-    // Kept for the window's life (the process's): WM_SETICON doesn't copy them
-    const auto load = [&](int size) {
-        return static_cast<HICON>(LoadImageW(self, MAKEINTRESOURCEW(1), IMAGE_ICON, size, size, LR_DEFAULTCOLOR));
-    };
-    g_big_icon = load(GetSystemMetrics(SM_CXICON));
-    g_small_icon = load(GetSystemMetrics(SM_CXSMICON));
-    if (g_big_icon == nullptr && g_small_icon == nullptr)
-        log::write(L"Overlay: couldn't load Tsunagi's icon (error %lu); the window keeps the game's", GetLastError());
-}
-
-void set_icon(HWND window)
-{
-    load_icons();
-    // Give taskbar consumers that query the window class the same fallback as WM_GETICON.
-    if (g_big_icon != nullptr && !GetClassLongPtrW(window, GCLP_HICON))
-        SetClassLongPtrW(window, GCLP_HICON, reinterpret_cast<LONG_PTR>(g_big_icon));
-    if (g_small_icon != nullptr && !GetClassLongPtrW(window, GCLP_HICONSM))
-        SetClassLongPtrW(window, GCLP_HICONSM, reinterpret_cast<LONG_PTR>(g_small_icon));
-    if (g_big_icon != nullptr)
-        SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(g_big_icon));
-    if (g_small_icon != nullptr)
-        SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(g_small_icon));
-}
-
-// The icons are on the window before it's first seen: a taskbar or window switcher reads them as it appears, and may not
-// look again until the title changes (the character's name, at login). The game registers its window's class with no icon,
-// makes the window, gives it its own small icon and shows it (FFXiMain VA 0x1001646F to 0x10016614), all before the
-// Direct3D device is made. So the class is registered with VanaCore's, and the window has them just before it's shown.
-decltype(&RegisterClassA) g_register_class = nullptr;
-decltype(&ShowWindow) g_show_window = nullptr;
-
-ATOM WINAPI register_class(const WNDCLASSA* wanted)
-{
-    load_icons();
-    if (wanted == nullptr || g_big_icon == nullptr)
-        return g_register_class(wanted);
-    WNDCLASSA changed = *wanted;
-    changed.hIcon = g_big_icon;
-    return g_register_class(&changed);
-}
-
-BOOL WINAPI show_window(HWND window, int command)
-{
-    if (command != SW_HIDE && !IsWindowVisible(window))
-        set_icon(window);
-    return g_show_window(window, command);
-}
+#include "overlay_icons.h" // load_icons, set_icon, register_class, show_window: the window's icons as VanaCore's
 
 // The window's title: g_title until a character is in the world (the player's party slot and entity agree), then that
 // character's name, set once. It stays through zoning, when the game has no player for a few seconds, and after a logout,
@@ -1082,6 +1018,8 @@ void game_features()
     gearload::on_frame(); // gear parts that don't load, logged with [logging] extra=1
     resmem::on_frame(); // the game's memory for models and textures grows when it's full
     bighead::on_frame(g_ini.c_str());
+    castweapons::on_frame(g_ini.c_str());
+    weaponglow::on_frame(g_ini.c_str()); // vana.world.glow's, and [client] weaponglow, weaponglow.party
     createload::on_frame(); // character creation's file loading: its allocator locked between its threads
     itemlist::on_frame();
     hudwin::raise_moved(); // [client] itemdetails.move: the item details drawn over every menu
@@ -1223,6 +1161,7 @@ HRESULT __stdcall present(void* device, const RECT* source, const RECT* dest, HW
     frametime::present_start();
     const HRESULT result = g_present(device, source, dest, window, dirty);
     frametime::present_end();
+    footprints::draw(); // the prints on the ground, for the frame that starts here: they're there with no character in sight too
     uiscale::after_present(); // [ffxi] resolution.ui changed: the menus made again at its size, between frames
     return result;
 }
@@ -1273,11 +1212,13 @@ void* WINAPI direct3d_create(UINT sdk_version)
     // [graphics] renderer=d3d12: VanaCore's own Direct3D 8, on Direct3D 12 (hooked below like the real one)
     texmips::install(GetModuleHandleW(L"FFXiMain.dll")); // the game's DXT mipmaps made by VanaCore, before any texture
     void* d3d = graphics::direct3d_create();
-    if (d3d == nullptr)
+    const bool windows = d3d == nullptr;
+    if (windows)
         d3d = g_direct3d_create(sdk_version);
-    if (d3d != nullptr)
-        imports::hook_vtable(d3d, slot::CreateDevice, &create_device, g_create_device);
-    return d3d;
+    if (d3d == nullptr)
+        return nullptr;
+    imports::hook_vtable(d3d, slot::CreateDevice, &create_device, g_create_device);
+    return windows ? d3d8::wrap_direct3d(d3d) : d3d;
 }
 
 void read_colour(const wchar_t* ini, const wchar_t* key, float (&colour)[4])
@@ -1401,6 +1342,8 @@ void check_settings()
     dxvk::reload(g_ini.c_str());
     texplain::reload(g_ini.c_str());
     bighead::reload(g_ini.c_str());
+    castweapons::reload(g_ini.c_str());
+    weaponglow::reload(g_ini.c_str());
     fishing::reload(g_ini.c_str());
     autologin::reload(g_ini.c_str());
     helpbar::reload(g_ini.c_str());

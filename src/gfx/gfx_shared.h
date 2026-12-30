@@ -7,6 +7,15 @@
 
 #include "gfx.h"
 
+/* The answers of the game's visibility probes (gfx.h gfx_sight), from the back end's thread to the game's: _told adds one, _take
+ * hands over up to `most` of those not taken yet, oldest first, each its ticket * 2 + 1 if anything was lit. One that finds no
+ * room is dropped. _lit: whether anything of the 16x16 32-bit pixels at p is, as the game counts them (FFXiMain 0x1006C6C0: the
+ * first byte's top bit, every second pixel of every second row). */
+#define GFX_SIGHT_N 16u
+void gfx_sight_told(uint32_t ticket, int lit);
+uint32_t gfx_sight_take(uint32_t* out, uint32_t most);
+int gfx_sight_lit(const uint8_t* p, uint32_t row);
+
 /* The sun as the shadows follow it (from XI on Anything, rubymatrix/xi-on-anything, gfx_d3d12.c): the game moves it on in
  * steps (a quarter degree each game minute, every 2.4 s), and the shadows glide from where they are to each over the next 2.5
  * seconds rather than jump their whole edge - long ones at dawn and dusk most. at: where they are now (the back end's sunw),
@@ -16,6 +25,24 @@ typedef struct GfxSunGlide
     float from[3], to[3], p;
     uint64_t was_ns; /* the last frame's time (gfx_sun_glide_on) */
 } GfxSunGlide;
+
+/* A direction v (the world's) from the sky as the game has it to where a ride's turn has it now (GfxSkyTurn, gfx.h); back 1 the other
+ * way. As it is while there's no turn */
+static inline void gfx_sky_turn(const GfxSkyTurn* t, float v[3], int back)
+{
+    const float a[3] = { v[0], v[1], v[2] }, *m = t->m;
+    for (int j = 0; t->serial && j < 3; ++j)
+        v[j] = back ? a[0] * m[3 * j] + a[1] * m[3 * j + 1] + a[2] * m[3 * j + 2] : a[0] * m[j] + a[1] * m[3 + j] + a[2] * m[6 + j];
+}
+/* The sun, `at` as the game has it: into world with the scene's turn in it, and from there into its view */
+static inline void gfx_sun_placed(const GfxScene* s, const float at[3], float world[3], float view[3])
+{
+    for (int j = 0; j < 3; ++j)
+        world[j] = at[j];
+    gfx_sky_turn(&s->sky_turn, world, 0);
+    for (int j = 0; j < 3; ++j)
+        view[j] = world[0] * s->view[j] + world[1] * s->view[4 + j] + world[2] * s->view[8 + j];
+}
 
 /* The game's sun direction w taken: the glide toward it starts from `at`. At once (now, or a turn past about 6 degrees: the
  * game's light turning over to the moon at 06:00 and 18:00, a new place) `at` jumps there, as before the glide. */

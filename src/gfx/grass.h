@@ -124,6 +124,8 @@ void grass_set_floors(const GrassFloors* floors);
  * far below p it lies (under 0: above); -1 with none within reach, or the floors not known. For VanaCore's water (d3d8_water.h),
  * which asks for the zone's floors as the grass does (graphics.cpp g_water_floors). */
 int grass_floor_near(const float p[3], float reach, float* dy);
+/* ... the nearest of the water's floors alone (terrain 8 or 9), whatever lies over it */
+int grass_floor_near_wet(const float p[3], float reach, float* dy);
 /* Whether the zone's floors have any of the footsteps' water (terrain 8 or 9) in the squares the box lo..hi (the world) reaches:
  * 1 maybe, 0 none, -1 the floors not known; *set changes each time a zone's floors are handed over, so what was worked out from
  * them can be kept until then (water_sheet) */
@@ -177,6 +179,9 @@ int grass_write_png(const wchar_t* path, const uint32_t* argb, unsigned w, unsig
 
 /* A texture the game drew with (its first level, as the game wrote it): the grass reads its colours. 0 if the hash is new. */
 void grass_texture(uint64_t hash, uint32_t d3dfmt, uint32_t w, uint32_t h, const void* mem, uint32_t pitch);
+
+/* One texel of a texture's level as the game wrote it: R, G, B. 0 outside it, or in a format that isn't read */
+int grass_texel(uint32_t d3dfmt, const void* mem, uint32_t pitch, uint32_t w, uint32_t h, uint32_t x, uint32_t y, uint8_t rgb[3]);
 
 /* What d3d8.c knows about a draw beyond the GfxDraw: where its vertices came from. */
 typedef struct GrassSrc

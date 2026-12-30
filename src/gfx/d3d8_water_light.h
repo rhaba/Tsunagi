@@ -50,10 +50,11 @@ static void water_lights(const GfxDraw* d, uint32_t up_data)
  * camera moved (a player's video, 17:53, 2026-11-22) */
 static void water_sun(GfxDraw* d, const float* V)
 {
-    float sun[3], col[4];
+    float sun[3] = { 0 }, col[4];
     const int pick = d3d8_sun_world(sun, col);
     if (!pick && !g_water_nsun)
         return;
+    d3d8_sky_turn(sun); /* (d3d8_ride_sky.h) */
     const uint32_t n = pick ? 1 : g_water_nsun;
     for (uint32_t i = 0; i < n; ++i)
     {
@@ -115,6 +116,7 @@ static void water_shade(GfxDraw* d, const float lo[3], const float hi[3], const 
     d->u.texm[5][0] = (float)g_water_set.probe; /* matrix 5's byte 0: the probe (water.probe), 0 otherwise */
     memset(d->u.texm[2], 0, 64); /* matrix 2: the mirror's and the rain's, set on the pass's draws (water_mirror_bind, rain_water_bind); none here */
     d->u.texm[5][2] = g_water_set.caustics, d->u.texm[5][3] = g_water_set.relief; /* bytes 2 and 3 */
+    memset(d->u.texm[1], 0, 64), d->u.texm[1][0] = g_water_set.debris, d->u.texm[1][1] = g_water_set.shine; /* matrix 1's bytes 0 and 1 (the rays' draws put their own there) */
     water_feet_set(d->u.texm[5], lo, hi);
     if (rect && g_water_tiles < WATER_RECTS)
     {

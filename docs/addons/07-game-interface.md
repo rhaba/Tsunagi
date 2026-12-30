@@ -73,6 +73,7 @@ of names (or `nil`); fancychat counts for `chat_log` and `chat_input`, and the X
 | `alliance_lists` | Alliance lists (both) | yes | | | |
 | `target_window` | Target window | yes | yes | | |
 | `target_arrow` | The arrow over the target | yes | | | | yes |
+| `sub_target_arrow` | The arrow `<st>` moves, over the sub target | yes | | | | yes |
 | `status_icons` | Status icons | yes | | | |
 | `macro_bar` | Macro bar (all four palettes) | yes | | | |
 | `network_window` | Network window | yes | | | |
@@ -115,7 +116,8 @@ Usually hidden together.
 
 The arrow the game draws over the targeted character's head, 20 x 32 interface units with its point at the target.
 
-- **`hide`**: not drawn. Targeting is unchanged, and the sub-target cursor (the one `<st>` moves) stays the game's.
+- **`hide`**: not drawn. Targeting is unchanged, and the sub-target's arrow (the one `<st>` moves) stays: that's
+  `sub_target_arrow`.
 - **`image`**: your own picture in its place:
 
 ```lua
@@ -132,6 +134,18 @@ vana.gameui.image('target_arrow')                               -- the game's ar
   player's own `[client] target.arrow.image`. The picture is drawn in Tsunagi's interface pass, over the game's
   windows, where the game had the arrow; a picture that can't be read is said in vanacore.log and nothing is drawn.
   The player's **Show the arrow over the target** off hides it, picture or not.
+
+### `sub_target_arrow`
+
+The arrow over the sub target while one is being chosen (`<st>`, `<stpc>`, `<stnpc>`), with or without a main target. It
+takes `hide` and `image` just as `target_arrow` does, apart from it: changing one leaves the other alone, and the player's
+own arrow settings don't touch this one. The game tints its own arrow by whether the action suits the target; your
+picture keeps the `color` you give it.
+
+```lua
+vana.gameui.image('sub_target_arrow', 'sub.png', { color = '#80C0FF' })
+vana.gameui.hide('sub_target_arrow')
+```
 
 ### `status_icons`, `macro_bar`, `network_window`
 
@@ -228,17 +242,22 @@ The first window of that name that's up, as it stands, or `nil`:
 | `focused` | It's the window the keys go to |
 | `closing` | It's closing (its last frames) |
 | `hidden` | An addon hides it (`hide(window)`) |
-| `drawn` | `lines` and `pictures` are from a draw of it: `false` the first time you ask for a window (see below) |
+| `drawn` | `lines`, `pictures` and `players` are from a draw of it: `false` the first time you ask for a window (see below) |
 | `rows` | Its buttons, a list in order of id: `{ id, text, x, y, w, h, cursor, disabled, drawn, state }` each (`rows[1]` is the lowest id, not id 1: find a row by `row.id`) |
 | `lines` | The text its last draw made, in runs: `{ text, x, y, w, h, color }` each |
 | `pictures` | The pictures its last draw made that aren't letters or button bars: `{ name, x, y, w, h, color }` each |
+| `players` | The players its last draw listed with their jobs: `{ name, main_job, main_job_level, sub_job, sub_job_level, x, y, w, h }` each |
 
 - **`rows`** are the window's buttons: the main menu's items, a Config page's, the Party menu's. `id` is the game's
-  number for the row, the one `cursor`, `press` and `on`'s `e.item` use. `text` is the button's label as the game's menu
-  data gives it (`'Status'`, `'Region Info'`), read whether the window is drawn or not; a button with no label (an item
-  list's rows, an arrow) has `''`. `disabled` is greyed out; `drawn` false is a row the window doesn't draw itself (the
+  number for the row, the one `cursor`, `press` and `on`'s `e.item` use. `text` is the label the player sees on
+  it (`'Status'`, `'Region Info'`), read whether the window is drawn or not; a button with no label (an item list's
+  rows, an arrow) has `''`. A few buttons change their label (the main menu's Map, the Party menu's Find Member, a search
+  menu's choices): theirs is read from the window's last draw, so ask when `drawn` is true, or `watch` the window. `disabled` is greyed out; `drawn` false is a row the window doesn't draw itself (the
   main menu's Map, which the menu draws on its own) or doesn't show. `state` is the game's own number for the row (5
   greyed out, 1 just chosen).
+- **The Action Menu's rows come and go.** `'playermo'` (and Monstrosity's `'mp_pmode'`) lists the commands that apply now,
+  from row 1 down: another player may have Trade on row 6, or on row 5 when Trust isn't there. Find the row by its `text`
+  each time, and don't keep its number. A row past the last command (`id` over `count`) has `''`.
 - **`lines`** are everything the window's last draw wrote, its labels included: the item names and counts of a list, a
   Config page's settings, an NPC's choices. Letters drawn next to each other in the same colour make one run; a gap of a
   few pixels is a space. The text is the game's own, Shift-JIS (`vana.encoding` converts it); ASCII is as it is. `color`
@@ -246,7 +265,13 @@ The first window of that name that's up, as it stands, or `nil`:
 - **`pictures`** are the rest of what it drew, by the game's name for the picture (`'menu    keytop'`): icons, on/off
   boxes, arrows, its frame's pieces. What a picture means depends on the window: look at a window's once with
   `vana.gameui.window` and you'll see which names to look for.
-- **Reading starts the keeping.** `lines` and `pictures` come from the window's draws, which Tsunagi keeps only for the
+- **`players`** are the lines of a list that shows jobs (`/sea`'s results, the linkshell list), which the game draws as
+  pictures, so they aren't in `lines`. One for each line on screen now, top to bottom; scrolling is a new draw with other
+  players. `main_job` and `sub_job` are job ids ([the table](04-game-data.md)), `x, y, w, h` the jobs' place on the line.
+  You get what the game shows the player: with `/anon` on, or no sub job, the ids and levels are 0. `name` is `''` in the
+  few lists that don't have it there: match the line by `y`. Empty for every other window. Tsunagi 0.9.102 and older
+  have no `players` (`nil`).
+- **Reading starts the keeping.** `lines`, `pictures` and `players` come from the window's draws, which Tsunagi keeps only for the
   windows addons watch (`watch`, below) or have asked about in the last 3 seconds. So the first `window()` of a window
   nobody watches has `drawn = false` and no lines. Use `watch` instead: its `e.window` is always whole.
 - Places are the screen's pixels. A window that isn't drawn still has its place, where the game would draw it.
@@ -277,6 +302,18 @@ addon unloads too.
 local menus = {}   -- name -> the window as last drawn
 vana.gameui.watch({ 'main_menu', 'config_menu', 'prty1' }, function (e)
     menus[e.name] = e.window
+end)
+```
+
+The jobs in a player list, `'scresult'` (`/sea`'s results) here:
+
+```lua
+vana.gameui.watch('scresult', function (e)
+    for _, p in ipairs(e.window and e.window.players or {}) do
+        if p.main_job > 0 then
+            print(('%s: job %d level %d, sub job %d level %d'):format(p.name, p.main_job, p.main_job_level, p.sub_job, p.sub_job_level))
+        end
+    end
 end)
 ```
 

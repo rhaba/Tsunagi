@@ -87,6 +87,8 @@ exit /b 0</Command>
     <ClCompile Include="addonpkg_win.cpp" />
     <ClCompile Include="relief_pack.cpp" />
     <ClCompile Include="zipread.cpp" />
+    <ClCompile Include="support.cpp" />
+    <ClCompile Include="support_events.cpp" />
     <ClCompile Include="aliases.cpp" />
     <ClCompile Include="alliancelist.cpp" />
     <ClCompile Include="castbar.cpp" />
@@ -105,6 +107,7 @@ exit /b 0</Command>
     <ClCompile Include="gamecursor.cpp" />
     <ClCompile Include="x87.cpp" />
     <ClCompile Include="dxvk.cpp" />
+    <ClCompile Include="d3d8_object.cpp" />
     <ClCompile Include="stray_d3d8.cpp" />
     <ClCompile Include="fishing.cpp" />
     <ClCompile Include="autologin.cpp" />
@@ -128,6 +131,7 @@ exit /b 0</Command>
     <ClCompile Include="bighead.cpp" />
     <ClCompile Include="bigweapons.cpp" />
     <ClCompile Include="shieldback.cpp" />
+    <ClCompile Include="castweapons.cpp" />
     <ClCompile Include="freezewatch.cpp" />
     <ClCompile Include="hideui.cpp" />
     <ClCompile Include="cutscene.cpp" />
@@ -221,6 +225,7 @@ exit /b 0</Command>
     <ClCompile Include="bumpmap.cpp" />
     <ClCompile Include="casters.cpp" />
     <ClCompile Include="modelcasters.cpp" />
+    <ClCompile Include="sight.cpp" />
     <ClCompile Include="tall_trees.cpp" />
     <ClCompile Include="distance.cpp" />
     <ClCompile Include="gamesnow.cpp" />
@@ -296,17 +301,20 @@ exit /b 0</Command>
     <ClCompile Include="pluginapi.cpp" />
     <ClCompile Include="registry.cpp" />
     <ClCompile Include="smoothfps.cpp" />
+    <ClCompile Include="rowlabels.cpp" />
     <ClCompile Include="scan.cpp" />
     <ClCompile Include="sigs.cpp" />
     <ClCompile Include="font_folder.cpp" />
     <ClCompile Include="game_config.cpp" />
     <ClCompile Include="screenshot.cpp" />
+    <ClCompile Include="searchtext.cpp" />
     <ClCompile Include="abtest.cpp" />
     <ClCompile Include="zoneload.cpp" />
     <ClCompile Include="logclean.cpp" />
     <ClCompile Include="debugrec.cpp" />
     <ClCompile Include="perf.cpp" />
     <ClCompile Include="console.cpp" />
+    <ClCompile Include="console_logging.cpp" />
     <ClCompile Include="phraselist.cpp" />
     <ClCompile Include="raise.cpp" />
     <ClCompile Include="hwmon.cpp" />
@@ -345,6 +353,15 @@ exit /b 0</Command>
     <ClCompile Include="sparkles.cpp" />
     <ClCompile Include="groundmarks.cpp" />
     <ClCompile Include="lights.cpp" />
+    <ClCompile Include="weaponbody.cpp" />
+    <ClCompile Include="weaponelements.cpp" />
+    <ClCompile Include="footground.cpp" />
+    <ClCompile Include="footmotes.cpp" />
+    <ClCompile Include="footprints.cpp" />
+    <ClCompile Include="weaponfx.cpp" />
+    <ClCompile Include="weaponshapes.cpp" />
+    <ClCompile Include="weaponglow.cpp" />
+    <ClCompile Include="weaponsparks.cpp" />
   </ItemGroup>
   <!-- LuaSocket's C half (third_party\luasocket, its Windows sources), as it is: socket.core and mime.core for addons,
        linked in (VanaCore's LuaJIT is static, so a module DLL couldn't link to it) and not exported -->
@@ -380,20 +397,26 @@ exit /b 0</Command>
   </ItemGroup>
   <!-- AsmJit (third_party\asmjit, its x86 assembler only) and AsmTK (third_party\asmtk, AsmJit's text parser), as they
        are, for Ashita addons' ashita.memory.assembler (asm_text.cpp): their own warning level, objects in a folder of
-       their own (AsmJit's assembler.cpp, string.cpp, ... aren't VanaCore's) -->
+       their own (AsmJit's assembler.cpp, string.cpp, ... aren't VanaCore's). The folder alone, not a name for each:
+       with %(Filename) in it every file has options of its own, so MSBuild compiles them one at a time instead of
+       together (a minute of a release's build) -->
   <ItemGroup>
     <ClCompile Include="..\..\third_party\asmjit\asmjit\core\*.cpp;..\..\third_party\asmjit\asmjit\support\*.cpp;..\..\third_party\asmjit\asmjit\x86\*.cpp;..\..\third_party\asmtk\asmtk\*.cpp">
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>false</SDLCheck>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\third_party\asmjit;$(MSBuildThisFileDirectory)..\..\third_party\asmtk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>ASMJIT_STATIC;ASMTK_STATIC;ASMJIT_NO_AARCH64;ASMJIT_NO_UJIT;ASMJIT_NO_COMPILER;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ObjectFileName>$(IntDir)asmjit\%(Filename).obj</ObjectFileName>
+      <ObjectFileName>$(IntDir)asmjit\</ObjectFileName>
     </ClCompile>
     <ClCompile Include="asm_text.cpp">
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\..\third_party\asmjit;$(MSBuildThisFileDirectory)..\..\third_party\asmtk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>ASMJIT_STATIC;ASMTK_STATIC;ASMJIT_NO_AARCH64;ASMJIT_NO_UJIT;ASMJIT_NO_COMPILER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemGroup>
+  <!-- (MSBuild makes the folder of a named object file, not of a folder alone) -->
+  <Target Name="AsmJitObjects" BeforeTargets="ClCompile">
+    <MakeDir Directories="$(IntDir)asmjit" />
+  </Target>
   <!-- stb_image's zlib decoder alone (third_party\stb\stb_zlib.c), as it is: addon packages' zips (zipread.cpp) -->
   <ItemGroup>
     <ClCompile Include="..\..\third_party\stb\stb_zlib.c">
@@ -428,6 +451,8 @@ exit /b 0</Command>
     <ClInclude Include="addonpkg_lua.hpp" />
     <ClInclude Include="relief_pack.hpp" />
     <ClInclude Include="zipread.hpp" />
+    <ClInclude Include="support.hpp" />
+    <ClInclude Include="support_events.hpp" />
     <ClInclude Include="asm_text.hpp" />
     <ClInclude Include="abtest.hpp" />
     <ClInclude Include="zoneload.hpp" />
@@ -435,6 +460,7 @@ exit /b 0</Command>
     <ClInclude Include="debugrec.hpp" />
     <ClInclude Include="perf.hpp" />
     <ClInclude Include="console.hpp" />
+    <ClInclude Include="console_logging.hpp" />
     <ClInclude Include="phraselist.hpp" />
     <ClInclude Include="raise.hpp" />
     <ClInclude Include="hwmon.hpp" />
@@ -461,6 +487,7 @@ exit /b 0</Command>
     <ClInclude Include="hudwin_outline.h" />
     <ClInclude Include="hudwin_scale.h" />
     <ClInclude Include="hudwin_under.h" />
+    <ClInclude Include="hudwin_follow.h" />
     <ClInclude Include="hudwin_place.h" />
     <ClInclude Include="hudwin_comment.h" />
     <ClInclude Include="tpbar.hpp" />
@@ -530,10 +557,12 @@ exit /b 0</Command>
     <ClInclude Include="chatfont_whole.h" />
     <ClInclude Include="chat_lineheight.h" />
     <ClInclude Include="text_fit.h" />
+    <ClInclude Include="text_faces.h" />
     <ClInclude Include="text_replay.h" />
     <ClInclude Include="lua_api_debug.h" />
     <ClInclude Include="lua_api_gradient.h" />
     <ClInclude Include="lua_api_clients.h" />
+    <ClInclude Include="lua_api_target.h" />
     <ClInclude Include="lua_api_treasure.h" />
     <ClInclude Include="lua_api_mods.h" />
     <ClInclude Include="macrobar.hpp" />
@@ -555,6 +584,7 @@ exit /b 0</Command>
     <ClInclude Include="equipstats_augments.h" />
     <ClInclude Include="equipstats_check.h" />
     <ClInclude Include="equipstats_dump.h" />
+    <ClInclude Include="equipstats_items.h" />
     <ClInclude Include="equipstats_sets.h" />
     <ClInclude Include="chat.hpp" />
     <ClInclude Include="chat_place.h" />
@@ -595,6 +625,7 @@ exit /b 0</Command>
     <ClInclude Include="crowd.hpp" />
     <ClInclude Include="resmem.hpp" />
     <ClInclude Include="d3d8.hpp" />
+    <ClInclude Include="d3d8_object.hpp" />
     <ClInclude Include="d3d9.hpp" />
     <ClInclude Include="ini.hpp" />
     <ClInclude Include="inicache.hpp" />
@@ -606,9 +637,11 @@ exit /b 0</Command>
     <ClInclude Include="bumpmap.hpp" />
     <ClInclude Include="casters.hpp" />
     <ClInclude Include="modelcasters.hpp" />
+    <ClInclude Include="sight.hpp" />
     <ClInclude Include="tall_trees.hpp" />
     <ClInclude Include="distance.hpp" />
     <ClInclude Include="distance_rings.h" />
+    <ClInclude Include="distance_twins.h" />
     <ClInclude Include="distance_view.h" />
     <ClInclude Include="distance_water.h" />
     <ClInclude Include="gamesnow.hpp" />
@@ -621,6 +654,7 @@ exit /b 0</Command>
     <ClInclude Include="gameui.hpp" />
     <ClInclude Include="gmicons.hpp" />
     <ClInclude Include="gamewin.hpp" />
+    <ClInclude Include="gamewin_players.h" />
     <ClInclude Include="graphics.hpp" />
     <ClInclude Include="grass_assets.hpp" />
     <ClInclude Include="birds_assets.hpp" />
@@ -638,6 +672,7 @@ exit /b 0</Command>
     <ClInclude Include="layout_pad.h" />
     <ClInclude Include="layout_drag.h" />
     <ClInclude Include="layout_saved.hpp" />
+    <ClInclude Include="layout_shared.h" />
     <ClInclude Include="objectscale.hpp" />
     <ClInclude Include="mousespace.hpp" />
     <ClInclude Include="ownspace.hpp" />
@@ -646,6 +681,7 @@ exit /b 0</Command>
     <ClInclude Include="imports.hpp" />
     <ClInclude Include="input.hpp" />
     <ClInclude Include="input_nowinkey.h" />
+    <ClInclude Include="input_numbers.h" />
     <ClInclude Include="input_rawhook.h" />
     <ClInclude Include="input_winstate.h" />
     <ClInclude Include="input_background.hpp" />
@@ -679,6 +715,7 @@ exit /b 0</Command>
     <None Include="lua_imgui.inc" />
     <None Include="addonpkg.manifest" />
     <ClInclude Include="overlay.hpp" />
+    <ClInclude Include="overlay_icons.h" />
     <ClInclude Include="overlay_label.h" />
     <ClInclude Include="others.hpp" />
     <ClInclude Include="dsound_follow.hpp" />
@@ -697,11 +734,13 @@ exit /b 0</Command>
     <ClInclude Include="registry.hpp" />
     <ClInclude Include="registry_monitor.h" />
     <ClInclude Include="registry_stand_in.h" />
+    <ClInclude Include="rowlabels.hpp" />
     <ClInclude Include="scan.hpp" />
     <ClInclude Include="sigs.hpp" />
     <ClInclude Include="font_folder.hpp" />
     <ClInclude Include="game_config.hpp" />
     <ClInclude Include="screenshot.hpp" />
+    <ClInclude Include="searchtext.hpp" />
     <ClInclude Include="resource.hpp" />
     <ClInclude Include="session.hpp" />
     <ClInclude Include="client.hpp" />
@@ -737,6 +776,17 @@ exit /b 0</Command>
     <ClInclude Include="sparkles.hpp" />
     <ClInclude Include="groundmarks.hpp" />
     <ClInclude Include="lights.hpp" />
+    <ClInclude Include="weaponbody.hpp" />
+    <ClInclude Include="weaponelements.hpp" />
+    <ClInclude Include="footground.hpp" />
+    <ClInclude Include="footmotes.hpp" />
+    <ClInclude Include="footprints.hpp" />
+    <ClInclude Include="weaponfx.hpp" />
+    <ClInclude Include="weaponshapes.hpp" />
+    <ClInclude Include="weaponmotes.hpp" />
+    <ClInclude Include="weaponglow.hpp" />
+    <ClInclude Include="weaponparts.hpp" />
+    <ClInclude Include="weaponsparks.hpp" />
     <ClInclude Include="smoothfps.hpp" />
   </ItemGroup>
   <ItemGroup>

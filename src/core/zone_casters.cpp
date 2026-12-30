@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "../gfx/rtbvh.h"
 #include "../gfx/vanacore_gfx.h"
 #include "dats.hpp"
 #include "log.hpp"
@@ -46,12 +47,13 @@ std::shared_ptr<Job> g_job; // the read under way, or done and not yet handed ov
 int g_wanted = 0;           // the zone whose meshes were last asked for (0: none)
 bool g_shaded = false;      // ... and the read had the textures and colours the ray-traced reflections want
 
-// The sub-area the player is in (zonemesh::sub_areas: a house's or a shop's rooms, from a DAT of their own): its meshes' solid
-// parts, and the roofs they are for the rain and the snow (vanacore_gfx_set_roofs). The zone's DAT has the building's closed
+// The sub-area the player is in (zonemesh::sub_areas: a house's or a shop's rooms, from a DAT of their own): its meshes, for the
+// sun's shadows (vanacore_gfx_set_zone_sub_area), and the roofs they are for the rain and the snow (vanacore_gfx_set_roofs). The
+// zone's DAT has the building's closed
 // shell alone, and a back room of a San d'Oria house the shell has no roof over had the snow falling and lying in it (2026-12-08)
 struct SubJob {
     int zone = 0, sub = 0;
-    std::vector<float> pos;
+    zonemesh::Mesh mesh;
     shelter::Grid roofs;
     std::vector<float> places; // where its own effects are (zonelights::Zone::places): its lamps' flames and glows
     bool ok = false;
@@ -63,10 +65,11 @@ std::shared_ptr<SubJob> g_sub_job; // the read under way, or done and not yet ha
 int g_sub_wanted = 0;              // the sub-area whose meshes were last asked for (0: none)
 std::vector<int> g_subs;           // the sub-areas of the zone read last (g_subs_zone)
 int g_subs_zone = 0;
-std::vector<float> g_rooms;        // the shown sub-area's triangles (SubJob::pos), once read
+std::vector<float> g_rooms;        // the shown sub-area's triangles (SubJob::mesh), once read
 float g_rooms_at[3] = {0, 0, 0};   // where the player was when in_rooms last looked
 bool g_rooms_looked = false, g_in_rooms = false;
 bool g_sub_places = false;         // a sub-area's effects' places are with the renderer
+bool g_sub_meshes = false;         // ... and its meshes
 
 // The sub-area the game shows: its zone renderer (DAT_105FD284, casters.cpp) has it at +0x17C, copied from the one asked for
 // (+0x48) once that one's DAT is in (FUN_10177280's steps; 0 out of every sub-area):
@@ -95,6 +98,42 @@ std::uint32_t model_file(int zone)
 // cover nothing. y counts down, so the highest is the smallest.
 constexpr std::int16_t kNoCanopy = INT16_MAX;
 
+// The leaves too few to keep snow off taken out again: a cell stays only in a square of 7 by 7 with leaves over half of it, or
+// under a piece of cloth (`cloth`: a triangle of two square yalms or more from above). The map the snow reads is coarser and
+// blurred, so a palm's few tufts bared the ground for some yalms round it: Giddeus's ledges lay half bare, in patches with
+// hard outlines, under two of them and a shrub (2026-12-24). A wood keeps all of its cells, Giddeus three quarters.
+void drop_tufts(std::vector<std::int16_t>& grid, const std::vector<bool>& cloth, int nx, int nz)
+{
+    constexpr int kSide = 7, kNeed = 24;
+    const int w = nx + kSide * 2 + 1; // the sums of all before each cell, both ways, with the square's width of nothing round
+    const auto sums = [&](const auto& on) {
+        std::vector<std::uint32_t> s(static_cast<std::size_t>(w) * static_cast<std::size_t>(nz + kSide * 2 + 1), 0u);
+        for (int j = 0; j < nz + kSide * 2; ++j) {
+            std::uint32_t row = 0;
+            for (int i = 0; i < nx + kSide * 2; ++i) {
+                row += on(i - kSide, j - kSide) ? 1u : 0u;
+                const std::size_t at = static_cast<std::size_t>(j + 1) * static_cast<std::size_t>(w) + static_cast<std::size_t>(i + 1);
+                s[at] = s[at - static_cast<std::size_t>(w)] + row;
+            }
+        }
+        return s;
+    };
+    // how many of the square whose first cell is (i, j)
+    const auto square = [&](const std::vector<std::uint32_t>& s, int i, int j) {
+        const std::size_t a = static_cast<std::size_t>(j + kSide) * static_cast<std::size_t>(w) + static_cast<std::size_t>(i + kSide);
+        const std::size_t b = a + static_cast<std::size_t>(kSide) * static_cast<std::size_t>(w);
+        return s[b + kSide] - s[b] - s[a + kSide] + s[a];
+    };
+    const auto cell = [&](int i, int j) { return static_cast<std::size_t>(j) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(i); };
+    const auto leaf = [&](int i, int j) { return i >= 0 && j >= 0 && i < nx && j < nz && grid[cell(i, j)] != kNoCanopy; };
+    const std::vector<std::uint32_t> leaves = sums(leaf);
+    const std::vector<std::uint32_t> full = sums([&](int i, int j) { return i <= nx - 1 && j <= nz - 1 && square(leaves, i, j) >= kNeed; });
+    for (int j = 0; j < nz; ++j)
+        for (int i = 0; i < nx; ++i)
+            if (!cloth[cell(i, j)] && square(full, i - kSide + 1, j - kSide + 1) == 0)
+                grid[cell(i, j)] = kNoCanopy;
+}
+
 void canopy(Job& job)
 {
     const zonemesh::Mesh& m = job.mesh;
@@ -110,10 +149,13 @@ void canopy(Job& job)
     const float cell = std::max(1.0f, std::sqrt((hi[0] - lo[0]) * (hi[1] - lo[1]) / 2.5e6f));
     const int nx = static_cast<int>((hi[0] - lo[0]) / cell) + 1, nz = static_cast<int>((hi[1] - lo[1]) / cell) + 1;
     std::vector<std::int16_t> grid(static_cast<std::size_t>(nx) * static_cast<std::size_t>(nz), kNoCanopy);
-    const auto put = [&](int i, int j, float y) {
+    std::vector<bool> cloth(grid.size(), false);
+    const auto put = [&](int i, int j, float y, bool wide) {
         if (i < 0 || j < 0 || i >= nx || j >= nz)
             return;
-        std::int16_t& at = grid[static_cast<std::size_t>(j) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(i)];
+        const std::size_t cell_at = static_cast<std::size_t>(j) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(i);
+        std::int16_t& at = grid[cell_at];
+        cloth[cell_at] = cloth[cell_at] || wide;
         at = std::min(at, static_cast<std::int16_t>(std::clamp(y * 16.0f, -32767.0f, 32766.0f)));
     };
     for (const zonemesh::Range& r : m.ranges) {
@@ -129,7 +171,7 @@ void canopy(Job& job)
             if (!(l2 > 1e-12f) || py * py < 0.03f * l2)
                 continue;
             put(static_cast<int>(((a[0] + b[0] + c[0]) / 3.0f - lo[0]) / cell), static_cast<int>(((a[2] + b[2] + c[2]) / 3.0f - lo[1]) / cell),
-                (a[1] + b[1] + c[1]) / 3.0f);
+                (a[1] + b[1] + c[1]) / 3.0f, false);
             const int i0 = std::max(0, static_cast<int>((std::min({a[0], b[0], c[0]}) - lo[0]) / cell));
             const int i1 = std::min(nx - 1, static_cast<int>((std::max({a[0], b[0], c[0]}) - lo[0]) / cell));
             const int j0 = std::max(0, static_cast<int>((std::min({a[2], b[2], c[2]}) - lo[1]) / cell));
@@ -144,10 +186,11 @@ void canopy(Job& job)
                         continue;
                     const float area = d0 + d1 + d2;
                     if (std::fabs(area) > 1e-9f)
-                        put(i, j, (a[1] * d1 + b[1] * d2 + c[1] * d0) / area); // the height by the barycentric weights
+                        put(i, j, (a[1] * d1 + b[1] * d2 + c[1] * d0) / area, std::fabs(py) >= 4.0f); // the height by the barycentric weights
                 }
         }
     }
+    drop_tufts(grid, cloth, nx, nz);
     job.canopy_cells = static_cast<unsigned>(std::count_if(grid.begin(), grid.end(), [](std::int16_t y) { return y != kNoCanopy; }));
     if (job.canopy_cells == 0)
         return;
@@ -165,7 +208,8 @@ void read(std::shared_ptr<Job> job)
     std::vector<std::uint8_t> dat;
     try {
         if (dats::read(model_file(job->zone), dat)) {
-            job->ok = zonemesh::read(dat, zonefloor::game_key_table(), game_key_table2(), job->mesh, job->why, job->shade);
+            job->ok = zonemesh::read(dat, zonefloor::game_key_table(), game_key_table2(), job->mesh, job->why, job->shade,
+                                     RTBVH_ZONE_MAX);
             job->subs = zonemesh::sub_areas(dat);
         } else
             job->why = "its model DAT couldn't be read";
@@ -192,26 +236,40 @@ void read(std::shared_ptr<Job> job)
     job->done = true;
 }
 
-void hand(int zone, const Job* job)
-{
-    const zonemesh::Mesh* m = job != nullptr ? &job->mesh : nullptr;
-    VanaZoneMesh v{};
-    v.zone = zone;
+// Meshes as the graphics take them; it points into them and itself
+struct Handed {
     std::vector<VanaZoneMeshRange> ranges;
     std::vector<VanaZoneMeshTexture> textures;
-    if (m != nullptr) {
+    VanaZoneMesh v{};
+
+    Handed(int zone, const zonemesh::Mesh* m)
+    {
+        v.zone = zone;
+        if (m == nullptr)
+            return;
         for (const zonemesh::Range& r : m->ranges)
-            ranges.push_back({r.first, r.count, r.texture, {r.lo[0], r.lo[1], r.lo[2]}, {r.hi[0], r.hi[1], r.hi[2]}, r.rt_only ? 1 : 0});
+            ranges.push_back({r.first, r.count, r.texture, {r.lo[0], r.lo[1], r.lo[2]}, {r.hi[0], r.hi[1], r.hi[2]}, r.rt_only ? 1 : 0, r.stand_in});
         for (const zonemesh::Texture& t : m->textures)
             textures.push_back({t.argb.data(), t.width, t.height});
         v.pos = m->pos.data(), v.npos = static_cast<unsigned>(m->pos.size() / 3);
-        v.nrm = m->nrm.size() == m->pos.size() / 3 * 4 ? m->nrm.data() : nullptr;
         v.cut = m->cut.data(), v.ncut = static_cast<unsigned>(m->cut.size() / 5);
         v.ranges = ranges.data(), v.nranges = static_cast<unsigned>(ranges.size());
+        v.textures = textures.data(), v.ntextures = static_cast<unsigned>(textures.size());
+    }
+    Handed(const Handed&) = delete;
+    Handed& operator=(const Handed&) = delete;
+};
+
+void hand(int zone, const Job* job)
+{
+    const zonemesh::Mesh* m = job != nullptr ? &job->mesh : nullptr;
+    Handed h(zone, m);
+    VanaZoneMesh& v = h.v;
+    if (m != nullptr) {
+        v.nrm = m->nrm.size() == m->pos.size() / 3 * 4 ? m->nrm.data() : nullptr;
         if (m->uv.size() == m->pos.size() / 3 * 2 && m->col.size() == m->pos.size() / 3 && m->tex.size() == m->pos.size() / 9 &&
             m->cut_col.size() == m->cut.size() / 5)
             v.uv = m->uv.data(), v.col = m->col.data(), v.tex = m->tex.data(), v.cut_col = m->cut_col.data();
-        v.textures = textures.data(), v.ntextures = static_cast<unsigned>(textures.size());
         if (!job->canopy.empty()) {
             v.canopy = job->canopy.data(), v.canopy_nx = job->canopy_nx, v.canopy_nz = job->canopy_nz;
             v.canopy_lo[0] = job->canopy_lo[0], v.canopy_lo[1] = job->canopy_lo[1], v.canopy_cell = job->canopy_cell;
@@ -235,24 +293,23 @@ void read_sub(std::shared_ptr<SubJob> job)
     try {
         const auto file = static_cast<std::uint32_t>(job->sub) + (job->sub < 0x258 ? 0x64u : 0x144F7u);
         std::vector<std::uint8_t> dat;
-        zonemesh::Mesh mesh;
         if (dats::read(file, dat)) {
             zonelights::Zone own;
             zonelights::parse(dat, own);
             job->places = std::move(own.places);
-            job->ok = zonemesh::read(dat, zonefloor::game_key_table(), game_key_table2(), mesh, job->why, false);
+            job->ok = zonemesh::read(dat, zonefloor::game_key_table(), game_key_table2(), job->mesh, job->why, false);
         } else
             job->why = "its DAT couldn't be read";
         if (job->ok)
-            shelter::build(mesh, zonefloor::Floors{}, true, job->roofs);
-        job->pos = std::move(mesh.pos);
+            shelter::build(job->mesh, zonefloor::Floors{}, true, job->roofs);
     } catch (const std::exception& e) {
-        job->pos.clear(), job->roofs = shelter::Grid{}, job->ok = false, job->why = e.what();
+        job->mesh = zonemesh::Mesh{}, job->roofs = shelter::Grid{}, job->ok = false, job->why = e.what();
     }
     job->done = true;
 }
 
-// the sub-area the game shows (0: none, or its renderer wasn't found)
+} // namespace
+
 int shown_sub_area()
 {
     static bool searched = false;
@@ -277,6 +334,8 @@ int shown_sub_area()
         return 0;
     return *reinterpret_cast<const int*>(*renderer + at);
 }
+
+namespace {
 
 // Whether the player, their feet at `at`, is in the shown sub-area's rooms: some of it over their head and some under their feet.
 // The game shows a sub-area from a box round its door, several yalms out into the street (Lower Jeuno's are 10 by 10), and keeps
@@ -323,6 +382,8 @@ void update_sub(int model, bool wanted, int known_as)
         g_sub_job.reset(); // another sub-area's read finishes on its own, unheard
         g_rooms.clear(), g_rooms_looked = false;
         hand_roofs(true, 0, {});
+        if (g_sub_meshes)
+            g_sub_meshes = false, vanacore_gfx_set_zone_sub_area(0, nullptr); // (what stands in for it is seen again)
         if (sub == 0)
             return;
         auto job = std::make_shared<SubJob>();
@@ -337,12 +398,14 @@ void update_sub(int model, bool wanted, int known_as)
     if (!job->places.empty())
         g_sub_places = true, vanacore_gfx_set_sub_area_places(job->places.data(), static_cast<unsigned>(job->places.size() / 3));
     if (!job->ok) {
-        log::write(L"Graphics: zone %d's sub-area %d (a house's or a shop's rooms) wasn't read for the rain's and the snow's roofs: %hs",
+        log::write(L"Graphics: zone %d's sub-area %d (a house's or a shop's rooms) wasn't read for the sun's shadows and the rain's and the snow's roofs: %hs",
                    model, job->sub, job->why.c_str());
         return;
     }
     hand_roofs(true, job->zone, job->roofs);
-    g_rooms = std::move(job->pos), g_rooms_looked = false;
+    const Handed h(job->zone, &job->mesh);
+    g_sub_meshes = true, vanacore_gfx_set_zone_sub_area(job->sub, &h.v);
+    g_rooms = std::move(job->mesh.pos), g_rooms_looked = false;
 }
 
 } // namespace
@@ -444,6 +507,7 @@ void forget()
 {
     g_wanted = 0, g_sub_wanted = 0;
     g_job.reset(), g_sub_job.reset();
+    g_sub_meshes = false;
     g_rooms.clear(), g_rooms_looked = false;
 }
 

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstring>
 #include <cwchar>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "packets.hpp"
 #include "plugins.hpp"
 #include "scan.hpp"
+#include "sight.hpp"
 #include "water.hpp"
 
 namespace vanacore::distance {
@@ -39,10 +41,11 @@ constexpr std::uintptr_t kSceneryAt = 7, kMobsAt = 0xF;
 constexpr char kFog[] = "55 56 8B F1 57 8B 46 E4 83 F8 01 8B 44 24 10 74 ?? 8B 4C 24 14 8B 54 24 18 C7 00 FF FF FF FF";
 constexpr std::size_t kFogPrologue = 5; // push ebp; push esi; mov esi,ecx; push edi
 
-// What can be targeted: only as far as in the game itself, however far characters are drawn. The game has no line of sight: Tab, the mouse and the
-// nearest-target keys take any character it drew this frame, out to 50 yalms, walls or not. A character past
-// the characters' draw distance isn't drawn (FUN_100C6120 marks it, actor+0xB2), so a farther drawdistance.mobs
-// makes doors and NPCs behind walls targetable that the game's own distance hides. The game's check, a cdecl
+// What can be targeted: only as far as in the game itself, however far characters are drawn, and never what's hidden.
+// Tab, the mouse and the nearest-target keys take any character the game hasn't marked as not drawn (actor+0xB2), out to
+// 50 yalms: one past the characters' draw distance is marked (FUN_100C6120), and so is one its visibility check finds
+// wholly behind walls. That check reads as "shows" with VanaCore's renderer, so its real answer is asked of sight.cpp,
+// and a farther drawdistance.mobs is held to the game's own distance here. The game's check, a cdecl
 // (actor, player's, types, types refused, self too) that every target pick calls (FUN_10083240):
 //   sub esp,8; push ebx; push ebp; push esi; push edi; mov ecx,<target list>; call; mov edi,[esp+1Ch]; mov ebp,eax;
 //   mov ecx,edi; mov [esp+14h],ebp; call; cmp al,1; sete [esp+1Ch]
@@ -81,7 +84,7 @@ constexpr std::size_t kViewListSize = 6;
 // (Ru'Aun Gardens' m_bri_* bridges, m_osid_* god islands and pip_*_n pillars over bri_*_h, osid_*_h and pip_*;
 // Eastern Adoulin's low* walls). The quadtree has no such choice, so past the view lists both draw, fighting
 // over the same pixels. Each zone's pairs are found when it loads (two pieces with different meshes whose boxes
-// mostly overlap, IoU >= 0.5, and that no list holds together, as the XI Model Viewer does); then, in the
+// mostly overlap, IoU >= 0.5, and that no list holds together, as the XI Model Viewer does; and distance_twins.h's); then, in the
 // quadtree's chunk loop, a piece the camera's list leaves out isn't drawn while its twin is listed, and with
 // neither listed (out past the game's own distance) only the far copy is. Its chunk test, in FUN_1017B370:
 //   mov edx,[ebx+60h]; mov eax,[edx+eax*4]; cmp byte [eax+8],1; jbe <next>; mov cl,[eax+0Fh]; test cl,cl
@@ -155,6 +158,13 @@ constexpr std::uint16_t kLargeZones[] = {33}; // Al'Taieu
 // towers and shores kept. Al'Taieu at 5x from its ground, over its own file (2026-12-18): 1,240 pieces in view on average
 // and 2,860 at most came to 600 and 1,090, the game's own distance having 360 and 600
 constexpr float kWholeSize = 0.06f;
+// The zones drawn at your distance less those same small pieces (kWholeSize), whatever drawdistance.large_off says. Apollyon has
+// no view lists and 15,556 pieces, twice Al'Taieu's: floors of tiles over and under each other the whole zone across, with the
+// pillars, walls and rubble on them, most of those made to be seen 30 to 170 out and drawn to Objects' ring now. The game's own
+// distance there is 203, 150 pieces in view; at 1250, 3,100 on average and 7,300 at most, 30 to 37 fps (issue 111). Less the
+// small ones, 590 and 1,000, with the floors, the trees and the big things still there: 2.6% of the picture changes (over the
+// zone's own file, from 12 places in 4 directions, 2026-12-29). drawdistance.full=1 draws them all
+constexpr std::uint16_t kTrimmedZones[] = {38}; // Apollyon
 constexpr std::uintptr_t kHasFar = 0x0B, kFarSq = 0xD0; // a piece's own far: whether it has one, and it squared
 constexpr ULONGLONG kWholeLinger = 1500; // ms the zone stays held after its quadtree was last walked (zoning, a frame unwalked)
 
@@ -191,10 +201,12 @@ struct Twins {
     std::vector<int> first, twins;       // chunk i's twins: twins[first[i]] to twins[first[i + 1]]
     std::vector<std::uint8_t> rank_far;  // ... and what makes one the far copy: the placement says so,
     std::vector<int> rank_lists;         // or more of the lists hold it
+    std::vector<std::uint8_t> set_copy;  // a far copy of several pieces (distance_twins.h; empty: none)
     std::uintptr_t camera = 1;           // the camera's list the hidden ones are for (1: none worked out)
     bool camera_known = false;           // ... is one of this zone's (listed says what it holds)
     bool far_logged = false;             // the log has said the camera stood where this zone has no list (far_hidden)
     bool whole = false;                  // one of kLargeZones, with no view lists: held (drawdistance.large_off)
+    bool trimmed = false;                // one of kTrimmedZones, with no view lists: its small pieces far off left out
     std::vector<std::uint8_t> listed, hidden;
     std::vector<std::uint8_t> cap;       // portal caps (find_caps): never drawn past the lists
     std::vector<std::uint8_t> backdrop;  // backdrop pieces (find_backdrops): drawn only where the camera's list has them
@@ -278,14 +290,16 @@ bool endless_walk()
     return g_walk_ended;
 }
 
-// The game's check, less an endless walk and the characters drawn past the game's
-// own distance, which it would have hidden
+// The game's check, less an endless walk, what its visibility check finds hidden, and the characters drawn past the
+// game's own distance, which it would have hidden
 std::uint32_t __cdecl targetable(std::uintptr_t actor, std::uintptr_t player, std::uint32_t types, std::uint32_t refused,
                                  char self)
 {
     if (endless_walk())
         return 0;
     const std::uint32_t taken = g_targetable(actor, player, types, refused, self);
+    if ((taken & 0xFF) != 0 && sight::hidden(actor))
+        return taken & ~0xFFu;
     if ((taken & 0xFF) == 0 || actor == 0 || g_config == nullptr ||
         g_char_distance == nullptr || g_mobs.set < 0 || g_mobs.game <= 0 || g_mobs.set <= g_mobs.game)
         return taken;
@@ -493,20 +507,26 @@ void find_far_pieces(Twins& t)
     t.indoors = std::move(without);
 }
 
-// A zone held at the game's own scenery distance (drawdistance.large_off): the first slot's, with no view lists, and one of
-// kLargeZones. Worked out as it loads; one without lists that isn't in kLargeZones is logged
-bool drawn_whole(const Twins& t)
+// A zone with no view lists, the first slot's: held at the game's own scenery distance (drawdistance.large_off) if it's one of
+// kLargeZones, less its small pieces far off if one of kTrimmedZones. Worked out as it loads; one in neither is logged
+void find_whole(Twins& t)
 {
     if (&t != &g_twins[0] || t.count <= 1 || t.list_count > 1)
-        return false;
+        return;
     const std::uint16_t zone = player_zone();
-    const bool large = std::find(std::begin(kLargeZones), std::end(kLargeZones), zone) != std::end(kLargeZones);
-    if (!large)
+    t.whole = std::find(std::begin(kLargeZones), std::end(kLargeZones), zone) != std::end(kLargeZones);
+    t.trimmed = std::find(std::begin(kTrimmedZones), std::end(kTrimmedZones), zone) != std::end(kTrimmedZones);
+    if (t.trimmed)
+        log::write(L"Graphics: zone %u has no view lists (%d pieces), drawn at your draw distance less its small pieces far off "
+                   L"([graphics] drawdistance; drawdistance.full=1 draws them)",
+                   static_cast<unsigned>(zone), t.count);
+    else if (!t.whole)
         log::write(L"Graphics: zone %u has no view lists (%d pieces), drawn at your draw distance ([graphics] "
                    L"drawdistance.large_off holds only Al'Taieu's)",
                    static_cast<unsigned>(zone), t.count);
-    return large;
 }
+
+#include "distance_twins.h"
 
 // The far copies of the zone in `slot` (kZoneSlots), its lists checked first: anything that isn't the game's
 // leaves the zone without (drawn as the quadtree has it).
@@ -518,7 +538,7 @@ void find_twins(Twins& t, std::uintptr_t slot)
     t.list_count = *reinterpret_cast<const int*>(slot + kSlotListCount);
     t.lists = *reinterpret_cast<const std::uintptr_t*>(slot + kSlotLists);
     const int count = t.count, lists = t.list_count;
-    t.whole = drawn_whole(t);
+    find_whole(t);
     if (count <= 1 || t.chunks == 0 || lists <= 1 || lists > kMaxLists || t.lists == 0)
         return;
     const std::uintptr_t end = t.chunks + static_cast<std::uintptr_t>(count) * kChunkSize;
@@ -548,6 +568,7 @@ void find_twins(Twins& t, std::uintptr_t slot)
     find_far_pieces(t);
     // Pieces in a list and with a mesh, by the 64-unit squares (x, z) their boxes cover
     std::vector<Box> boxes(count);
+    std::vector<int> pieces;
     std::unordered_map<std::uint64_t, std::vector<int>> squares;
     const auto square = [](float v) { return static_cast<std::int32_t>(std::floor(v / 64.0f)); };
     for (int i = 0; i < count; ++i) {
@@ -559,11 +580,18 @@ void find_twins(Twins& t, std::uintptr_t slot)
         const std::int32_t z0 = square(boxes[i].lo[2]), z1 = square(boxes[i].hi[2]);
         if (x1 - x0 > 64 || z1 - z0 > 64) // the sky and such: nothing's twin
             continue;
+        pieces.push_back(i);
         for (std::int32_t x = x0; x <= x1; ++x)
             for (std::int32_t z = z0; z <= z1; ++z)
                 squares[(static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32) | static_cast<std::uint32_t>(z)]
                     .push_back(i);
     }
+    const auto together = [&](int i, int j) {
+        for (int w = 0; w < words; ++w)
+            if ((in[static_cast<std::size_t>(i) * words + w] & in[static_cast<std::size_t>(j) * words + w]) != 0)
+                return true;
+        return false;
+    };
     std::vector<std::vector<int>> found(count);
     int pairs = 0;
     for (const auto& [key, in_square] : squares)
@@ -576,10 +604,7 @@ void find_twins(Twins& t, std::uintptr_t slot)
                 };
                 if (mesh(i) == mesh(j) || overlap(boxes[i], boxes[j]) < 0.5f)
                     continue;
-                bool together = false;
-                for (int w = 0; w < words && !together; ++w)
-                    together = (in[static_cast<std::size_t>(i) * words + w] & in[static_cast<std::size_t>(j) * words + w]) != 0;
-                if (together)
+                if (together(i, j))
                     continue;
                 bool known = false; // two boxes over the same squares meet in each
                 for (const int k : found[i])
@@ -590,6 +615,7 @@ void find_twins(Twins& t, std::uintptr_t slot)
                 found[j].push_back(i);
                 ++pairs;
             }
+    pairs += find_far_sets(t, pieces, boxes, together, found);
     t.listed.resize(count); // the lists are good: what the camera's holds can be known
     if (pairs == 0)
         return;
@@ -681,6 +707,8 @@ bool fill_hidden(const Twins& t, std::uintptr_t renderer, std::uintptr_t chunk, 
 {
     if (!t.camera_known || t.listed[i])
         return true; // drawn by the list (or what it drew can't be known)
+    if (far_set_shown(t, i))
+        return false;
     const auto [near_sq, size_sq] = extent(renderer, chunk);
     return size_sq < kFillMin * kFillMin || size_sq < kFillSize * kFillSize * near_sq;
 }
@@ -761,7 +789,7 @@ bool piece_hidden(Twins& t, std::uintptr_t renderer, std::uintptr_t chunk, std::
     // coast out of the boat ride
     if (first && !listed && t.list_count > 1 && !g_list_skipped && far_hidden(t, renderer, chunk))
         return true;
-    return t.whole && whole_small(renderer, chunk);
+    return (t.whole || (t.trimmed && !g_list_skipped)) && whole_small(renderer, chunk);
 }
 
 // From the stub in the quadtree's chunk loop: true leaves the chunk undrawn

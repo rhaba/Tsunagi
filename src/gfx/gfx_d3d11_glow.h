@@ -3,6 +3,8 @@
  * It is no file of its own. */
 #pragma once
 
+#include "gfx_glow_added.h" /* glow_added_level: the added light's blur */
+
 /* VanaCore's glow just blurred (glow[1], w x h; its uniforms u) into the frame's layer of them too, premultiplied (glow2.w) over
  * what's there (cleared at the frame's first), for the grass drawn over them once the world is done: the glow is laid partway
  * through it (gfx_glow_over_grass). away: how far off the body starts and its middle is, into a second layer beside it (NULL: not
@@ -40,6 +42,8 @@ void gfx_glow(GfxTex* src, const float tint[4], const float* away)
                 "made from (%ux%u) has no mip chain\n", src->w, src->h);
         return;
     }
+    const int added = tint[3] < 0.0f; /* light added, each in its own colour (gfx.h), its blur in textures of its own */
+    const float size = added ? tint[0] : 1.0f; /* the added light's reach */
     if (!src->scene) /* its chain, from the picture as it is now */
     {
         ID3D11DeviceContext_GenerateMips(g_ctx, src->srv_mips);
@@ -53,29 +57,38 @@ void gfx_glow(GfxTex* src, const float tint[4], const float* away)
     uint32_t lv = 2;
     while (step > STEP_LIMIT[q] && lv < 6 && lv + 1 < (uint32_t)src->mips)
         lv++, step *= 0.5f;
+    GlowAdded way = { lv, q == 0 ? 1 : q, { step, step, step, step } };
+    if (added)
+        way = glow_added_blur(src->h, (uint32_t)src->mips, q, size, (int)tint[1]), lv = way.level;
+    FxTex* const blur = g_fx.glow + (added ? glow_added_pair(lv) : 0);
     const uint32_t w = (src->w >> lv) ? (src->w >> lv) : 1, h = (src->h >> lv) ? (src->h >> lv) : 1;
     const DXGI_FORMAT RGBA = DXGI_FORMAT_R16G16B16A16_FLOAT;
-    if (!fx_tex(&g_fx.glow[0], RGBA, w, h) || !fx_tex(&g_fx.glow[1], RGBA, w, h))
+    if (!fx_tex(&blur[0], RGBA, w, h) || !fx_tex(&blur[1], RGBA, w, h))
         return;
     FxU u;
     memset(&u, 0, sizeof u);
     memcpy(u.glow, tint, sizeof u.glow);
-    u.glow[3] *= fmaxf(g_fxs.glow_strength, 0.0f);
-    u.glow2[0] = (float)lv, u.glow2[1] = step, u.glow2[2] = 1.0f;
-    fx_pass(&g_fx.glow[0], FX_GLOWB, &u, &src->srv_mips, 1, 1, 0);
+    u.glow[3] = added ? -tint[3] * size : tint[3] * fmaxf(g_fxs.glow_strength, 0.0f);
+    u.glow2[0] = (float)lv, u.glow2[1] = way.step[0], u.glow2[2] = added ? 0.0f : 1.0f; /* (the added light's alpha is where its weapon is) */
+    fx_pass(&blur[0], FX_GLOWB, &u, &src->srv_mips, 1, 1, 0);
     u.glow2[0] = 0.0f, u.glow2[2] = 0.0f;
-    fx_pass(&g_fx.glow[1], FX_GLOWB, &u, &g_fx.glow[0].srv, 1, 0, 1);
-    for (int again = 1; again < (q == 0 ? 1 : q); ++again)
+    fx_pass(&blur[1], FX_GLOWB, &u, &blur[0].srv, 1, 0, 1);
+    for (int again = 1; again < way.rounds; ++again)
     {
-        fx_pass(&g_fx.glow[0], FX_GLOWB, &u, &g_fx.glow[1].srv, 1, 1, 0);
-        fx_pass(&g_fx.glow[1], FX_GLOWB, &u, &g_fx.glow[0].srv, 1, 0, 1);
+        u.glow2[1] = way.step[again];
+        fx_pass(&blur[0], FX_GLOWB, &u, &blur[1].srv, 1, 1, 0);
+        fx_pass(&blur[1], FX_GLOWB, &u, &blur[0].srv, 1, 0, 1);
     }
-    glow_keep(w, h, &u, away);
+    if (added)
+        u.glow2[3] = -1.0f; /* (fx_glowc) */
+    else
+        glow_keep(w, h, &u, away);
     uint32_t tw, th;
     level_size(g_rt, g_rt_level, &tw, &th);
     float vp[4] = { 0, 0, (float)tw, (float)th };
-    g_fx_blend = 1;
-    fx_draw((ID3D11RenderTargetView*)target_view(g_rt, g_rt_face, g_rt_level), g_fx.ps[FX_GLOWC], vp, &u, &g_fx.glow[1].srv, 1, 0, 0);
+    g_fx_blend = added ? 2 : 1;
+    ID3D11ShaderResourceView* in[2] = { blur[1].srv, src->srv_mips };
+    fx_draw((ID3D11RenderTargetView*)target_view(g_rt, g_rt_face, g_rt_level), g_fx.ps[FX_GLOWC], vp, &u, in, added ? 2 : 1, 0, 0);
     g_fx_blend = 0;
 }
 

@@ -2,7 +2,7 @@
 
 Tsunagi is a launcher and client for FINAL FANTASY XI by Spongeh, set up for Phoenix XI. It's a modified version of
 [VanaCore](https://github.com/CatsAndBoats/VanaCore). This page is for Phoenix staff deciding whether players may use it.
-It describes version 1.0.5.
+It describes version 1.0.6.
 
 **Phoenix XI hasn't approved Tsunagi.** That's what this page asks for.
 
@@ -45,7 +45,7 @@ addons that do 1, 2, 5, 6, 7 and 11; please confirm or correct that.
 | 1 | **Packet flow** | On | Shortens the game's own wait before it sends to the server, once the server has answered. Zoning is much faster |
 | 2 | **Longer draw distance** | On | Draws scenery to 1,250 yalms and characters to 5 times the game's distance. Targeting distance is unchanged |
 | 3 | **Minimap dots** | On | Shows nearby monsters and NPCs that the game has loaded as dots on the minimap |
-| 4 | **Monster nameplates** | On | Shows level range, and whether a monster will attack or link, within 30 yalms (50 at most). Walls hide them |
+| 4 | **Monster nameplates** | On | Shows level range, and whether a monster will attack or link, as far as the game shows its name (50 yalms at most; 30 before 1.0.6). Walls hide them |
 | 5 | **Free camera** | Off until used | Moves the camera away from the character, for screenshots and video (`/freecam`) |
 | 6 | **Faster cutscenes** | Off | Plays cutscenes up to 10 times faster. It returns to normal speed at a question |
 | 7 | **Wireframe view** | Off until used | Draws the world as lines (`/fillmode`) |
@@ -91,12 +91,14 @@ game does when the player picks a place.
 - **GitHub:** the launcher looks there for Tsunagi's releases and news, installs a newer Tsunagi signed with its maker's key, and looks for updates to VanaStore and the addons from it.
 - **Discord:** the player's Discord profile can show their character, job and level, through the Discord app on their PC.
   It can be turned off.
+- **Support files:** if the player packages them to report a problem, they include what Windows recorded about crashes and power
+  losses in the last week. They stay on the player's PC until the player sends them to someone.
 
 ## What's in the download
 
 | Part | By | Source |
 |------|----|--------|
-| Tsunagi, based on VanaCore 0.9.87 | Spongeh; VanaCore by Vekien and Carver | [rhaba/Tsunagi](https://github.com/rhaba/Tsunagi) |
+| Tsunagi, based on VanaCore 0.9.108 | Spongeh; VanaCore by Vekien and Carver | [rhaba/Tsunagi](https://github.com/rhaba/Tsunagi) |
 | FarplaneUI | Spongeh | [rhaba/farplaneui](https://github.com/rhaba/farplaneui). The public copy is older than the one in the download; ask Spongeh for the exact source |
 | Game menus (ChadcoreMenu, changed) | ChadBrowick, based on YunaUI by Yunas | In the download, readable: `addons\vanacore\chadcoremenu` |
 | BeastVoice, off at first | MoonRise | In the download, readable: `addons\ashita\beastvoice` |
@@ -124,7 +126,7 @@ The files have no code signing certificate, so Windows may warn about the instal
 Copy this and send it to Spongeh:
 
 ```
-Tsunagi 1.0.5
+Tsunagi 1.0.6
 Decision: approved / approved with changes / not approved
 
 1  Packet flow:            yes / no

@@ -123,6 +123,8 @@ static void scene_present(void);
 static uint32_t g_water_tiles; /* VanaCore's water drawn since the last Present (water_shade) */
 static void water_feet_turn(void); /* d3d8_water.h: the waterfalls' feet seen this frame are the next frame's */
 static void water_kept_drop(const GfxTex* t, const GfxBuf* b); /* d3d8_water.h: a draw kept for the water pass that reads them is dropped */
+static void weapon_glow_drop(const GfxTex* t), weapon_glow_lost(void), weapon_glow_present(void), weapon_glow_scene(GfxTex* color, GfxTex* depth), weapon_glow_lay(GfxTex* color, GfxTex* depth); /* d3d8_weapon_glow.h */
+static void weapon_fx_solid(GfxTex* color, GfxTex* depth, const GfxScene* s), weapon_fx_lay(GfxTex* color, GfxTex* depth, const GfxScene* s); /* d3d8_weapon_fx.h */
 static uint32_t g_water_shape_tiles; /* of them, tiles found by their shape: the game's layers over them go (water_layer) */
 static uint32_t g_water_kept_n; /* of them, kept for the water pass (d3d8_water.h water_keep), drawn at the scene's end (water_pass) */
 static void water_pass(GfxTex* color, GfxTex* depth, const GfxScene* s);
@@ -306,7 +308,7 @@ static void obj_destroy(Obj* o)
     }
     free(o->subs);
     scene_forget(o->gpu);
-    water_kept_drop(o->gpu, o->gbuf);
+    water_kept_drop(o->gpu, o->gbuf), weapon_glow_drop(o->gpu);
     gfx_tex_destroy(o->gpu);
     gfx_thread_buf_wait(o->gbuf); /* (its memory read by a draw still queued) */
     gfx_buf_destroy(o->gbuf);
@@ -1466,7 +1468,7 @@ static void IDirect3DDevice8_Present(Guest* g)
     g_bg_count = 0;
     wc_present();
     g_glow_laid = 0; /* tinted copies with no shrinking or solid copy after them: the next frame's are another glow's */
-    glow_depth_present();
+    glow_depth_present(), weapon_glow_present();
     grab_present();
     cap_present();
     kerb_present();
@@ -1570,7 +1572,8 @@ static int native_size(uint32_t w, uint32_t h, uint32_t* pw, uint32_t* ph)
         return 0;
     /* under --ui-aspect the menu target is of the interface box's shape; it still covers the screen,
      * its draws squeezed toward the middle (ui_squeeze) */
-    if ((uint64_t)w * bh != (uint64_t)h * bw && !ui_box_shape(w, h))
+    /* (or, with [ui] aspect=window, of the window's own: nothing squeezed) */
+    if ((uint64_t)w * bh != (uint64_t)h * bw && !ui_box_shape(w, h) && !user32_window_shaped(g_dev.hwnd, w, h))
         return 0;
     drawn_size(pw, ph);
     return 1;
@@ -3723,7 +3726,7 @@ void d3d8_device_lost(void)
     gfx_tex_destroy(g_ui_layer), g_ui_layer = NULL, g_ui_w = g_ui_h = 0, g_ui_drawn = 0;
     gfx_tex_destroy(g_ui_layer2), g_ui_layer2 = NULL, g_ui_drawn2 = g_ui_split = 0;
     gfx_tex_destroy(g_plain), g_plain = NULL;
-    chatfont_lost();
+    chatfont_lost(), weapon_glow_lost();
     winimage_lost();
     for (int i = 0; i < D3D8_RAISE_MOST; ++i)
         gfx_tex_destroy(g_raised[i].tex), memset(&g_raised[i], 0, sizeof g_raised[i]);
@@ -4418,6 +4421,8 @@ static void scene_finish(const char* why)
         water_pass(g_scene.rt, g_grass_depth, &g_scene.s); /* VanaCore's water over the world, the grass under it (d3d8_water.h) */
         gfx_work(GFX_WORK_BIRDS);
         birds_scene(g_scene.rt, g_grass_depth, &g_scene.s); /* MassBirds over the water, under the rain (birds.c) */
+        weapon_fx_solid(g_scene.rt, g_grass_depth, &g_scene.s); /* light sabers' hilts (d3d8_weapon_fx.h) */
+        weapon_glow_scene(g_scene.rt, g_grass_depth); /* the glow on characters' weapons, made ready (d3d8_weapon_glow.h) */
         gfx_work(GFX_WORK_RAIN);
         rain_pass(g_scene.rt, g_grass_depth, &g_scene.s);  /* VanaCore's rain over it all (d3d8_rain.h) */
         /* ... and its other weathers (d3d8_weather.h): drawn after the scene's effects while frame generation makes frames, for
@@ -4433,6 +4438,8 @@ static void scene_finish(const char* why)
         snowfall_pass(&g_scene.s); /* ... the snow settled on the world and the characters, for the effects to lay (d3d8_snowfall.h) */
         gfx_work(-1);
         gfx_scene_done(g_scene.rt, &g_scene.s);
+        weapon_glow_lay(g_scene.rt, g_grass_depth); /* (after the snow the effects lay) */
+        weapon_fx_lay(g_scene.rt, g_grass_depth, &g_scene.s); /* light sabers, trails and sparks */
         if (wx_late)
         {
             gfx_work(GFX_WORK_WEATHER); /* (its GPU time is in the interface held for DLSS: it's drawn there) */
@@ -4682,7 +4689,7 @@ static int screen_effect(void)
 #include "d3d8_casters.h" /* late_world, late_mesh, late_count, late_watch, seek_note: the late draws' and the caster pass's casters */
 
 /* Whether the world's scene is far enough along for a draw to end it for the effects: an effect's own model (scene_note's
- * own_model), or the interface's first screen-space draw and not one laid over the world partway through it. It went by the
+ * scene_effect_ends), or the interface's first screen-space draw and not one laid over the world partway through it. It went by the
  * draws alone, 60% of what the frame before took, and the zone's count isn't steady: as the camera moved it doubled or more for
  * a frame or two, about once a second (The Sanctuary of Zi'Tah with [graphics] occl and batch on, 2026-11-12: 1,410, 3,035,
  * 2,942, then 1,320). The frame after such a burst had under 60% of it, so nothing ended its scene before the game's own copy
@@ -4737,8 +4744,9 @@ static int game_shadow_laid(const GfxDraw* d)
            !d->vs.lighting && !d->fs.prog;
 }
 
+#include "d3d8_scene_early.h" /* early_sheet, early_effect: a new effect, drawn ahead of the sky's sheets for a frame */
 /* A 3D draw into the world's scene, blended and writing no depth (scene_note): the first effect over the world, which ends the
- * scene. Not the game's own character shadow (game_shadow_laid) */
+ * scene. Not the game's own character shadow (game_shadow_laid), nor one drawn ahead of its order (early_effect) */
 static int scene_effect_ends(const GfxDraw* d, uint32_t nverts)
 {
     if (game_shadow_laid(d))
@@ -4751,15 +4759,18 @@ static int scene_effect_ends(const GfxDraw* d, uint32_t nverts)
         return 0;
 #endif
     const int round_camera = g_dev.cur.xf[2][12] == 0.0f && g_dev.cur.xf[2][13] == 0.0f && g_dev.cur.xf[2][14] == 0.0f;
-    /* ... or an effect's own model near the camera, added (Hu'Xzoi's door glow), once most of the world is drawn (a character,
-     * or 60% of the draws the last frames took: scene_far_along): the game's effect order put it before the first particle
-     * some frames and after it others, and the height fog went over it only when it came before - it flickered */
-    int own_model = 0;
+    if (!effects_after_sky() || !round_camera)
+        return !d->fs.fog && !d->vs.fog_vertex;
+    early_sheet(d, nverts);
+    /* an effect near the camera, or an effect's own model there, added (Hu'Xzoi's door glow), once most of the world is drawn (a
+     * character, or 60% of the draws the last frames took: scene_far_along): the game's effect order put it before the first
+     * particle some frames and after it others, and the height fog went over it only when it came before - it flickered */
+    int ends = camera_effect(d);
 #ifdef VANACORE
     uint32_t before;
-    own_model = round_camera && d->pipe.dst == 2 && d->pipe.op == 1 && camera_near() && scene_far_along(&before);
+    ends = ends || (d->pipe.dst == 2 && d->pipe.op == 1 && camera_near() && scene_far_along(&before));
 #endif
-    return effects_after_sky() && round_camera ? (camera_effect(d) || own_model) && !sky_sheet(d, nverts) : !d->fs.fog && !d->vs.fog_vertex;
+    return ends && !sky_sheet(d, nverts) && !early_effect();
 }
 
 static void scene_note(GfxDraw* d, uint32_t nverts)
@@ -6008,6 +6019,7 @@ static void grass_hook(const GfxDraw* d, uint32_t prim, uint32_t count, uint32_t
 
 #include "d3d8_water.h" /* VanaCore's water: what it is (water_tile_shape, water_model), its draws (water_draw, water_shade) and its pass (water_pass) */
 #include "d3d8_rain.h" /* VanaCore's rain: the streaks, splashes and shelter (rain_pass) */
+#include "d3d8_water_walk.h" /* the ripples characters make in VanaCore's water (water_walk_update, water_walk_bind) */
 #include "d3d8_weather.h" /* VanaCore's other weathers: snow, dust, leaves, embers, motes, ash (weather_pass) */
 #include "d3d8_snowfall.h" /* ... and the snow settling on the world and the characters (snowfall_pass) */
 #include "d3d8_sand.h" /* Living Sand: the weather and wind it's given, its passes (sand_pass, sand_late_pass; sand.c) */
@@ -6111,6 +6123,8 @@ static void window_look(GfxDraw* d, int window_scaled, int window_tinted)
 #include "d3d8_kerb.h"     /* kerb_after: VanaCore's kerbs where the paving changes, drawn after the frame's first relief paving */
 #include "d3d8_sundisc.h"  /* sundisc_after: [graphics.effects] sun_disc, a disc drawn after the game's sun glow */
 #include "d3d8_glow_depth.h" /* glow_depth: a solid glowing or see-through body's depth into the world's */
+#include "d3d8_weapon_glow.h" /* weapon_glow_keep, _scene: an addon's glow on characters' weapons and armour (vana.world.glow) */
+#include "d3d8_weapon_fx.h" /* weapon_fx_solid, _lay: light sabers, trails and sparks (vana.world.saber, trail, sparks) */
 
 /* d3d8_drop_draws: how deep in windows drawn into nothing (gamewin.cpp) the game is */
 static int g_drop_draws;
@@ -6197,6 +6211,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
         seek_note(d, prim, count, first, nverts, up_data, up_stride);
         return;
     }
+    ride_sky(d, prim, nverts); /* the sky turned as a ride's scenery is (d3d8_ride_sky.h) */
     float water_lo[3] = { 0 }, water_hi[3] = { 0 };
     d->water =(uint8_t)water_model(d, nverts, up_data, water_lo, water_hi);
     if (water_layer(d, prim, nverts, up_data))
@@ -6231,6 +6246,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
         return;
 #ifdef VANACORE
     scene_char(d, scene_was);
+    water_shore_take(d); /* (before the first character: d3d8_water_shore.h) */
     character_draw_hooks(d);
     if (sand_twister_take(d, up_data)) /* a storm's twister: its funnel drawn by Living Sand in its place (d3d8_sand.h) */
         return;
@@ -6294,6 +6310,7 @@ static void draw_packet(uint32_t prim, uint32_t count, uint32_t start, uint32_t 
         water_tris_draw(d);
     else
         run_draw(d, up_data);
+    weapon_glow_keep(d); /* (d3d8_weapon_glow.h) */
     glow_depth(d); /* a solid summon's or trust's depth into the world's: the game draws it only into the glow's picture */
     chatfont_laid(d);
     tips_gradient(d, prim, n, up_data, up_stride); /* [client] tips.rarity.gradient: over an item's details' background */
@@ -6398,6 +6415,8 @@ static void Texture_GetSurfaceLevel(Guest* g)
 #define LOCK_NOOVERWRITE 0x1000u
 #define LOCK_DISCARD 0x2000u
 
+#include "d3d8_sight.h" /* sight_read, sight_take_ticket: a character's visibility probe read behind the answer the game gets */
+
 /* D3DLOCKED_RECT for a surface and an optional RECT. A surface the GPU owns is read back first
  * and written again at unlock; one the game owns is uploaded before its next draw. 0 if the surface has no memory
  * to lock (pitch and bits written as 0). */
@@ -6436,7 +6455,8 @@ static int lock_rect(Obj* s, uint32_t locked, uint32_t rect, uint32_t flags)
              * bit 7 of the blue byte counted over 8x8 samples: 0 hidden .. 256 fully visible) reads fully visible,
              * with no wait for the GPU. Reading it for real stalls the CPU on the whole scene every frame (7-8 ms at
              * a 4096x4096 background), and a late answer makes characters flicker; answering visible draws what the
-             * probe would have hidden, which the depth test hides anyway. FFXI_PROBE=gpu reads it. Not so the sky
+             * probe would have hidden, which the depth test hides anyway (what it hides can't be targeted either:
+             * sight_read, core/sight.cpp). FFXI_PROBE=gpu reads it. Not so the sky
              * probe: the sun's lens flare draws without a depth test, so it is the probe that hides it behind walls.
              * That one reads a frame late, for free; the flare writes no depth, so the late answer does not feed back
              * into the next. */
@@ -6446,7 +6466,7 @@ static int lock_rect(Obj* s, uint32_t locked, uint32_t rect, uint32_t flags)
             if (visible && sky)
                 gfx_tex_read_async(g, face, level, GUEST_PTR(bits), pitch);
             else if (visible && probe)
-                memset(GUEST_PTR(bits), 0xFF, (size_t)pitch * s->height);
+                sight_read(s, sight_take_ticket()), memset(GUEST_PTR(bits), 0xFF, (size_t)pitch * s->height);
             else if (async && (flags & LOCK_READONLY) && s->width * s->height <= 128 * 128)
                 gfx_tex_read_async(g, face, level, GUEST_PTR(bits), pitch);
             else

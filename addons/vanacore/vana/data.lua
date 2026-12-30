@@ -251,13 +251,13 @@ local function japanese_font_list(section, key)
     return list
 end
 
--- Font file: Browse, Windows' Open dialog for a .ttf or .otf from anywhere on the PC: copied into VanaCore's fonts folder (it
+-- Font file: Browse, Windows' Open dialog for a .ttf, .ttc or .otf from anywhere on the PC: copied into VanaCore's fonts folder (it
 -- loads at every start, and every font list has it) and set as section.key (no key: only added, True Font's Custom Fonts).
 -- The dialog opens once the click is let go (release).
 local function font_browse(section, key)
     return { kind = 'action', label = key ~= nil and 'Font file' or 'Add a font', text = 'Browse', icon = 'folder', release = true, rebuild = true,
              source = key ~= nil and (section .. '.' .. key) or 'fonts.add', -- (its ImGui id's: one page has more than one Font file row)
-             tip = 'A .ttf or .otf font from anywhere on your PC. It is copied into Tsunagi\'s fonts folder, so every font list has it.',
+             tip = 'A .ttf, .ttc or .otf font from anywhere on your PC. It is copied into Tsunagi\'s fonts folder, so every font list has it.',
              run = function ()
                  if vana.ui == nil or vana.ui.add_font == nil then
                      return
@@ -1032,6 +1032,14 @@ local function needs_dx(row)
     return row
 end
 
+-- An option of My Weapons Glow (Mods > ???), under it and locked while it's off (its Colour while Match weapon colours is on too)
+function M.weaponglow_row(row)
+    local function on(key) return (tonumber(vana.config.get('client', key) or '') or 0) ~= 0 end
+    row.sub = true
+    row.lock_if = function () return not on('weaponglow') or row.kind == 'colour' and on('weaponglow.match') end
+    return needs_dx(row)
+end
+
 -- A row of VanaCore's own water (Water Shader's Water Style at Custom, [graphics] water.style 1): locked at Game, where the
 -- game's water is drawn and these do nothing
 local function custom_water(row)
@@ -1133,8 +1141,27 @@ local function pivot_root()
     return root
 end
 
+-- The Pivot page's: whose game it is, and what its Check button found
+M.pivot = {}
+
+-- PlayOnline as installed: catseyexi is never used there (src/core/pivot.cpp's server_first)
+function M.pivot.retail()
+    return vana.game ~= nil and vana.game.server ~= nil and (vana.game.server() or {}).retail == true
+end
+
+-- Whether CatsEyeXI's own overlay belongs in the pivot folder: not on retail, nor on a server known to be another
+function M.pivot.wants_catseyexi()
+    if M.pivot.retail() then
+        return false
+    end
+    local server = vana.game ~= nil and vana.game.server ~= nil and vana.game.server() or {}
+    local known = server.name or server.host
+    return known == nil or known:lower():find('catseye', 1, true) ~= nil
+end
+
 -- [pivot.order]'s overlays, lowest number first, without catseyexi: the server's own (the DATs for its custom
--- content), which VanaCore uses first whenever the pivot folder has it, listed or not (true as the second value).
+-- content), which VanaCore uses first whenever the pivot folder has it, listed or not (true as the second value; never on
+-- retail).
 local function pivot_order()
     local order = {}
     for n = 0, 99 do
@@ -1143,7 +1170,7 @@ local function pivot_order()
             order[#order + 1] = name
         end
     end
-    return order, vana.fs.is_dir(pivot_root() .. '\\catseyexi') == true
+    return order, not M.pivot.retail() and vana.fs.is_dir(pivot_root() .. '\\catseyexi') == true
 end
 
 -- A folder laid out like the FFXI folder: a ROM folder (ROM, ROM2 ...), a sound folder (sound,
@@ -1185,6 +1212,76 @@ local function pivot_overlays()
         end
     end
     return on, off, root, server
+end
+
+-- What's wrong with the overlays, a line each, for Check: `on` and `off` as pivot_overlays gives them
+function M.pivot.problems(root, on, off)
+    local lines, loose = {}, is_overlay(root)
+    if loose then
+        lines[#lines + 1] = 'The game files are straight in the pivot folder. Put them in a folder of their own in it, such as pivot\\maps.'
+    end
+    local used = { catseyexi = true } -- the pivot folder's own folders with an overlay in them, or their name if they are one
+    for _, name in ipairs(off) do
+        used[name:lower():match('^[^\\]+')] = true
+    end
+    for _, name in ipairs(on) do
+        local full = name:match('^%a:[\\/]') or name:match('^[\\/][\\/]')
+        local folder = full and name or root .. '\\' .. name
+        if not full then
+            used[name:lower():gsub('/', '\\'):match('^[^\\]+') or ''] = true
+        end
+        if not vana.fs.is_dir(folder) then
+            lines[#lines + 1] = name .. ': its folder is gone. Put it back, or switch it off.'
+        elseif not is_overlay(folder) then
+            local inside = find_overlays(folder, '', 1, {})[1]
+            lines[#lines + 1] = inside ~= nil and name .. ': its files are a folder further in. Switch on ' .. name .. '\\' .. inside .. ' instead.'
+                or name .. ': no ROM or sound folder in it, so it does nothing.'
+        end
+    end
+    for _, name in ipairs(vana.fs.list(root, '', 'folders') or {}) do
+        if not used[name:lower()] and not loose then
+            lines[#lines + 1] = name .. ": no ROM or sound folder in it, so it can't be used."
+        end
+    end
+    return lines
+end
+
+-- The page's two buttons
+function M.pivot.open()
+    local root = pivot_root()
+    if not vana.system.open_folder(root) then
+        print('Tsunagi: the pivot folder is not there: ' .. root)
+    end
+end
+function M.pivot.check()
+    M.pivot.checked = vana.time.clock()
+end
+
+-- What Check found, as banners at the top of the page: until the page is built again for something else
+function M.pivot.checked_rows(root, on, off, server)
+    if M.pivot.checked == nil or vana.time.clock() - M.pivot.checked > 1 then
+        return {}
+    end
+    if not vana.fs.is_dir(root) then
+        return {} -- (its own banner says so)
+    end
+    local rows = {}
+    for _, line in ipairs(M.pivot.problems(root, on, off)) do
+        rows[#rows + 1] = callout('Needs fixing', line, 'warning')
+    end
+    local using = #on + (server and 1 or 0)
+    local found = using + #off
+    if found == 0 then
+        rows[#rows + 1] = callout('No overlays yet', 'Copy each mod into the pivot folder in a folder of its own, with its ROM folder in it, then press Check.', 'basic')
+    elseif #rows == 0 then
+        local enabled = ini_value('pivot', 'enabled')
+        if enabled ~= nil and enabled ~= '0' then
+            rows[#rows + 1] = callout(using > 0 and 'Pivot is set up' or 'Nothing switched on',
+                                      ('%d overlay%s found, %d switched on.'):format(found, found == 1 and '' or 's', using),
+                                      using > 0 and 'success' or 'basic')
+        end
+    end
+    return rows
 end
 
 -- [pivot.order] written afresh from `order` (0 first), catseyexi first when the pivot folder has it.
@@ -2259,6 +2356,21 @@ function M.pinned(label, section, key, lo, hi, min, max, step, fmt)
     return row
 end
 
+-- A setting's two pins as its strength at night and by day: the day's is `key` itself, kept from before there were two, and the
+-- night's <key>.night. Never more at night than by day (their defaults: at_night, by_day)
+function M.night_day(label, section, key, at_night, by_day, min, max, step, fmt)
+    local row = M.pinned(label, section, key, at_night, by_day, min, max, step, fmt)
+    local night, day = row.parts[1], row.parts[2]
+    night.key, day.key = key .. '.night', key
+    row.source, row.pins = night.key, { 'at night', 'by day' }
+    night.get = function ()
+        local days = tonumber(vana.config.get(section, key) or '') or by_day
+        local own = tonumber(vana.config.get(section, night.key) or '') or at_night
+        return math.max(min, math.min(max, own, days))
+    end
+    return row
+end
+
 -- ... whose typed numbers go beyond the slider's ends, from `low` to `high` (free, for each pin)
 function M.free_pins(row, low, high)
     for _, part in ipairs(row.parts) do
@@ -2355,9 +2467,10 @@ TIPS.rows = {
         .. '% of the screen: a share of your monitor, whatever the window.',
     ['ui.aspect'] = 'The shape the menus and text keep when the window is another shape. Changes at once.\n'
         .. 'Game resolution: the game resolution\'s shape, centred.\n'
+        .. 'Window\'s shape: laid out to fit the window, edge to edge, not stretched.\n'
         .. 'Fill the window: stretched to the window\'s shape.\n'
         .. '5:4 to 48:9: always that shape, centred.\n'
-        .. 'Works with UI resolution on Fit the game window (or a size of that shape).',
+        .. 'A set shape works with UI resolution on Fit the game window (or a size of that shape).',
     ['window.resizable'] = 'Lets you drag the window edges to resize it, and maximize it.',
     ['window.position'] = 'Where the game window sits on your screen.\nDefault: where the game puts it.\nRemembered: where you last left it, for each character.\nCentered: the middle of the screen.',
     ['window.monitor'] = 'Moves the game window to another monitor.\nScreen-sized resolutions change to fit it.',
@@ -2389,7 +2502,7 @@ TIPS.rows = {
     ['client.framepacing'] = 'At 60 FPS, keeps characters\' motion and weapon skills, spells and effects at real speed when the frame rate drops, instead of slowing down.',
     ['client.framepacing.smooth'] = 'Above 60 FPS (Max FPS 120, 144 and so on, or Unlocked), keeps the game at its normal speed: animations, effects, the camera and the interface. TrueFPS\'s timing, by SQLCommit.\n'
         .. 'Off: above 60 is 60, and Unlocked runs the game fast.',
-    ['client.autorun.walk'] = 'Keeps auto-run in walk mode (walk, then the auto-run key) playing the walk motion below 60 FPS, instead of a slow run.',
+    ['client.autorun.walk'] = 'Below 60 FPS, your character\'s run and walk animations play at the same speed on auto-run as when you hold the key.',
     ['client.packetflow'] = 'Sends to the server as soon as it has answered, instead of waiting out the game\'s own delay. Zoning is much faster. What the PacketFlow plugin did. Turn it off if your server doesn\'t allow it.',
     ['client.simplelog.fix'] = 'Stops SimpleLog throwing away spells, weapon skills and abilities it wrongly takes for repeats, which left them with no animation and no chat line. Packets the server really sends twice are still caught.',
     ['client.packets.keepactions'] = 'When an addon blocks a spell, weapon skill or ability from the server, the game still gets it, so its animation always plays. Its chat line stays hidden, as the addon wanted.',
@@ -2613,6 +2726,7 @@ TIPS.rows = {
     ['graphics.fog.end'] = 'How far away the fog is solid.',
     -- Shadows
     ['graphics.effects.sun'] = 'How dark the shadows are by day. 0 turns them off, night time too.',
+    ['graphics.sun.moving'] = 'The land, track and trees that move past the monorail cast shadows. No other zone changes.',
     ['graphics.effects.sun_casters'] = 'What throws shadows by day.\n'
         .. 'All: characters and scenery (buildings, trees, cliffs).\n'
         .. 'Characters: players, NPCs and monsters. Scenery already has shading painted on.\n'
@@ -2895,6 +3009,10 @@ TIPS.rows = {
     ['graphics.weather.dark'] = 'Ash and dark wisps in gloom and darkness. 0 is none.',
     ['graphics.water.ripples'] = 'How strong the fine ripples over the waves are.',
     ['graphics.water.ripple.size'] = 'How large the fine ripples are.',
+    ['graphics.water.walk'] = 'You, other players, NPCs and monsters leave ripples when moving through the water. Needs the water pass.',
+    ['graphics.water.walk.size'] = 'How big the ripples are.',
+    ['graphics.water.walk.distance'] = 'How far the ripples spread before they fade away.',
+    ['graphics.water.walk.smooth'] = 'How soft the ripples are. 0 keeps every small ripple.',
     ['graphics.water.colour'] = 'Slide the water from blue to green.',
     ['graphics.water.brightness'] = 'How bright the water is.',
     ['graphics.water.shallowness'] = 'How see-through the water is.',
@@ -2903,14 +3021,16 @@ TIPS.rows = {
     ['graphics.water.speed'] = 'How fast the waves move.',
     ['graphics.water.size'] = 'How big each wave is.',
     ['graphics.water.direction'] = 'Which way the waves travel.',
-    ['graphics.water.reflection'] = 'How much of the sky shows in the water.',
+    ['graphics.water.reflection'] = 'How strongly the sky shows in the water.',
+    ['graphics.water.debris'] = 'Fine silt, specks and bits of leaf drifting in and on the water. 0 is off. Needs the water pass.',
+    ['graphics.water.shine'] = 'How glossy the water is. 0 is soft, with the bed showing through. 1 is shiny, like a mirror.',
     ['graphics.water.glint'] = 'The sparkle of the sun and moon on the water.',
     ['graphics.water.glint.size'] = 'How big the sparkles are.',
-    ['graphics.water.mirror'] = 'How strongly the world around the water is mirrored in it: the shore, trees, walls and cliffs. 0 is off. Custom needs the water pass.',
+    ['graphics.water.mirror'] = 'How strongly the shore, trees, cliffs and characters show in the water: the first pin at night, the second by day. It rises from 5:30 to 6:40 and falls from 18:00 to 19:00, game time. 0 is off.',
     ['graphics.water.style'] = 'Custom: Tsunagi\'s own water. Game: the game\'s own water, with the world and the sky mirrored in it (DirectX 12).',
-    ['graphics.water.mirror.scale'] = 'How sharp the mirrored world is: its size as a share of the picture. Lower is softer and faster.',
-    ['graphics.water.mirror.reach'] = 'How far from the camera things are still mirrored, in yalms. 0 mirrors everything drawn. Lower is faster.',
-    ['graphics.water.mirror.waves'] = 'How much the waves break up the mirrored world. 0 is a still mirror.',
+    ['graphics.water.mirror.scale'] = 'How sharp the reflections are. Lower is softer and faster.',
+    ['graphics.water.mirror.reach'] = 'How far away things still show in the water, in yalms. 0 is no limit. Lower is faster.',
+    ['graphics.water.mirror.waves'] = 'How much the waves blur and break up the reflections. 0 is a still mirror.',
     -- Mass grass
     ['graphics.grass.radius'] = 'How far from you grass is drawn, in tens of yalms: 7 is 70. Click the number to type up to 50.',
     ['graphics.grass.density'] = 'How thickly the grass grows: 100% is the most. More costs frame rate and video memory.',
@@ -3144,7 +3264,7 @@ TIPS.rows = {
     ['client.chat.shadow'] = 'A dark shadow or outline behind the game font\'s chat text, so it reads over bright scenery. True Font has its own Outline.',
     ['client.chat.shadow.opacity'] = 'How dark the chat text shadow is.',
     ['client.truefont.disable'] = 'Every True Font area of the interface off at once: the game\'s own letters in the menus, buttons, lists, windows and chat, wherever each area\'s switch is (Menus and Equipment are on Game Options). A font switched on in Game Options > Buttons, and the nameplates and damage numbers, keep their own switches. Each area\'s settings are kept for when this is turned off.',
-    ['client.truefont.family'] = 'The font every True Font area uses unless it has its own. Custom Fonts adds any .ttf or .otf to the lists.',
+    ['client.truefont.family'] = 'The font every True Font area uses unless it has its own. Custom Fonts adds any .ttf, .ttc or .otf to the lists.',
     ['client.truefont.japanese'] = 'The font for kana, kanji and other full-width letters in every True Font area. Each area\'s font uses Windows\' Japanese font where it has none.',
     ['client.truefont.outline'] = 'A black outline round True Font\'s letters, this many pixels wide. 0 is none. Each area\'s own Outline (under its font) once that is moved.',
     ['client.truefont.outline.opacity'] = 'How dark the outline is (every area\'s).',
@@ -3248,7 +3368,7 @@ TIPS.rows = {
     ['client.profile.clean'] ='Lines the Profile panel up: labels at the left, their values in one column, a row each.',
     ['client.profile.title.color'] = 'The colour of the Profile panel\'s title bars (Profile, Monstrosity), and Job Levels\', Combat Skills\', Magic Skills\' and Craft Skills\'.',
     ['client.profile.title.opacity'] = 'How solid those title bars are: the Profile panel\'s, Job Levels\', Combat Skills\', Magic Skills\' and Craft Skills\'.',
-    ['client.equip.font'] = 'What draws the Equipment window\'s slot names (Main, Sub, Range...): the game\'s font, True Font, or Hidden to leave them out. Under an item they stay under its picture, as the game draws them. Only the settings here change it.',
+    ['client.equip.font'] = 'What draws the Equipment window\'s slot names (Main, Sub, Range...): the game\'s font, True Font, or Hidden to leave them out. Under an item they stay under its picture, as the game draws them. The Check window\'s follow it. Only the settings here change it.',
     ['client.equip.font.family'] = 'This area\'s own font, or the default font.',
     ['client.equip.font.size'] = 'The font\'s size, in pixels at the interface\'s size.',
     ['client.equip.stats.font'] = 'What draws the Equipment window\'s stats: its element numbers, Attack and Defense, and the stats under it; and the /check stats box. Only the settings here change it.',
@@ -3294,6 +3414,9 @@ TIPS.rows = {
     ['client.chat.border.solid'] = 'Draws the chat border as a plain line in the border colour. Off, the chat\'s corners stay square: cut or rounded corners need this line, or the border at 0%.',
     ['client.input.border.solid'] = 'Draws the chat input border as a plain line in the border colour. Off, its corners stay square: cut or rounded corners need this line, or the border at 0%.',
     ['client.input.hidetab'] = 'Hides the Say / Shout / Linkshell tab above the chat input.',
+    ['client.search.font'] = 'What draws the /sea results: the title, jobs, races, ranks, names and areas. Until set, the Titles\' letters.',
+    ['client.search.font.family'] = 'The search results\' own font, or the default font. Unset, the titles\' font.',
+    ['client.search.font.size'] = 'The font\'s size, in pixels at the interface\'s size. Each row is made smaller where it\'s too wide for the window. Unset, the titles\' size. 0 hides the letters.',
     ['client.chattabs.font'] = 'The tabs over the chat log when you open it to scroll (Window, Say, Tell...). True Font writes each tab\'s whole name in its tab, in the font below. Until set, the Titles\' letters.',
     ['client.chat.tabs.names'] = 'Full names (Linkshell 2, Party) or short ones (LS2, PT), which fit the narrow tabs.',
     ['client.chat.tabs.align'] = 'Each name from its tab\'s left, or in the middle of the part of its tab you can see.',
@@ -3855,9 +3978,9 @@ local COMMANDS = {
     { 'abtest', "Compare two settings' FPS", '/abtest <setting>=<a>,<b>: flips a graphics setting back and forth and compares the frame rate of each.\n'
                                             .. '/vana abtest does the same and stays on.' },
     { 'camtrace', 'Camera trace to the log', "Writes the camera's recent walls and lock to vanacore.log, for camera bug reports." },
-    { 'console', 'The console window', '/console opens or closes the console: what addons and plugins print and their errors, '
-                                       .. 'colour coded, with a line to type commands in.\n/console <addon> shows only its lines; '
-                                       .. '/console clear empties it.' },
+    { 'logs', 'The Logs window', '/logs opens or closes the Logs window: what addons and plugins print and their errors, '
+                                 .. 'colour coded, with a line to type commands in.\n/logs <addon> shows only its lines; '
+                                 .. '/logs clear empties it.' },
     { 'lua', "Windower's //lua", "//lua load, unload, reload or list (l, u, r) runs /addon's, as Windower's console command does.\n"
                                   .."lua invoke and lua command stay the Windower addons' own." },
     { sub = 'The /vana window' },
@@ -3883,6 +4006,8 @@ local COMMANDS = {
     { 'bind', 'Bind a key', '/bind <key> <command>. The keybinds window (/keybinds) does it with the mouse.', kept = true },
     { 'unbind', 'Unbind a key', '/unbind <key>.', kept = true },
     { 'unbindall', 'Unbind every key', 'Takes every key bind off.', kept = true },
+    { 'console', 'Run a Windower command', '/console <command> runs the command, as in Windower: /console exec blu/ws.txt, '
+                                           .. '/console send @others follow Name.\n/con does the same.', kept = true },
     { 'alias', 'Name a command yourself', '/alias <name> <command>: a name of your own for a command.\n'
                                           .. 'For /ss: /alias /ss /screenshot (a line in scripts\\boot.txt keeps it).', kept = true },
     { 'raw', 'Send a line past addons', "/raw <command> sends the command to the game as it is, past every plugin and addon (Ashita's /raw).", kept = true },
@@ -3912,14 +4037,6 @@ local function commands_rows()
                 row.tip = row.tip .. '\nOff: /' .. c[1] .. ' and //' .. c[1] .. ' go to your own addons and plugins, and the game.'
             end
             rows[#rows + 1] = row
-            if c[1] == 'console' then
-                -- [client] console.windower (console.cpp's windower_line): "/console <command>" in old macros
-                local run = resets(toggle('/console <command> runs it, as in Windower', 'client', 'console.windower', false))
-                run.tip = 'For macros written for Windower: /console exec blu/ws.txt and /console send @others follow Name run the command.\n'
-                          .. '/con does the same. /console alone still opens the console.\n'
-                          .. "Off: /console <addon> shows that addon's lines."
-                rows[#rows + 1] = run
-            end
         end
     end
     return rows
@@ -4159,7 +4276,7 @@ function M.display_rows()
                    -- the picture's shape and smoothing (under Picture till asked for here, 2026-11-10)
                    as_dropdown(choice('Aspect ratio', 'graphics', 'aspect', 'auto', aspects({ { 'auto', 'Fit the window' }, { 'original', 'Original FFXI' }, { 'off', 'Off' } }))),
                    typed(dropdown('UI resolution', 'ffxi', 'resolution.ui', '', resolutions('resolution.ui', 'Same as Resolution')), 64, 16384),
-                   needs_dx(as_dropdown(choice('UI aspect ratio', 'ui', 'aspect', 'game', aspects({ { 'game', 'Game resolution' }, { 'off', 'Fill the window' } })))),
+                   needs_dx(as_dropdown(choice('UI aspect ratio', 'ui', 'aspect', 'game', aspects({ { 'game', 'Game resolution' }, { 'window', 'Window\'s shape' }, { 'off', 'Fill the window' } })))),
                    needs_dx(choice('Anti-aliasing', 'graphics', 'antialias', 'off', { { 'off', 'Off' }, { 'fxaa', 'FXAA' } })),
                    -- drag the edges / maximize, in a window (on by default, 2026-11-29; the Resolution sub-panel's last, under Anti-aliasing, 2026-12-06)
                    (function (row) row.show_if = function () return not full end return row end)(
@@ -4268,7 +4385,7 @@ function M.settings_rows()
         toggle('Load addons after character login', 'addons', 'delay.login', true, true),
         toggle('Reload addons when you change characters', 'addons', 'reload.login', true),
         toggle('Close Vana Addons with ESCAPE', 'addons', 'close.escape', false), -- (read by cexi-addons' addons: their gfx.lua, look.lua, pad.lua)
-        toggle('Fix Auto Run/Walk', 'client', 'autorun.walk', false),
+        toggle('Fix Auto Run/Walk', 'client', 'autorun.walk', true),
         toggle('Frame pacing', 'client', 'framepacing', true),
         toggle('Smooth above 60 FPS', 'client', 'framepacing.smooth', true),
         toggle('Packet flow', 'client', 'packetflow', true),
@@ -4857,7 +4974,7 @@ local TABS = {
                     return row
                 end)(toggle('Close it when the game ends', 'client', 'autoclose', false, true)),
                 -- (the shadows' redraw speed rows are Graphics > Shadows > GPU Redraw Options now)
-                subheader('Logging'),
+                subheader('Logging'), -- (the /logs window's Logging has these switches too: src/core/console_logging.cpp)
                 toggle('Enable logs', 'logging', 'enabled', true),
                 logged(choice('Crash dumps', 'logging', 'crashdumps', '1', { { '0', 'Off' }, { '1', 'Normal' }, { '2', 'Full memory' } }, true)),
                 note('What a crash leaves. Off: one line in the log. Normal: a full report in the log and a .dmp file (15-40 MB). '
@@ -5253,6 +5370,8 @@ local TABS = {
                 -- across it as you walk instead of popping
                 slider('Sharp shadow fade', FX, 'sun_handoff', 0.5, 0.05, 0.9, 0.05, '%.2f'),
                 needs_dx12(toggle('Shadows from things off screen', FX, 'sun_seek', true)),
+                -- the scenery that slides past a ride standing still (graphics_rides.h; its zones, sun.moving.zones, an ini edit)
+                toggle('Enable Monorail Shadows', 'graphics', 'sun.moving', true),
                 -- (out of the rows most players set on 2026-12-07: Josh)
                 slider('Underside Shadows', FX, 'sun_face', 1, 0, 1, 0.05),
                 -- on characters too: their own narrower blur (sun_soft_chars, ini alone, 0 by default) let a rocky monster's
@@ -5606,8 +5725,8 @@ local TABS = {
                 callout('Extremely beta', 'Being heavily tested and debugged right now. What you see is not the final look.', 'danger'),
                 note("Custom is Tsunagi's own water in place of the game's: the zone's flat water tiles (Bastok Markets'), the game's level water models (the sea) and, with Find water at All, the ponds and streams in the zone's own meshes, wherever your footsteps say there's water. Waterfalls stay the game's. Game keeps the game's own water and mirrors the world and the sky in it (DirectX 12). Off, the game's water is drawn."),
                 -- Water Style (water.style): Custom, VanaCore's own water (the rows below); Game, the game's own water given the
-                -- reflections (Direct3D 12's: gfx_d3d12_water_hlsl.h), as strong as World mirror, reaching Mirror reach, rippled by
-                -- Mirror ripple; the rows of VanaCore's own water locked (custom_water)
+                -- reflections (Direct3D 12's: gfx_d3d12_water_hlsl.h), as strong as Reflection strength, reaching Reflection distance,
+                -- broken up by Reflection waviness; the rows of VanaCore's own water locked (custom_water)
                 needs_dx(choice('Water Style', 'graphics', 'water.style', '1', { { '0', 'Game' }, { '1', 'Custom' } })),
                 custom_water(needs_dx(choice('Find water', 'graphics', 'water.detect', '2', { { '0', 'Tiles' }, { '1', 'Water models' }, { '2', 'All' } }))),
                 subheader('Depth'),
@@ -5622,6 +5741,7 @@ local TABS = {
                 custom_water(needs_dx(slider('Foam', 'graphics', 'water.foam', 1, 0, 3, 0.05))),
                 custom_water(needs_dx(slider('Waterfalls', 'graphics', 'water.falls', 1, 0, 3, 0.05))),
                 custom_water(needs_dx(slider('Caustics', 'graphics', 'water.caustics', 1, 0, 3, 0.05))),
+                custom_water(needs_dx(slider('Debris', 'graphics', 'water.debris', 1, 0, 3, 0.05))),
                 custom_water(needs_dx(slider('Relief', 'graphics', 'water.relief', 1, 0, 3, 0.05))),
                 -- VanaCore's rain (src/gfx/d3d8_rain.h, gfx_hlsl_rain.h): while the weather is rain
                 subheader('Rain'),
@@ -5662,15 +5782,21 @@ local TABS = {
                 custom_water(needs_dx(slider('Direction', 'graphics', 'water.direction', 0, 0, 360, 5, '%d\194\176'))),
                 custom_water(needs_dx(slider('Ripples', 'graphics', 'water.ripples', 1, 0, 3, 0.05))),
                 custom_water(needs_dx(slider('Ripple size', 'graphics', 'water.ripple.size', 1, 0.25, 4, 0.05))),
+                subheader('Character & NPC ripples'),
+                custom_water(needs_dx(toggle('Character & NPC ripples', 'graphics', 'water.walk', false))),
+                custom_water(needs_dx(slider('Size', 'graphics', 'water.walk.size', 1, 0.5, 3, 0.05))),
+                custom_water(needs_dx(slider('Distance', 'graphics', 'water.walk.distance', 8, 2, 20, 0.5, '%.1f yalms'))),
+                custom_water(needs_dx(slider('Smoothness', 'graphics', 'water.walk.smooth', 0.5, 0, 1, 0.05))),
                 subheader('Reflections'),
-                custom_water(needs_dx(slider('Sky reflection', 'graphics', 'water.reflection', 1, 0, 2, 0.05))),
-                custom_water(needs_dx(slider('Sun and moon glint', 'graphics', 'water.glint', 1, 0, 3, 0.05))),
-                custom_water(needs_dx(slider('Glint size', 'graphics', 'water.glint.size', 1, 0.2, 4, 0.05))),
-                needs_dx(slider('World mirror', 'graphics', 'water.mirror', 1, 0, 2, 0.05)),
+                needs_dx(M.night_day('Reflection strength, night to day', 'graphics', 'water.mirror', 0.5, 1.15, 0, 2, 0.05)),
                 note("The shore, trees, walls and cliffs mirrored in the water, upside down and broken up by the waves, and the sky as it is (clouds, a dusk's colours), where the water showed two sky colours alone. Custom needs the water pass. With Reflections' Method at Ray Tracing, all water mirrors the zone. Without it, Custom mirrors one level at a time, the lake, pond or sea nearest the camera. 0 is off."),
-                custom_water(needs_dx(slider('Mirror detail', 'graphics', 'water.mirror.scale', 0.5, 0.25, 1, 0.05))),
-                needs_dx(slider('Mirror reach', 'graphics', 'water.mirror.reach', 300, 0, 2000, 10, '%d')),
-                needs_dx(slider('Mirror ripple', 'graphics', 'water.mirror.waves', 1, 0, 4, 0.05)),
+                custom_water(needs_dx(slider('Shine', 'graphics', 'water.shine', 0, 0, 1, 0.05))),
+                custom_water(needs_dx(slider('Reflection sharpness', 'graphics', 'water.mirror.scale', 0.5, 0.25, 1, 0.05))),
+                needs_dx(slider('Reflection distance', 'graphics', 'water.mirror.reach', 300, 0, 2000, 10, '%d')),
+                needs_dx(slider('Reflection waviness', 'graphics', 'water.mirror.waves', 1, 0, 4, 0.05)),
+                custom_water(needs_dx(slider('Sky strength', 'graphics', 'water.reflection', 1, 0, 2, 0.05))),
+                custom_water(needs_dx(slider('Sun and moon sparkle', 'graphics', 'water.glint', 1, 0, 3, 0.05))),
+                custom_water(needs_dx(slider('Sparkle size', 'graphics', 'water.glint.size', 1, 0.2, 4, 0.05))),
                 -- VanaCore's weathers other than rain (src/gfx/d3d8_weather.h): particles in the air round the camera in the server's
                 -- weather, in a zone that has it ([graphics] weather*; graphics_weather.h). weather.preview is this session's only
                 -- shown on the Mods page (vana.lua's MOVED_PANELS; 2026-11-27, "(Experimental)" off its name, the banner instead)
@@ -5833,7 +5959,7 @@ local TABS = {
                 needs_dx12(slider('Build time', 'graphics', 'weather.snow.build', 90, 5, 600, 5, '%d s')),
                 needs_dx12(slider('Thaw time', 'graphics', 'weather.snow.melt', 120, 5, 600, 5, '%d s')),
                 needs_dx12(slider('Opacity', 'graphics', 'weather.snow.opacity', 2, 0, 2, 0.05)),
-                needs_dx12(slider('Thin patches', 'graphics', 'weather.snow.patches', 0.5, 0, 1, 0.05)),
+                needs_dx12(slider('Thin patches', 'graphics', 'weather.snow.patches', 0.3, 0, 1, 0.05)),
                 needs_dx12(M.pinned('Brightness', 'graphics', 'weather.snow.brightness', 1, 1.25, 0.5, 1.5, 0.05)),
                 needs_dx12(M.pinned('Tree clearing fade', 'graphics', 'weather.snow.canopy', 55, 100, 0, 100, 1, '%d y')),
                 needs_dx12(slider('Stone Relief depth', 'graphics', 'weather.snow.relief', 1, 0, 1, 0.05)),
@@ -6380,6 +6506,13 @@ local TABS = {
                 toggle('Big Head', 'client', 'bighead', false),
                 toggle('Big Weapons', 'client', 'bigweapons', false),
                 toggle('Shields on Back', 'client', 'shieldback', false),
+                toggle('Show Weapons While Casting', 'client', 'castweapons', false),
+                needs_dx(toggle('My Weapons Glow', 'client', 'weaponglow', false)),
+                M.weaponglow_row(colour_pick('Colour', 'client', 'weaponglow.color', '#FF6B21')),
+                M.weaponglow_row(toggle('Match weapon colours', 'client', 'weaponglow.match', false)),
+                M.weaponglow_row(slider('Strength', 'client', 'weaponglow.strength', 1, 0, 2.5, 0.05, '%.2fx')),
+                M.weaponglow_row(slider('Size', 'client', 'weaponglow.size', 1, 0.25, 3, 0.05, '%.2fx')),
+                needs_dx(toggle('Party Weapons Glow', 'client', 'weaponglow.party', false)),
                 header('Sparkles'),
                 warning("By default: the Nyzul Isle portal, the four classic Burning Circles, the Shimmering Circle, the Moon Spiral and Qe'Iov Gate.", 'grey'),
                 needs_dx(toggle('Show sparkles', 'graphics', 'sparkles', true)),
@@ -6926,6 +7059,11 @@ local TABS = {
                 place('Position', 'party', 'X: its right edge. Y: its bottom edge.', 99.4, 99, 'party'),
                 anchor('party', true),
                 scaled('party'),
+                element('Password Box', 'Windows'), -- (where an NPC's password is typed: Castle Oztroja's Brass Statues)
+                subheader('Position'),
+                place('Position', 'passinput', 'X: its left edge. Y: its bottom edge. Where you type a password, as at Castle Oztroja\'s Brass Statues.', 0.8, 98.5, 'passinput'),
+                scaled('passinput'),
+                anchor('passinput'),
                 element('Region Map', 'Maps'),
                 subheader('Layout'),
                 (function (row) row.rebuild = true return row end)( -- the rows below lock and unlock by it
@@ -7049,7 +7187,7 @@ local TABS = {
             -- Current Gil and Equipment were left out, and Menus & Lists' switch flipped Clock's, reported 2026-11-06; the titles,
             -- the main menu, the party and alliance lists follow buttons.font or status.font, pinned with them)
             local FOLLOWING = { ['menu.font'] = MENU_FOLLOWERS, ['status.font'] = { 'target.font' },
-                                ['titles.font'] = { 'target.title.font' } }
+                                ['titles.font'] = { 'target.title.font', 'search.font' } }
             local function sharp(section, key, follows)
                 local value = get(section, key)
                 if value ~= '' or not follows then
@@ -7315,6 +7453,10 @@ local TABS = {
                 free(slider('Window effects speed', 'client', 'window.effects.speed', 1, 1, 5, 0.25, '%.2fx'), 1, 25),
                 subheader('Help'), -- the help bar, spell details and comments: their letters and True Font
                 area_font('help.font', 15, true),
+                -- the search results' window (/sea), every word of it (search.font: the titles' until set, those the buttons':
+                -- chatfont.cpp key_for), searchtext.cpp
+                subheader('Search Pages'),
+                area_font('search.font', 11, 'titles.font'),
                 -- the menus' buttons: Global, Main Menu and Action Menu tabs, each its set of keys (button_tabs), as
                 -- buttons.cpp and chatfont.cpp (key_for) read them
                 header('Buttons'),
@@ -7937,19 +8079,27 @@ local TABS = {
     },
     {
         name = 'Pivot',
-        buttons = { { 'Refresh', nil, 'refresh', 'Refresh: look at the folder again' } }, -- the tab built again: the folder looked at afresh
+        buttons = {
+            { 'Open Folder', M.pivot.open, 'folder', 'Open the pivot folder in Explorer' },
+            -- (the tab built again: the folder looked at afresh)
+            { 'Check', M.pivot.check, 'refresh',
+              'Look for new overlays, and check the ones there are set up right', rebuild = true },
+        },
         rows = function ()
             local on, off, root, server = pivot_overlays()
             -- the folder at the top, and what keeps the overlays (catseyexi's above all) from being used
             local rows = { header('Folder'), info('Path', function () return root end) }
             local enabled = ini_value('pivot', 'enabled')
             if enabled == nil or enabled == '0' then
-                rows[#rows + 1] = alert('Pivot is off ([pivot] enabled): no overlay is used')
+                rows[#rows + 1] = alert('Pivot is off: no overlay is used. Turn it on in the launcher, then restart the game')
             end
             if not vana.fs.is_dir(root) then
                 rows[#rows + 1] = alert('Folder not found: no overlay is used')
-            elseif not server then
+            elseif not server and M.pivot.wants_catseyexi() then
                 rows[#rows + 1] = alert("No catseyexi folder in it: CatsEyeXI's own DATs (items, custom content) aren't used")
+            end
+            for _, row in ipairs(M.pivot.checked_rows(root, on, off, server)) do
+                rows[#rows + 1] = row
             end
             rows[#rows + 1] = header('Overlays')
             rows[#rows + 1] = note('Top to bottom: the first with a file serves it. Applies from the next zone.')
@@ -7973,6 +8123,11 @@ local TABS = {
             end
             if #off == 0 then
                 rows[#rows + 1] = note(#on == 0 and 'No overlays in ' .. root or 'Every overlay is in use.')
+            end
+            for _, row in ipairs(rows) do
+                if row.kind == 'overlay' then
+                    row.pivot_off = enabled == nil or enabled == '0' -- (its name in red: draw_overlay)
+                end
             end
             return rows
         end,
