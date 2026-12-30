@@ -29,6 +29,10 @@ const char* resource_string(const char* table, uint32_t index, uint32_t language
 // ITarget::SetTarget: entity `index` targeted as the game's own call sites do it. False for one with no actor (out of
 // render range) or when the game's target isn't found. Game thread.
 bool set_target(uint32_t index);
+// The sub-target's cursor put on entity `index` while one is being chosen (<st>, <stpc>, <stnpc>), the main target left as it
+// is: the player still confirms or cancels it. False with none being chosen, while the party list's cursor has the choice
+// (<stpt>, <stal>), or as set_target. Game thread.
+bool set_sub_target(uint32_t index);
 int32_t resource_string_index(const char* table, const char* text, uint32_t language);
 // An item's name in the game's language (IResourceManager::GetItemById's Name[0]), null for none. The item DATs are
 // read the first time (about 0.4 s). Any thread.
@@ -36,6 +40,7 @@ const char* resource_item_name(uint32_t id);
 // An item's English description as its DAT has it (through Pivot: CatsEyeXI's own), raw bytes (cp932, element icons),
 // null for none. As resource_item_name. Any thread.
 const char* resource_item_description(uint32_t id);
+int resource_item_max_charges(uint32_t id); // -1 when the item can't be read
 // IResourceManager's GetItemById and GetItemByName (language 0 the default) for addons (compat/ashita.lua): an IItem
 // without its Bitmap (ImageSize is there), or the whole one a plugin had made; null for none. resource_item_icon is an
 // item's Bitmap, ImageSize bytes ('' for none), read from its DAT. resource_item_is_stub: whether an address one of those

@@ -19,11 +19,14 @@
 //   is no text: the menu resource places a sprite of the "font    font" sheet for each letter in the button's shape (+4 the
 //   first of its quads, a node +0 the next, +0x10 the quad; a quad +0x32 its texture's name, +0x50 four corners 0x1C apart
 //   with u, v at +0x14, +0x18; +0xC0 and +0xC8 its corners' own x and y, shorts), each letter twice (a faint shadow 2 right
-//   and down first): chatfont's table of the sheet's sprites names each.
+//   and down first): chatfont's table of the sheet's sprites names each. A menu can put other labels on its rows than the
+//   layout has there (the Action Menu's commands, the main menu's Map, the Party menu's Find Member): those are read as the
+//   player sees them (gamewin.cpp's row_label, rowlabels.hpp).
 // - The text and pictures its last draw made, when an addon asked for it in the last few seconds or watches it: the game's letter
 //   printer's letters (chatfont.cpp's hook: lists, values, settings) and the quads of its menu pictures (itemslot.cpp's hook:
 //   the labels' letters, icons, on/off boxes), joined into runs of text. The printer's letters are the font sheet's cells,
 //   given back as the game's Shift-JIS by the game's own conversion (FFXiMain's 0x1011CA80) undone.
+// - The players that draw listed with their jobs, which are pictures: from the game's draw of them (gamewin_players.h).
 namespace vanacore::gamewin {
 
 // A rectangle in the interface's units (the game's own, FFXiMain's interface area): left, top, right, bottom
@@ -35,7 +38,7 @@ struct Rect {
 struct Row {
     int id = 0;            // the game's number for it: the cursor's, gameui.on's e.item, press's row
     Rect rect;
-    std::string text;      // its label as the menu resource gives it ("Status"); "" for one with none (a list's rows)
+    std::string text;      // the label it shows ("Status"); "" for one with none (a list's rows, a place no command is in)
     int state = 0;         // the game's state for it (+0x10)
     bool cursor = false;   // the cursor is on it
     bool disabled = false; // greyed out (state 5)
@@ -57,6 +60,15 @@ struct Picture {
     std::uint32_t colour = 0;
 };
 
+// A player on a line of a list that shows jobs (/sea's results, the linkshell list), as the window's last draw had it: the jobs'
+// ids and levels, 0 for what the game draws none of (/anon, no sub job)
+struct Player {
+    std::string name;      // "" where the game gives the draw none
+    Rect rect;             // the jobs' place on the line
+    int main_job = 0, main_job_level = 0;
+    int sub_job = 0, sub_job_level = 0;
+};
+
 struct Window {
     std::string name;      // the layout's name after "menu    ", trailing spaces off ("menuwind")
     Rect rect;
@@ -65,10 +77,11 @@ struct Window {
     bool focused = false;  // the window the keys go to
     bool closing = false;
     bool hidden = false;   // an addon hides it by its layout's name: drawn into nothing
-    bool drawn = false;    // lines and pictures are from a draw of it (not yet, the first time a window is asked for)
+    bool drawn = false;    // lines, pictures and players are from a draw of it (not yet, the first time a window is asked for)
     std::vector<Row> rows;
     std::vector<Line> lines;
     std::vector<Picture> pictures;
+    std::vector<Player> players;
 };
 
 // The windows up, as the menu manager lists them, by name ("menuwind")
@@ -130,6 +143,11 @@ void quad(const char* quad, int x, int y, float sx, float sy, std::uint32_t colo
 // draws whole in its place (the party list's names and numbers): kept letter by letter as the game's own sprites were (each 9 x 11
 // units, the next 8 on), so the window reads the same to an addon
 void label(int x, int y, const char* text, std::uint32_t colour, bool right);
+
+// searchtext.cpp: the draws of a listed player's jobs (gamewin_players.h) hooked, once: each hands the search results' lines to
+// searchtext::jobs. And one of them asked for a player's flag alone, its picture 8 right of x
+void hook_players();
+void draw_flag(int x, int y, const char* player);
 
 // itemslot.cpp: the quad hook is wanted (an addon has read a window)
 bool wants_quads();

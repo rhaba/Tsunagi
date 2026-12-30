@@ -12,8 +12,9 @@ point of the world (`vana.world.place`), over or under the interface, behind wal
 `vana.world` also has what an addon marking things in the world needs beside its boxes: [rings of light and
 waymarks](#rings-of-light-on-the-ground-vanaworldmarks) drawn on the ground by the scene effects (`vana.world.marks`), [the
 ground under a pixel](#where-is-a-point-vanaworldto_screen-vanaworldvisible-and-vanaworldpick) for putting one down with the
-mouse (`vana.world.pick`), [where a name is](#where-a-name-is-vanaworldname_at) on the screen (`vana.world.name_at`), and
-[lights of your own](#lights-of-your-own-vanaworldlights) lighting the world round them (`vana.world.lights`).
+mouse (`vana.world.pick`), [where a name is](#where-a-name-is-vanaworldname_at) on the screen (`vana.world.name_at`),
+[lights of your own](#lights-of-your-own-vanaworldlights) lighting the world round them (`vana.world.lights`), and [a glow on
+a character's weapons and armour](#a-glow-on-weapons-and-armour-vanaworldglow) (`vana.world.glow`), [weapon trails](#weapon-trails-vanaworldtrail), [light sabers](#light-sabers-vanaworldsaber), [elements](#elements-vanaworldelement) and [sparks](#sparks-vanaworldsparks).
 
 ```lua
 local star = vana.ui.text({ text = '*', size = 18, color = '#FFD040', background = '#00000000' })
@@ -282,3 +283,210 @@ more than 64 lights is an error naming the entry, and none of the list is taken 
 Your lights, Tsunagi's own (`addons\vanacore\vana\data\lights.json`) and every other addon's share the zone's own lights'
 24 places, the nearest the camera lit. They need the renderer `d3d12` with the lamps on (/vana > Graphics > Lighting, Indoor &
 Dungeon Lighting); elsewhere nothing is lit. **Tsunagi 0.9.48 or later** (`vana.world.lights` is `nil` before).
+
+## A glow on weapons and armour: `vana.world.glow`
+
+```lua
+local me = vana.game.party().members[1].target_index
+vana.world.glow(me, { slots = { 'main', 'sub' }, color = '#FF6A20', strength = 1.5 })
+vana.world.glow(me)   -- off that character
+vana.world.glow()     -- off everyone this addon has glowing
+```
+
+A glow in a colour of yours round a character's weapons, or any piece of what they wear, following its own shape as it moves. Only
+the player's own game shows it. `index` is the character's target index: the player's own, or anyone else's.
+
+- `slots`: which pieces, a list of `'main'`, `'sub'` (the other hand's weapon), `'shield'`, `'ranged'`, `'head'`, `'body'`, `'hands'`,
+  `'legs'`, `'feet'` and `'face'` (the face with its hair). Left out: main and sub. A slot with nothing in it, or whose weapon the
+  game isn't showing, has no glow.
+- `color`: `'#RRGGBB'` (white).
+- `match`: `true` for each part in its own texture's colours in place of `color`.
+- `strength`: 0 to 4 (1). 0 shows nothing.
+- `size`: how far it reaches, 0.25 to 3 times the usual (1). Up to four sizes show at once; any more go with the nearest of them.
+- `resolution`: how finely the glow is drawn, 1 to 4 (2). Finer keeps closer to the shape and costs the graphics card more. It's
+  one for the whole screen: the finest asked for.
+- `pieces`: a look for each piece in place of `slots`, by its name:
+
+```lua
+vana.world.glow(me, { resolution = 3, pieces = {
+    main = { color = '#FF6A20', strength = 1.5 },
+    body = { match = true, strength = 0.6, size = 0.8 },
+} })
+```
+
+It returns `true` when that character is there, else `false`, and nothing is kept for one who isn't. Each call replaces this addon's
+glow on that character. It costs next to nothing to call every frame, so breathing and flares are a new `strength` each time:
+
+```lua
+vana.on('present', function()
+    local party = vana.game.party()
+    local me = party and party.members[1]
+    if me == nil then return end
+    local breath = 1.2 + 0.5 * math.sin(vana.time.clock() * 2)
+    vana.world.glow(me.target_index, { color = '#FF6A20', strength = breath })
+end, 'weapon_glow')
+```
+
+A character who goes out of range or a zone change ends the glow: ask again when they're back (calling it each frame does). Unloading
+the addon takes all of its glows off. Where two addons have the same weapon glowing, the stronger one shows.
+
+What hides a weapon hides its glow. The look is Tsunagi's own and doesn't follow the player's trust and avatar glow
+settings. An option that's wrong (a slot not in the list above, a `color` that isn't `'#RRGGBB'`) is an error, and the glow set before
+stays. It needs the renderer `d3d12` or `d3d11`; with any other nothing shows. **Tsunagi 0.9.90 or later**
+(`vana.world.glow` is `nil` before). `match`, `size`, `resolution`, `pieces` and the armour's slots are newer: they're there when
+`vana.world.trail` is.
+
+## Weapon trails: `vana.world.trail`
+
+```lua
+vana.world.trail(me, { color = '#FFB060', color2 = '#FF3A10', time = 0.3 })
+vana.world.trail(me, { pieces = { main = { style = 'lightning', color = '#B8A8FF' }, sub = { style = 'flame', color = '#FFB040' } } })
+vana.world.trail(me)   -- off that character
+vana.world.trail()     -- off everyone this addon has one on
+```
+
+A trail of light after a character's weapon as it swings; one that's carried, or held still, leaves none. It starts at the hand and
+goes the way the weapon points.
+
+- `slots`: `'main'`, `'sub'` or both (both).
+- `color`, `color2`: as it starts, and as it fades (`color`). `'#RRGGBB'`.
+- `length`: how long the weapon is, 0.1 to 5 yalms from the hand (1.1). On a light saber it's the saber's.
+- `time`: seconds until it's gone, 0.05 to 2 (0.3).
+- `strength`: 0 to 4 (1).
+- `style`: what it looks like (`'soft'`):
+  - `'soft'`: a sheet of light, faint by the hand and bright at the tip.
+  - `'edge'`: a clear sheet with a thin bright edge where the tip went.
+  - `'flame'`: solid at the blade, torn behind it like a flame.
+  - `'brush'`: the strokes of a dry brush, one of them past the tip.
+  - `'stars'`: points of light that stay where the blade left them and drift down as they fade.
+  - `'mirror'`: the scene turned round, as in a polished blade, with a bright edge. The colours only tint it.
+  - One to go with each [element](#elements-vanaworldelement): `'ice'` cracks and breaks away, `'wind'` is streaks, `'stone'` is stones
+    and dust that fall, `'lightning'` is bolts, `'water'` bends what's behind it and has foam at its edge, `'light'` is rays and stars,
+    and `'shadow'` is dark smoke with a glowing edge. Fire's is `'flame'`.
+- `follow`: `true` for the colour the weapon glows in, as it is each frame, in place of `color` and `color2`: that of
+  `vana.world.glow`, whichever addon's shows, or of the light saber in that hand. For a glow with `match` it's the weapon's textures'
+  own colour. A weapon that doesn't glow keeps `color` and `color2`. (false)
+- `pieces`: another trail for each hand, in place of `slots` and the options above: `main` and `sub`, each a table with any of the
+  rest. A hand it doesn't name has none. It came later: a Tsunagi of 0.9.103 or before doesn't know it.
+
+Like a glow it's kept until it's taken off, the character leaves or the addon unloads, and it returns whether they're there.
+
+## Light sabers: `vana.world.saber`
+
+```lua
+vana.world.saber(me, { color = '#2F80FF', color2 = '#FF2020', lit = fighting })
+```
+
+A light saber in place of a character's weapon, which isn't drawn while it's on. Called and kept as a trail is.
+
+- `slots`: `'main'`, `'sub'` or both (both). A hand with no weapon in it has none.
+- `color`, `color2`: the main hand's (blue), and the other hand's (`color`).
+- `length`: the blade's, 0.2 to 5 yalms (1.1). `width`: 0.25 to 4 times the usual (1).
+- `strength`: how strongly it glows, 0 to 4 (1.5). `resolution`: as the glow's.
+- `hilt`: which hilt (`'classic'`), or `false` for the blade alone. `hilt2`: the other hand's (`hilt`). Before 0.9.104 there was one
+  plain hilt, and `hilt` was only `true` or `false`.
+  - `'classic'`: a steel tube with rubber strips, a control box and a flared mouth cut at a slant.
+  - `'curved'`: slim, bent at the grip, chrome and black.
+  - `'necked'`: a thin copper neck behind a wide mouth, and a ribbed grip.
+  - `'dark'`: black and gunmetal, with fins and long teeth round the blade.
+  - `'ancient'`: brass, the grip wound with leather.
+  - `'cross'`: rough steel with a short blade to each side.
+- `shape`: another weapon made of light in place of the plain blade (`'default'`): `'dagger'`, `'sword'`, `'greatsword'`, `'axe'`,
+  `'greataxe'`, `'scythe'`, `'polearm'`, `'katana'`, `'greatkatana'`, `'club'`, `'staff'` (a blade out of each end) or `'claws'`. It's
+  the same whatever is equipped. `shape2`: the other hand's (`shape`). At a `length` of 1.1 each is about as big as the game's own; more
+  or less makes all of it bigger or smaller. Those on a shaft keep the hilt where it's held, claws have none, and with `hilt` `false`
+  the shaft is of light too. It came with the hilts, in 0.9.104.
+- `lit`: `false` draws the blade in, and `true` out again; its hilt stays (`true`).
+
+## Elements: `vana.world.element`
+
+```lua
+vana.world.element(index, { slots = { 'main' }, element = 'fire' })
+vana.world.element(index, { pieces = {
+    main = { element = 'lightning' }, sub = { element = 'fire' }, body = { element = 'water', amount = 0.5 },
+} })
+vana.world.element(index)   -- off again
+vana.world.element()        -- every one of this addon's off
+```
+
+Fire, ice or another element on the character's weapons or armour at target index `index`, all the time and not only in a swing. It's
+born on the piece's own triangles as they stand that frame, so it fits any weapon, and it's left behind a little as the piece moves. A
+[light saber](#light-sabers-vanaworldsaber) in the weapon's place has it on its blade.
+
+- `slots`: a list of `'main'`, `'sub'`, `'shield'`, `'ranged'`, `'face'`, `'head'`, `'body'`, `'hands'`, `'legs'` and `'feet'`
+  (`{ 'main', 'sub' }`).
+- `element`:
+  - `'fire'`: flames and embers.
+  - `'ice'`: cold mist that rolls down off it, crystals grown on it and snowflakes.
+  - `'wind'`: ribbons of wind and leaves going round it.
+  - `'earth'`: stones on it and round it, and dust and grit that fall from it.
+  - `'lightning'`: a crackling light all over it, bolts from place to place, and sparks.
+  - `'water'`: water that runs down it, ribbons of it going round, and drops that hang and fall.
+  - `'light'`: rays that rise from it, and stars.
+  - `'dark'`: black smoke and violet flames.
+- `color`: `'#RRGGBB'` for a colour in place of the element's own.
+- `amount`: how much of it there is, 0.25 to 3 (1). `size`: how large its flames, crystals and drops are, 0.5 to 2.5 (1).
+- `strength`: how bright its light is, 0 to 2 (1). What isn't light (ice, stones, drops, leaves, smoke) stays as it is.
+- `speed`: how fast it burns, falls and goes round, 0.1 to 3 (1).
+- `start`, `finish`: the part of a weapon in either hand, or of a light saber's blade, that has it: from 0, the end by the hand, to 1,
+  its tip (0 and 1: all of it). `start = 0.25` leaves the handle of most swords bare. At least 0.05 of it has it. A shield, a ranged
+  weapon and armour always have it all over.
+- `pieces`: another element for each piece, in place of `slots` and the options above: a table by slot name, each with `element` and
+  any of the rest. A piece it doesn't name has none.
+
+It stays until it's taken off, the addon unloads or the character is gone, and returns whether the character is there. It needs the
+renderer `d3d12` or `d3d11`, as the glow does, and a **Tsunagi newer than 0.9.103** (`nil` before).
+
+## Footprints: `vana.world.footprints`
+
+```lua
+vana.world.footprints(index, { shape = 'paws', color = '#40C0FF', effect = 'fire' })
+vana.world.footprints(index, { picture = addon.path .. '\\cat.png', color = '#FFFFFF' })
+vana.world.footprints(index)   -- no more of them; those there are fade
+vana.world.footprints()        -- every one of this addon's off
+```
+
+A footprint each time a foot of the character at target index `index` lands: in a walk, a run, a side step or a dance. When it lands is
+read from the model itself as the game draws it, so the print is where the foot is and points as it does. It's cut to the zone's own
+ground, so it lies along slopes and stairs.
+
+- `shape`: `'boots'`, `'feet'`, `'paws'`, `'chocobo'`, `'claws'`, `'hooves'`, `'hearts'`, `'stars'`, `'flowers'`, `'skulls'`,
+  `'snowflakes'`, `'notes'`, `'crystals'`, `'moons'` (`'boots'`).
+- `picture`: a `.png` of yours in place of a shape, its whole path, 2048 pixels or less each way. Its top is where the toes point, and it's
+  seen the same way round for each foot. Eight are kept at a time, everyone's together. One that can't be read is an error.
+- `color`: `'#RRGGBB'`. A picture's own colours are multiplied by it: `'#FFFFFF'` leaves them alone. `rainbow`: `true` has each step in
+  the next colour of the rainbow.
+- `paint`: `true` for paint on the ground, lit as the ground is, and not light.
+- `effect`: what rises from each step, one of `'none'`, `'fire'`, `'ice'`, `'lightning'`, `'water'`,
+  `'flowers'`, `'stars'`, `'smoke'` (`'none'`). Flowers and stars are in the print's colour, the rest in their own.
+- `size`: 0.25 to 4 (1: as large as the foot). `strength`: 0 to 3 (1). `life`: how many seconds each stays, 1 to 60 (8), the last third
+  of it fading.
+
+There are none on a mount, on a boat or an airship, or of a character who isn't being drawn. 160 are kept for each character, 900 in
+all, the oldest gone first. Those on the ground go when the zone changes.
+
+It stays on until it's taken off, the addon unloads or the character is gone, and returns whether the character is there. It needs the
+renderer `d3d12` or `d3d11`, as the glow does, and a **Tsunagi newer than 0.9.103** (`nil` before).
+
+## Sparks: `vana.world.sparks`
+
+```lua
+vana.world.sparks(target, { from = me, blow = 1, color = '#FFC060', amount = 28 })
+```
+
+Sparks where a blow lands on the character or monster at target index `target`, once for each call. The server says a blow has hit
+before its swing is seen, so they wait for the weapon in `hand` of the attacker, `from`. Its line is traced against the target's model as
+it swings, every triangle of it as it stands that frame, and the sparks fly from where it touches. Many swings of the game's stop short
+of the monster, so the line goes on 2.5 yalms past the tip. When it touches nothing, they fly at the moment the attack's motion says its
+blow lands, when the game shows the damage and the target flinches.
+
+- `from`: the attacker's target index.
+- `blow`: which result of the server's action (packet `0x028`) it is, from 1, counted on through all its targets, the misses too. It
+  tells the blows of a double or triple attack apart, and which moment is whose. Call once for each that landed. Without it there's no
+  such moment to go by, only `wait`.
+- `hand`: `'main'` (the default), `'sub'` or `'ranged'`, which waits for no weapon: a shot, a kick, a throw.
+- `wait`: without `blow`, seconds after which they fly anyway, 0 to 3 (0.6).
+- `color`: `'#RRGGBB'` (a warm yellow). `amount`: 1 to 160 (28). `size`: 0.25 to 4 times the usual (1).
+
+It returns whether the target is there. Trails, light sabers and sparks need the renderer `d3d12` or `d3d11`, as the glow does, and a
+**Tsunagi newer than 0.9.102** (each is `nil` before).

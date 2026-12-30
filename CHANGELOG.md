@@ -1,6 +1,6 @@
 # Changelog
 
-Tsunagi is based on VanaCore 0.9.87; the releases up to it here are VanaCore's own, in its words.
+Tsunagi is based on VanaCore 0.9.108; the releases up to it here are VanaCore's own, in its words.
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
@@ -110,6 +110,212 @@ Tsunagi's first release: a launcher and client for Phoenix XI, by Spongeh. It's 
 - DLSS 5 isn't included. It needs an NVIDIA RTX 50 card and NVIDIA's own nvngx_dlssnr.dll in Tsunagi's dlss folder.
 - When a newer version is out, Tsunagi tells you and you install it yourself.
 - Tsunagi is a fan project. It isn't made or endorsed by Phoenix XI, or by VanaCore's authors.
+
+## 0.9.108
+
+### Changed
+- The monorail's test ride now has sun shadows, VanaCore's water and a sky that turns with it. The train stands still there and the land, track, tunnels and trees slide past it as effects, which cast no shadow, had the water's waves standing still beside the train and drawn over the trees and glass, and left the clouds and sun going round with the train on a curve or a climb. In the zones of sun.moving.zones that scenery now casts as it moves (Enable Monorail Shadows, sun.moving), the sea's waves go past with it and lie under what's in front, and the sky, sun, moon, stars and shadows turn and tilt with the land. No other zone changes (src\gfx\d3d8_ride_sky.h, src\gfx\d3d8_water_ride.h, src\gfx\d3d8_casters.h, src\gfx\d3d8_sun.c, src\gfx\d3d8_water*.h, src\gfx\sky.c, src\gfx\gfx_d3d12.c, src\gfx\gfx_d3d11.c, src\core\graphics_rides.h, src\core\graphics.cpp, addons\vanacore\vana\data.lua, vanacore.example.ini, docs\reference.md, src\gfx\test)
+- Zone lines in Davoi should now be marked, the way out to Jugner Forest and the five into the Monastic Cavern. A zone's model DAT can have several sections of trigger boxes, and only the first was read: Davoi has five, with its zone lines in the second, so none was found. Every section is now read, in every zone (src\core\zonefloor.cpp, src\core\zonefloor.hpp, docs\reference.md)
+
+### Fixed
+- Retail started through Steam should no longer close as it starts on a Steam Deck or Linux. Proton answers for Steam's steamclient.dll with its own bridge to the Linux Steam, where the two functions VanaCore calls to connect (Steam_CreateSteamPipe, Steam_ConnectToGlobalUser) are only stubs, and calling one ends the game. VanaCore now leaves its Steam step out where that bridge is loaded, whatever retail.steam says, with a line in the log: Steam runs outside Proton there and follows the game itself. Windows, and a Windows Steam in other Wines, are as before. Reported in issue 112 (src\core\steam.cpp, src\core\steam.hpp, docs\reference.md)
+- Crowded places with HD textures should no longer close the game with error FFXI-2002. VanaCore gives the game more memory for models and textures when its 192 MB is full, but the game's allocator says the error itself as it fails, before VanaCore could add any. The error is now held back on the first try, and said only when there's nothing more to give (src\core\resmem.cpp, docs\ffximain-offsets.md)
+
+## 0.9.107
+
+### Fixed
+- Mouse Look and /freecam should no longer lose part of a turn on Linux with older Proton versions, by an amount that changed with the scene. Under Wine the cursor's place is as old as the last look at the X server's events, and putting the cursor back drops the movement not looked at yet. Proton 9's PeekMessage hands over a waiting mouse message without looking first, so the movement made while the frame limit waited was lost: about half the turn, more or less of it as the scene took longer to draw. Wine is now made to take in the waiting movement before the cursor is read (src\core\camera_flymouse.h)
+
+## 0.9.106
+
+### Fixed
+- Mouse Look should no longer stutter as you turn the camera, or hold and jump back when it passes close to walls. Three times a second the game posts itself a message to run a frame at once, and that frame started before the mouse's messages were read: the camera stood still for it and turned twice as far in the next. The cursor is now read once every frame while Mouse Look turns the camera. Near a wall beside the camera, the game slides it aside, which Mouse Look took back the next frame: past a corner the camera held still, went back a little and then jumped on. The slide is left out while Mouse Look turns the camera (src\core\camera_mouselook.h, src\core\camera_flymouse.h, src\core\camera_walls.h, src\core\camera.cpp, docs\reference.md, docs\ffximain-offsets.md)
+
+## 0.9.105
+
+### Changed
+- Apollyon should now run much faster with the draw distance extended. The zone has no view lists and 15,556 pieces, twice Al'Taieu's, so every piece in view out to the draw distance was drawn: at the default 1250 yalms about 3,000 on average and up to 8,000, against about 150 at the game's own distance. Small pieces far off (pillars, low walls, rubble: narrower than 6% of how far off they are, past the game's own distance) are now left out there, about a fifth of what was in view staying, with the far floors, trees and big structures kept. Draw the whole zone in view (drawdistance.full=1) still draws all of it (src\core\distance.cpp, vanacore.example.ini, docs\reference.md)
+
+### Fixed
+- Logging out after a long session should no longer get stuck on a black title screen. The lobby's data link to the server is opened once at login and says nothing while you play, and the server only checks it every 5 minutes, so a router or firewall that forgets quiet connections by then cuts it. The server drops the session with it and refuses the title screen after the logout. The link now has a TCP keepalive after each quiet minute, plain or over TLS (src\core\loader_lobby.h, src\core\loader.cpp, docs\reference.md)
+
+## 0.9.104
+
+### New
+- **Addons:** Addons can now put fire, ice, water, lightning and other elements on your weapons and armour.
+- **Addons:** Addons can now leave glowing or painted footprints where your feet land, even on slopes and stairs.
+- **Addons:** Addons now have 13 weapon trail styles, six light saber hilts and twelve energy weapon shapes to choose from.
+- **Search:** Your /sea results can now use True Font, with a font, size and style of their own (Vana > Game Options > Windows).
+- **HUD Manager:** You can now move and resize the box you type passwords into, such as at Castle Oztroja's Brass Statues.
+
+### Fixed
+- **Addons:** Sparks from your hits should now fly from the spot where your weapon touches the target.
+- **Addons:** Addon windows should no longer jump back to an old place or size when you play with two or more games open.
+- **Addons:** Game windows hidden by an addon should no longer leave bits of themselves on screen, such as over the VanaMaps minimap.
+- **Stone Relief:** Raised kerbs, such as those around Upper Jeuno, should no longer look like paper hanging over the street.
+- **True Sky:** The sun's glow and clouds should no longer show through solid things, such as the sides of a moving train.
+- **Water:** Foam should now go all the way around dock posts and lamp poles instead of showing as square patches.
+
+## 0.9.103
+
+### New
+- The addon docs' API summary and the in-game API Explorer now list the players in vana.gameui.window's result, with each one's job, sub job and levels, so the new field can be found without reading the guide. The two game functions it hooks, their signatures and the player's fields are written down in the offsets list, and the new header shows in the project (docs\addons\15-api-reference.md, addons\vanacore\apiexplorer\reference.lua, docs\ffximain-offsets.md, docs\html\index.html, src\core\VanaCore.Core.vcxproj)
+- Addons can now put a glow on a character's armour as well as their weapons, trails of light after a weapon as it swings, light sabers in place of weapons, and sparks where a blow lands. vana.world.glow takes the head, body, hands, legs, feet and face, a look for each piece, each part's own texture's colours, how far the glow reaches and how finely it's drawn. vana.world.trail, vana.world.saber and vana.world.sparks are new. A held weapon's place is read from the bone its mesh hangs on as the game draws it, so trails and sabers follow the hand, and sparks wait for the blade to come nearest the target, since the server says a blow has hit before its swing is seen. Only the player's own game shows any of it, and nothing is hooked until an addon asks. Direct3D 12 and 11 (src\core\weaponglow.cpp, src\core\weaponglow.hpp, src\core\weaponfx.cpp, src\core\weaponfx.hpp, src\core\weaponparts.hpp, src\core\weaponsparks.cpp, src\core\weaponsparks.hpp, src\core\widgets.cpp, src\gfx\d3d8_weapon_fx.h, src\gfx\d3d8_weapon_glow.h, src\gfx\gfx_glow_added.h, src\gfx\gfx_d3d11_glow.h, src\gfx\gfx_d3d12_glow.h, src\gfx\native\native.c, src\gfx\vanacore_gfx.h, docs\addons\18-widgets.md, docs\addons\15-api-reference.md, docs\ffximain-offsets.md, docs\html\index.html, addons\vanacore\apiexplorer\reference.lua)
+
+### Fixed
+- Sparks an addon asks for with vana.world.sparks now fly from the spot where the weapon touches its target, and each blow of a double or triple attack can have its own. The line of the blade is traced as it swings against every triangle of the target's model, as it stands that frame, and on 2.5 yalms past the tip, since many of the game's swings stop short of the monster. When it touches nothing, the sparks fly at the moment the attack's motion says its blow lands, when the game shows the damage and the target flinches. The new option blow says which result of the server's action a burst is for; without it there is only the wait to go by, as before. The function the game puts a blow's result out with is hooked the first time an addon asks for sparks, and left alone in a build where it isn't as known (src\core\weaponbody.cpp, src\core\weaponbody.hpp, src\core\weaponsparks.cpp, src\core\weaponsparks.hpp, src\core\weaponfx.cpp, src\core\weaponfx.hpp, src\core\weaponglow.cpp, src\core\VanaCore.Core.vcxproj, docs\addons\18-widgets.md, docs\addons\15-api-reference.md, docs\ffximain-offsets.md, docs\html\index.html, addons\vanacore\apiexplorer\reference.lua)
+- Settled snow and the wearer's own shadow should no longer land on a light saber's handle. The handle was marked as part of the scenery, so snow lay white on it and the shadow of whoever held it made it black; it's now marked as a piece of the character, as the rest of them is. Direct3D 12 and 11 (src\gfx\d3d8_weapon_fx.h)
+- Addons can now read the job, sub job and levels of each player in a list that shows them, /sea's results and the linkshell list, with vana.gameui.window(name).players. The game draws the jobs as pictures, so they weren't in the window's lines. Each player on screen comes with their name, main_job, main_job_level, sub_job, sub_job_level and where the jobs are drawn, and vana.gameui.watch calls back when they change. Only what the game shows is given: a player on /anon has 0 for all of them. The two functions the game draws the jobs with are hooked the first time a window is read or watched, and left alone in a build where they aren't as known (src\core\gamewin_players.h, src\core\gamewin.cpp, src\core\gamewin.hpp, src\core\lua_gamewin.cpp, docs\addons\07-game-interface.md, docs\reference.md)
+- The river in Giddeus should no longer have squares of water missing, or a brown strip with foam round it along the foot of the wall, and the edge of a cliff's or a roof's reflection in the water now fades into the sky's in every zone instead of ending at a hard line (issue 106). The missing squares were cells the flood left out where a rock leans over the river: it took the rock for the floor there, and now looks for the water's own floor under it. The strip was the shore's foam and fade taking the lip of a rock that hangs a hand or two over the water for a bank: the water thinned to nothing straight under it. A rock with the river's bed to be seen under its lip is no shore now, wherever one hangs low over water. For the reflections, the mirrored zone's cover is looked at round each pixel and the sky's share gives way to it over a short way, while thin things and characters stay clear. Direct3D 12 and 11 (src\gfx\d3d8_water_fill.h, src\gfx\grass.c, src\gfx\grass.h, src\gfx\gfx_hlsl_water.h, src\gfx\gfx_hlsl_water_mirror.h, docs\reference.md)
+
+## 0.9.102
+
+### Fixed
+- The game should no longer crash as it starts when Windows briefly refuses to open one of its data files. The game doesn't check its first one, ROM\0\0.DAT: refused with "access denied" for a moment, it was used as if it had loaded, and the game crashed at FFXiMain.dll+0x6B41D. A DAT under the FFXI folder that Windows refuses to open for reading (access denied, or in use) is now tried again every 50 ms for up to 2 seconds, and for 6 seconds over a whole game, after which a refusal is taken as it comes. Files that are missing, opened to write, or not the game's are left as they were. Each refusal is written to the log with how long it took (src\core\pivot.cpp)
+
+## 0.9.101
+
+### Changed
+- VanaCore App 0.1.31
+
+### Fixed
+- A Windower alias of a single command now runs it instead of saying it in chat: with alias attack input /attack in a script, the game's own Attack should no longer say "input /attack 17846286" while nobody attacks. An alias's command was read in Windower's console form only when it held several commands split by a semicolon; a single one ran as it was written. One added with Windower's alias (a script's, an addon's send_command, //alias) is now always read so, and so is any that starts with input; any other text given to /alias without a slash is still said, as on Ashita. Windower's @ before a command (@input /ma) is taken off in aliases, binds and its plugins' commands (src\core\aliases.cpp, src\core\aliases.hpp, src\core\binds.cpp, src\core\compat\windower\objects.cpp, docs\reference.md)
+- With DLSS 5 on, a player behind a summon's see-through wing should no longer show as a bright shape on it. With the glow effects drawn after DLSS 5, the lamps' and spells' light was laid on DLSS's output without the surfaces' own colour, so the light worked out for the player behind was multiplied by the wing's bright picture. The surfaces' own colour is now read there too, from the nine scene pixels round each output pixel so it holds still under the jitter, and the depth at the output's size goes by its own slot. Lamp light with DLSS 5 on now matches DLSS 5 off, on snow and grass as well (src\gfx\gfx_d3d12.c, src\gfx\gfx_d3d12_slight_hlsl.h, src\gfx\gfx_d3d12_snow_hlsl.h, src\gfx\gfx_d3d11.c)
+- Movalpolos' rocks should no longer end in hard, cut-off edges with Bump Mapping and Ambient Light Strength both on: they fade into the dark again, as they do with Bump Mapping off. The zone has no cave walls; its rocks are painted black in their vertices where they end, over black fog. The game's bump shader multiplies the ambient light by that colour, but Ambient Light's least level was added after the multiply, so it lit what is painted black. It is now multiplied by the vertex colour too, as it already was for draws without the bump shader. In every zone with both settings on, surfaces painted dark take less of the ambient light than before (src\gfx\gfx_hlsl_shaders.c, docs\reference.md)
+- VanaCore App: your support files now say what Windows recorded in the last week, so a power loss, a blue screen, a graphics driver reset or a hardware error can be told from a crash of the game. Our own logs just stop when the PC goes down, and nothing in them says why. Package Support Files (the App's Logs tab and the game's /logs window) adds windows-events.txt: power losses, blue screens, starts, shutdowns, sleep, battery and mains, heat, driver resets, hardware, memory and disk errors, and the crashes and hangs of the game's and VanaCore's own programs. Other programs' crashes, the Windows user name, the PC's name and folder names are left out. It needs no administrator rights and adds 5 seconds at most. Windows events in the App's Settings, under Logging, turns it off ([logging] support.events, on by default) (src\core\support_events.cpp, src\core\support_events.hpp, src\core\support.cpp, src\core\support.hpp, src\core\console_logging.cpp, src\core\VanaCore.Core.vcxproj, app\dll\home_settings.cpp, app\dll\home_profiles.cpp, app\dll\VanaCoreApp.Dll.vcxproj, docs\reference.md, docs\support-files.md, vanacore.example.ini)
+- Fix Auto Run/Walk is on by default: below 60 FPS your character's run animation no longer plays faster on auto-run than with the key held. With the key held the game plays the run at a fixed rate; on auto-run (and /follow) it works the rate out from the distance moved this frame, by the frame's uncut time, over the tick, which is cut to whole 60ths, so at 50 FPS a run counted as 1.2 runs. Frame pacing then played the motion by the frame's real time as well, which counted it twice. The setting, [client] autorun.walk, already gives that sum the uncut time, but it was off by default and described only for a walk that showed as a slow run. Only the animation differed: the distance moved is the same either way. A file that has it set to 0 keeps it off (src\core\framepacing.cpp, addons\vanacore\vana\data.lua, docs\reference.md, docs\ffximain-offsets.md, vanacore.example.ini)
+
+## 0.9.100
+
+### Changed
+- **True Font:** Your Japanese font now also applies to weapon skill names, other menu lists, chat and target names (Vana > Game Options > True Font).
+- **True Font:** You can now use .ttc fonts, such as Meiryo, from VanaCore's fonts folder.
+
+### Fixed
+- **Windower Addon: Sage:** Sage should no longer disconnect on some characters when several of them zone together.
+- **Windower Addons:** Addons should no longer lose track of your character while you change zones.
+
+## 0.9.99
+
+### Fixed
+- Equipment Stats on retail counts bonuses it missed or got wrong (issue 74, reported by Tyverion, whose patch this is built on). Null Masque's Haste and Regen and Gishdubar Sash's "received" bonuses are counted, the bonuses for citizens of one nation count for that nation's players (all 15 items, 4 before), a "Right ear:" bonus or augment counts only in that ear, path gear's augments are read, and Gishdubar Sash and Arke Corazza no longer have another item's stats. The item data comes from the CatsEyeXI server, so on retail an item's own description now fills in what it lacks: a Haste or spell interruption rate written without a sign ran into the next label, labels wrapped over two lines weren't known, and conditions weren't read. The two items whose rows are another item's are told by their id and their description's fingerprint. Path gear is kind 2 with flag 0x20, three pairs of an id and a byte, by the ids Windower's extdata.lua has for the wearer's stats. An ordinary augment the game's item help can't read falls back to the table with its scale put right, and a charged item is one whose own record has charges, not one on the server's list. A weapon's own damage, delay and skill (Dagger skill +242) aren't bonuses and aren't counted, Magic Accuracy skill is the highest worn, and a pet's bonuses after "Domain Invasion:" or "Dynamis (D):" are left out, as those can't be told. CatsEyeXI is unchanged: all 18,401 weapons and armour pieces come out as before. Checked offline against both installs' items (src\core\equipstats_items.h, src\core\equipstats.cpp, src\core\equipstats_augments.h, src\core\equipstats_check.h, src\core\equipstats_dump.h, src\core\equipstats_lua.h, src\core\equipdesc.cpp, src\core\equipdesc.hpp, src\core\equipaug.cpp, src\core\equipaug.hpp, src\core\compat\ashita\resources.cpp, src\core\compat\ashita\host.hpp, src\core\VanaCore.Core.vcxproj, src\core\test\equipdesc_test.cpp, src\core\test\equipaug_test.cpp, docs\reference.md, docs\addons\04-game-data.md, docs\html\index.html, CONTRIBUTORS.md)
+
+## 0.9.98
+
+### Changed
+- A box dragged in the HUD Manager stops where its window can really go, with the mouse and with the arrow keys, instead of jumping back when it's let go. The interface can stop short of the window's edges ([ui] aspect), and the box went on into the strip at the side where no game window goes. Each window says how far it reaches: the interface's area, less or more for one with a Scale, and past it for the compass and the clock, which are placed by their middle or edge (src\core\outline.cpp, src\core\outline.hpp, src\core\hudwin_outline.h, src\core\castbar.cpp, src\core\targetwin.cpp, src\core\chat.cpp)
+
+### Fixed
+- vana.gameui.window names the Action Menu's rows as the player sees them. An addon that looked for Trade on another player was given row 5, which opens Items; Trade was row 6, named Invite. The menu's layout has a fixed label on each row that the game never shows: its handler lists the commands that apply now (the target, the party, the zone) and draws the first one's label on row 1, the next on row 2, and the cursor and press go by those places. The rows' text now comes from that list, for the Action Menu and Monstrosity's, with buttons added to it included; a row past the last command has none. Buttons a menu draws itself (the main menu's Map, the Party menu's Find Member, the search menus' choices) have the label its last draw gave them. Row numbers mean what they did (src\core\rowlabels.cpp, src\core\rowlabels.hpp, src\core\gamewin.cpp, src\core\gamewin.hpp, src\core\menubuttons.cpp, src\core\menubuttons.hpp, src\core\VanaCore.Core.vcxproj, docs\addons\07-game-interface.md, docs\html\index.html)
+- UI aspect ratio has a new choice, Window's shape: the menus are laid out at the window's own shape, so they reach all four edges and aren't stretched. Game resolution stays the default. In a window of another shape than the game's resolution (a title bar and the taskbar taking some of its height is enough), the menus kept the resolution's shape in the middle, and no game window could be moved into the strips at the sides; Fill the window reached the edges but stretched them. With [ui] aspect=window the menus' size, whatever UI resolution is, is given the window's shape and follows it, and the renderer draws it at the screen's resolution (src\core\uiscale.cpp, src\core\uiscale.hpp, src\core\graphics.cpp, src\core\graphics.hpp, src\core\graphics_ui_shape.h, src\gfx\d3d8.c, src\gfx\native\native.c, src\gfx\native\user32.h, src\gfx\vanacore_gfx.h, addons\vanacore\vana\data.lua, docs\reference.md)
+
+## 0.9.97
+
+### Changed
+- **Pivot:** Your overlays' names now show in red while Pivot is off, so you can tell they aren't being used (Vana > Pivot).
+- **VanaCore App:** The Pivot tab now shows your overlays' names in red while Pivot is off, too.
+
+### Fixed
+- **Shadows:** Shadows from trees and NPCs, like the holiday trees in the cities, should no longer vanish when you turn away from them.
+- **Sun:** The sun's glare should no longer turn walls and water white as you turn the camera.
+- **DirectX 12:** Your game should now recover after a graphics driver reset when Lamp Lights or Shiny Gear is on.
+
+## 0.9.96
+
+### New
+- **Pivot:** Your pivot folder is now created for you next to VanaCore, ready for your maps and HD packs.
+- **Pivot:** You can now check your Pivot setup in game or in VanaCore App, and it tells you what needs fixing (Vana > Pivot).
+- **Pivot:** You can now open your pivot folder straight from the game (Vana > Pivot).
+- **Addons:** Addons can now open a folder on your PC for you.
+
+### Changed
+- **VanaCore App:** The Pivot tab now finds packs kept inside another folder, such as map packs that come in several sizes.
+
+### Fixed
+- **Pivot:** You should no longer be told a CatsEyeXI folder is missing when you play on retail or another server.
+- **Windower Addon: Sage:** It should no longer stop on some of your characters when several of them zone together.
+- **Windower Addon: Sage:** Your game should no longer crash when you use Sage with the DirectX 9, 11 or 12 renderers.
+
+## 0.9.95
+
+### Fixed
+- Windower Addon: Sage: the game should no longer crash with it on the Direct3D 8 renderer.
+
+## 0.9.94
+
+### Fixed
+- Addons can now move the sub-target cursor and change its arrow. vana.game.set_sub_target(index) puts the cursor <st>, <stpc> or <stnpc> has up on that entity and leaves the main target as it is, so a nameplate can be clicked to pick its own monster among several of one name; vana.game.set_target always changed the main one, as the game's call was only ever made for that. vana.game.target() has sub_cursor, what the cursor is on with or without a main target. sub_target_arrow is an element of its own for vana.gameui.hide and vana.gameui.image, apart from target_arrow. The Target window's size should no longer move or resize the sub target's arrow: the check for the game's draw of it never matched, so it was drawn at the window's scale. The addon docs say how to cast on an entity by its server id (vana.chat.run's mode 0), and /api has a snippet for each (src\core\compat\ashita\memory.cpp, src\core\compat\ashita\host.hpp, src\core\game.cpp, src\core\game.hpp, src\core\gameui.cpp, src\core\targetwin.cpp, src\core\targetwin.hpp, src\core\lua_api.cpp, src\core\lua_api_target.h, src\core\lua\vana.lua, addons\vanacore\apiexplorer, docs\addons, docs\plugins\README.md, docs\reference.md, docs\ffximain-offsets.md, docs\html\index.html)
+- Windower Addon: TrustSupport: its invisible pictures should no longer block clicks on the game or on other addons' windows. Once a Windower addon handles the mouse, every picture it draws took the mouse over it, wholly see-through ones too, and TrustSupport keeps its window's pictures on screen at no opacity from its load until that window is first closed. A picture that can't be seen no longer takes a click, for any Windower addon (src\core\lua\compat\windower.lua)
+- The main menu's second page, and the other menus it opens, should no longer appear in the game's own place when the main menu has been moved. They were moved only when they opened exactly where the main menu was last seen before its move, and that was the old place once the interface's size had changed. The place is now worked out from the screen as it is. With the main menu near the top left, Menu Content no longer moves such a menu a second time (src\core\hudwin.cpp, src\core\hudwin_follow.h, src\core\VanaCore.Core.vcxproj)
+
+## 0.9.93
+
+### Fixed
+- Buttons and tabs in the /vana window, the HUD Manager and /hud's Addon View should no longer ignore clicks while a Windower addon has something on screen in the same place. Once a Windower addon handles the mouse, every picture and text it draws takes the mouse, see-through ones too, and those boxes were asked before VanaCore's own windows, so a press over one never reached the window it was meant for. VanaCore's own windows now come first wherever they are in front, and a Windower addon doesn't hear a click one of them took, so one click doesn't act twice. Other addons' windows are as before (src\core\window.cpp, src\core\gui.cpp, src\core\gui.hpp, src\core\addons.cpp, src\core\addons.hpp, src\core\ui.hpp)
+
+## 0.9.92
+
+### Fixed
+- Releases take less time. A new VanaCore App is built beside VanaCore in the same run (release.yaml's app box) and both are published together, and if either build fails neither goes out. The installer is made once, from the signed package, before anything is released, by a script release.yaml and installer.yaml share. AsmJit and LuaJIT are compiled on every core instead of a file at a time. The lint runs its checks at the same time and, away from GitHub, keeps cppcheck's results and the shaders that compiled, so only what changed is checked again (.github\workflows\app.yaml, .github\workflows\installer.yaml, .github\workflows\release.yaml, .github\scripts\build_installer.ps1, src\core\VanaCore.Core.vcxproj, third_party\build-luajit.cmd, tools\lint\lint.py, tools\lint\d3d11_fx.py, CLAUDE.md, README.md, app\README.md, docs\reference.md)
+- The water in Port San d'Oria should no longer turn black and see-through while an item such as a creel of moat carp is used. The sea's level was taken from the tiles on the harbour's bed, 4.5 yalms under the surface, so our sea lay on the bed's black sheet and faded out there, and only the game's own surface sheets hid it. Those are drawn after any effect near the player. A see-through water sheet that covers the tile the level came from, 2 to 8 yalms over it, is now taken as the surface and the tiles as what lies under it, so the sea is drawn at the surface every frame (src\gfx\d3d8_water_level.h, src\gfx\d3d8_water.h)
+
+## 0.9.91
+
+### New
+- Our console window is now /logs, and /console <command> (and /con) always runs the command as Windower does, for macros written for it. The two shared one name, told apart by a switch in Client > Commands, which is gone: /logs takes on, off, clear and an addon's or a plugin's name as /console did, and /console alone says where the window went. The window has two new buttons. Logging opens the switches of /vana > Client > Developer > Logging, the same settings. Package Support Files makes support\support-files.zip, as the VanaCore App's button does, on a thread of its own, and shows it in Explorer. The App and the game now make it with the same code, which writes the zip a piece at a time, as a 32-bit game has little memory to spare (src\core\console.cpp, src\core\console.hpp, src\core\console_logging.cpp, src\core\console_logging.hpp, src\core\support.cpp, src\core\support.hpp, src\core\zipread.cpp, src\core\zipread.hpp, src\core\chat_raw.h, src\core\cmdhelp.cpp, src\core\commands.cpp, src\core\commands.hpp, src\core\addons.cpp, src\core\VanaCore.Core.vcxproj, app\dll, addons\vanacore\vana, docs\reference.md, docs\support-files.md, vanacore.example.ini)
+
+### Changed
+- VanaCore App 0.1.28
+
+### Fixed
+- Far islands in Ru'Aun Gardens and Escha - Ru'Aun are no longer drawn twice over with the scenery's draw distance raised, which put stripes on their stairs and speckles on their ground. The zones hold a simple copy of each island for far off and the detailed one in pieces, and past the game's own distance both were drawn wherever the two are cut up differently. The pieces are matched to their copy by name and place now and only one of the two is drawn, with the detailed one's steps, which are small pieces of their own, drawn wherever it is (src\core\distance_twins.h, src\core\distance.cpp, src\core\VanaCore.Core.vcxproj)
+- Shadows should no longer have dark square patches in them on the panels of Ru'Aun Gardens' pillars. The game shows a detailed model of the island you're on and hides the simple one that stands in for it, but the sun's shadows were still cast from the simple one, whose flat front is up to 0.7 yalms before the sunken panels. The detailed model casts in its place now, and the simple one casts nothing while it's hidden; houses' and shops' rooms are kept the same way and get the same (src\core\zonemesh.cpp, src\core\zonemesh.hpp, src\core\zone_casters.cpp, src\core\zone_casters.hpp, src\core\casters.cpp, src\gfx\zonemesh.c, src\gfx\zonemesh.h, src\gfx\vanacore_gfx.h, src\gfx\native\native.c, docs\reference.md)
+- Settled snow should no longer lie on the plants alone in Ru'Aun Gardens, with the ground around them bare. The islands are kept in files of their own, as a building's rooms are, and were taken for rooms, so their own ground was a ceiling and everything on it was indoors. Only what has a ceiling right by it is taken for a room there now, and the rest goes by the outdoor rule; the snow and the rain go by the same map (src\core\shelter.cpp)
+- Ru'Aun Gardens' islands should no longer be covered in flat purple floors and walls with the scenery's draw distance raised. Many zones hold untextured shapes the player walks on and runs into and never sees, marked with a distance of their own of 1 yalm, and Objects' ring drew them as far as everything else that has a distance of its own. They keep their own now, in the game's five tests and in the Debug window's map (src\core\distance_rings.h, src\core\distance_view.h, docs\reference.md)
+- A macro that changes the macro page with /macro set or /macro book should no longer run the new page's macro as well while its number key is still held. The game runs a macro on the key's press alone, but a read of the keyboard that VanaCore kept from it, as while a window has the keyboard, made a held key look let go and then pressed again. A number key held through such a read, or as a /macro line runs, now stays up for the game until it's let go; no other key is touched (src\core\input_numbers.h, src\core\input.cpp, src\core\input.hpp, src\core\chat.cpp, src\core\chat_raw.h, src\core\VanaCore.Core.vcxproj)
+- Macros written for Windower, /console send @others follow Name for one, should no longer open the console over the game when the switch that runs them is off. The word after /console was taken for an addon's name and its lines were shown, whatever came after it; only a name alone does that now, and a longer line says in chat where the switch is. The switch is now called Run /console commands directly (aka Windower) and sits in under /console in /vana > Client > Commands; its key is the same, so whoever has it on keeps it (console.windower) (src\core\console.cpp, addons\vanacore\vana\data.lua, docs\reference.md)
+- The 3D scene should no longer stand still on one picture, with the names and the interface still moving over it, after the graphics driver resets with FSR or DLSS on. Both run in a helper program of their own, and when the driver reset only that program's device, or every frame failed, it went on answering as if all was well and the game went on showing its last good picture. The helper now looks for both, gives up after a reset or 30 failed frames running, and says so: FSR drops to FSR 1, DLSS goes off with the scene back at its full size, and frame generation goes off alone where only it fails. Turning FSR or DLSS off and on again starts a fresh helper (src\dlss\dlss_stopped.h, src\dlss\dlss_helper.cpp, src\dlss\VanaCore.Dlss.vcxproj, src\gfx\gfx_d3d12_helper_lost.h, src\gfx\gfx_d3d12.c, src\gfx\VanaCore.Gfx.vcxproj, docs\reference.md)
+- Shadows should no longer have bright, hard-edged pieces in them at the foot of cliffs and walls at dawn and dusk, as they did in Giddeus. There were two causes. Level ground at a cliff's foot has a smooth normal that leans with the cliff's, so it was taken for curved rock and the casters close to it were left out, which lit whole polygons of it; a floor is told by its own plane too now. And the shadow maps are asked from a little toward the light, so a strip of ground 5 to 17 cm wide right behind a wall came out lit, wider the lower the light; lit ground now looks for the wall's shadow a little farther out, and is shaded where the wall stands between. It holds in every zone, and with Direct3D 11 as well (src\gfx\gfx_d3d12_foot_hlsl.h, src\gfx\gfx_d3d12.c, src\gfx\VanaCore.Gfx.vcxproj)
+- Settled snow should no longer leave a bare strip across the road in Port Jeuno. A vaulted cellar runs under that road, and a room's shelter began 1.6 yalms over its ceiling, which reached up through the road whenever the game had the cellar loaded, so the snow and the rain took the road there for indoors. It begins three tenths of a yalm over the ceiling now, which is all it takes to keep the snow off everything in the room, and goes by the highest ceiling near each spot, so a sloping one doesn't stand out of it. The rule is the same for the houses and cellars of every zone (src\core\shelter.cpp)
+
+## 0.9.90
+
+### New
+- **Water Shader:** Characters, NPCs and monsters can now leave ripples as they move through water, off by default (Vana > Mods > Water Shader > Character & NPC ripples).
+- **Water Shader:** Fine silt and bits of leaf now drift in the water, and you can change how much (Vana > Mods > Water Shader > Debris).
+- **Water Shader:** You can now choose how glossy the water is, from soft to a full mirror (Vana > Mods > Water Shader > Shine).
+- **Addons:** Addons can now make a character's weapons glow in a colour, shown only on your own screen.
+
+### Changed
+- **Water Shader:** Water is now softer and less like a mirror, with more of the bed showing when you look down.
+- **Water Shader:** Reflection strength now has separate settings for night and day, and the reflection options have plainer names (Vana > Mods > Water Shader > Reflections).
+- **Settling Snow:** Thin patches are now fainter by default, so open ground should look less bare.
+
+### Fixed
+- **Water Shader:** Foam along the shore should now be thin and soft, instead of wide, bright and cracked.
+- **Water Shader:** Overlapping water, such as the pools in Giddeus, should no longer flicker or show hard edges.
+- **Water Shader:** Characters standing in water should no longer have foam shapes or a blue rim around them.
+- **Settling Snow:** Snow should no longer smear up steep rock, stop in hard lines at walls, or shine at their foot at dusk.
+- **Settling Snow:** Small palms and shrubs should no longer leave large bare patches in the snow around them.
+- **Flickering:** Snowy river banks and other scenery should no longer flash for a single frame.
+- **Ashita Addons:** Key binds should no longer fail when you have an alias named /bind.
+- **Game Window:** The game should no longer open as a narrow strip at the side of your screen.
+
+## 0.9.89
+
+### Fixed
+- **Windower Addon: GearSwap:** Your Geo- spells should no longer land on you instead of where you aimed them.
+
+## 0.9.88
+
+### Changed
+- **Performance:** Large zones such as North Gustaberg should now need much less memory to load their shadows.
+
+### Fixed
+- **Targeting:** Characters and doors completely hidden behind walls or floors should no longer be targetable.
+- **Check Window:** Empty slots should now use the same slot name settings as your Equipment window (Vana > Game Options > Equipment).
+- **Shadows:** Invisible walls should no longer cast shadows when the game is short of memory.
+- **Screenshots:** The game's own screenshot key should no longer freeze the game when Windows blocks its screenshots folder.
 
 ## 0.9.87
 

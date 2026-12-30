@@ -45,6 +45,8 @@ void d3d8_set_mover_parts(int slot, int count, const float* parts);
 int d3d8_mover_part_box(int slot, int part, float* box);
 /* where the player stands, in the world as the game draws it; known 0 when not (vanacore_gfx_set_focus) */
 void d3d8_set_focus(float x, float y, float z, int known);
+/* whose the game's next visibility probe is (vanacore_gfx_sight; d3d8_sight.h) */
+int d3d8_sight(uint32_t ticket);
 /* the characters and fixtures near the player, 4 floats each (vanacore_gfx_set_characters) */
 void d3d8_set_characters(const float* xyzr, unsigned count);
 /* ... and which of them are players, and fighting, a byte each (vanacore_gfx_set_character_players; d3d8_snowfall.h) */
@@ -68,6 +70,18 @@ int d3d8_scene_shown(uint32_t* w, uint32_t* h);
 int d3d8_camera(float* view, float* proj, uint32_t* viewport);
 /* the character whose name the game draws next, carried by its draws (GfxDraw.label); 0 none (vanacore_gfx_label) */
 void d3d8_set_label(uint32_t id);
+/* the draws from here on are of a character's weapon glowing in this colour, strength 0 to 4, 0 of none, its reach times
+ * size (vanacore_gfx_weapon_glow) */
+void d3d8_weapon_glow(float r, float g, float b, float strength, float size);
+void d3d8_weapon_glow_finer(int finer);
+/* ... light sabers, sparks and trails, for the frame being drawn (vanacore_gfx_beams, vanacore_gfx_trail) */
+void d3d8_weapon_beams(const float* beams, uint32_t count);
+void d3d8_weapon_hilts(const float* hilts, uint32_t count);
+void d3d8_weapon_motes(const float* motes, uint32_t count);
+void d3d8_prints(const float* prints, uint32_t count);
+void d3d8_print_picture(uint32_t slot, const uint32_t* px); /* (vanacore_gfx_print_picture) */
+void d3d8_weapon_trail(const float* across, uint32_t count, float strength, int own, int style);
+void d3d8_weapon_own(int hand, int more); /* (vanacore_gfx_weapon_own) */
 /* the light on the characters (players, NPCs, monsters) times k ([graphics] characters.brightness); 1 as the game has it */
 void d3d8_set_character_light(float k);
 /* the least ambient light on the characters, 0 to 1 ([graphics] characters.ambient); 0 off */
@@ -78,6 +92,8 @@ void d3d8_set_moghouse(int in);
 /* 1 in a zone its DAT says is lit by a fixed light alone (vanacore_gfx_set_fixed_light): the sun's shadows scaled by moghouse
  * there too (GfxScene.indoors) */
 void d3d8_set_fixed_light(int on);
+/* 1 in a zone whose scenery is effects moving past a ride (vanacore_gfx_set_moving_scenery): it casts the sun's shadows; 2: it doesn't */
+void d3d8_set_moving_scenery(int on);
 /* 1 while a home point's teleport is under way (vanacore_gfx_set_warping): the glow effects lighting toned down (GfxScene.warping) */
 void d3d8_set_warping(int on);
 /* The Vana'diel minute of the day, 0 to 1440 (vanacore_gfx_set_vana_minute): GfxScene.vana_minute */
@@ -238,6 +254,13 @@ typedef struct WaterSettings
     float mirror, mirror_scale, mirror_reach, mirror_waves;
     int tris; /* 1: the triangles debug view ([graphics.effects] debug=34, d3d8_water_tris.h) */
     int style; /* water.style: 1 VanaCore's own water, 0 the game's, reflecting (d3d8_set_water: gfx_set_water_refl) */
+    float debris; /* water.debris: fine bits adrift on and in VanaCore's water, 0 none (gfx_hlsl_water_debris.h) */
+    float mirror_night; /* water.mirror.night: `mirror` at night, never over it (d3d8_water.h water_mirror_clock) */
+    /* the ripples characters make walking through the water (d3d8_water_walk.h): water.walk, how broad they are (water.walk.size), how
+     * many yalms they spread before they're gone (water.walk.distance) and how much of the short ones is smoothed out (water.walk.smooth) */
+    int walk;
+    float walk_size, walk_distance, walk_smooth;
+    float shine; /* water.shine: how much of a mirror the water is, 0 soft, its bed showing, to 1 the whole mirror */
 } WaterSettings;
 void d3d8_set_water(const WaterSettings* settings);
 void d3d8_set_water_zones_off(const uint16_t* zones, unsigned n);

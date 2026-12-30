@@ -58,12 +58,14 @@
     <ClCompile Include="update_run.cpp" />
     <ClCompile Include="ini_file.cpp" />
     <ClCompile Include="migrate.cpp" />
+    <ClCompile Include="pivot_scan.cpp" />
     <ClCompile Include="steam_art.cpp" />
-    <ClCompile Include="support.cpp" />
     <ClCompile Include="..\exe\json.cpp" />
     <ClCompile Include="..\shared\net.cpp" />
     <ClCompile Include="..\shared\update_check.cpp" />
     <ClCompile Include="..\shared\ui.cpp" />
+    <ClCompile Include="..\..\src\core\support.cpp" />
+    <ClCompile Include="..\..\src\core\support_events.cpp" />
     <ClCompile Include="..\..\src\core\zipread.cpp" />
     <ClCompile Include="..\..\third_party\stb\stb_zlib.c"><WarningLevel>TurnOffAllWarnings</WarningLevel></ClCompile>
   </ItemGroup>
@@ -75,8 +77,8 @@
     <ClInclude Include="zonemusic.h" />
     <ClInclude Include="ini_file.h" />
     <ClInclude Include="migrate.h" />
+    <ClInclude Include="pivot_scan.h" />
     <ClInclude Include="steam_art.h" />
-    <ClInclude Include="support.h" />
     <ClInclude Include="..\exe\json.h" />
     <ClInclude Include="..\shared\app_api.h" />
     <ClInclude Include="..\shared\net.h" />

@@ -460,6 +460,7 @@ What that found, and what VanaCore does now:
 | `get_player()` `autorun`, `follow_index` | the run direction or false; who is followed | missing | set |
 | `get_player()` `main_job_full`, `sub_job_full` | the job's full name | missing | set |
 | `get_info().mog_house` | from the zone-in packet | always false | from the zone-in packet |
+| `get_info().target_arrow` | the target data's +0x10 (x), +0x18 (y) and +0x14 (z), whether or not a spot is being aimed at | always `{0, 0, 0}` | the same place while a spot is being aimed at (the byte at +0x22), else `{0, 0, 0}`, as the game's own `/ma` takes it |
 | `get_party_info().alliance_count` | the three counts added | missing | set |
 | party member `flags`, `is_leader`, `is_quartermaster` | the member's flags, bits 2 and 4 | missing | set |
 | party member `lots` | a table, always there: by pool slot 0-9 the member's lot (a number) or `'pass'` (the game's -1), nothing for neither (its 0) | missing | set |
@@ -469,6 +470,7 @@ What that found, and what VanaCore does now:
 | `get_abilities()` | `weapon_skills` 256 bits, `job_abilities` all 1024 (pet commands in it), `job_traits`, `mounts` (0x0AE) | 512 weapon skills, pet commands only in `pet_commands`, no `mounts` | as Windower, `pet_commands` kept |
 | `get_mjob_data()` / `get_sjob_data()` | the automaton: `name`, `head`, `frame`, `attachments`, `available_*`, HP, MP, skills and stats; Monstrosity `species` | blue magic `spells` only | set |
 | mob `monstrosity_name`, `monstrosity_short_name` | the entity's +0x214 and +0x235; neither is there when the first is empty (everyone not in Monstrosity) | missing | as Windower |
+| `get_player()` and `get_info().logged_in` through a zone line | the player, and true: `Hook.dll` sets the flag they go by at the login's zone-in packet (0x00A) and clears it only at a zone-out (0x00B) that is a logout | nil and false for the seconds the game has no player | the player as last read, and true, until the new zone has them or they log out |
 | `get_player().master_levels` | master level by job | missing | set |
 | `get_windower_settings()` strings | `profile_name`, `branch`, `ffxi_version`, `hook_version` | missing | set (`profile_name` and `ffxi_version` from the VanaCore App, nil without it) |
 | `examined`, `emote`, `gain experience`, `mpmax change`, `level up`, `level down`, `linkshell change` events | from 0x009, 0x05A, 0x02D, 0x061, 0x020 | not raised | raised (`linkshell change` from the equipped linkshell's name, looked at once a second) |

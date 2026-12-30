@@ -73,8 +73,9 @@ Events: `load`, `unload`, `present`, `command`, `unhandled`, `text_in`, `text_ou
 | `vana.game.entity_by_name(name) → table \| nil` | The same table for the entity with that name, any case; the first by index when two share it |
 | `vana.game.entity(index) → table` | `index`, `id`, `name`, `x`, `y`, `z`, `heading`, `distance` (squared), `speed`, `hpp`, `type`, `race`, `status`, `spawn_flags`, `model_size`, `hitbox_size`, `claim`, `target_index`, `pet_index`, `render_flags`, `name_flags`, `valid_target`, `name_x`, `name_top`, `name_bottom` (its name on the screen, nil while it isn't drawn), `models[9]`; also `distance_yalms`, `is_pc`, `is_npc`, `is_monster`, `is_self`, `claim_id`, `claimed`, `anim_speed`, `door_id`, `render[9]`, `status_server`, `status_event`, `costume_id`, `zone_id`, `animations[10]`, `animation_time`, `animation_step`, `animation_play`, `emote_target_index`, `emote_id`, `linkshell_color`, `name_color`, `campaign_name_flag`, `mount_id`, `last_action_id`, `interaction_target_index`, `ballista_flags`, `fellow_index`, `trust_owner_index`, and for a party or alliance member `party_slot`, `hp`, `mp`, `tp`, `mpp`, `hp_max`, `hp_max_low`, `hp_max_high`, `hp_max_source`, `mp_max`, ... (`hp_max_source` is `'none'` for anyone else) |
 | `vana.game.entity_count() → n` | Entity slots (2304) |
-| `vana.game.target() → table` | `index`, `id`, `active`, `sub_index`, `sub_id`, `sub_active`, `is_sub_target`, `locked`, `menu_open`, `raw[2]` |
+| `vana.game.target() → table` | `index`, `id`, `active`, `sub_index`, `sub_id`, `sub_active`, `is_sub_target`, `sub_cursor` (what the sub-target cursor is on, main target or not; nil: none), `locked`, `menu_open`, `arrow`, `raw[2]` |
 | `vana.game.set_target(index) → bool` | Target that entity |
+| `vana.game.set_sub_target(index) → bool` | Move the sub-target cursor to that entity while one is being chosen (`<st>`, `<stpc>`, `<stnpc>`), the main target left as it is; false with none being chosen |
 | `vana.game.world() → table` | `server_time`, `weather`, `chat_open` |
 | `vana.game.zoning() → bool` | Between zones |
 | `vana.game.server() → table` | `name` (the server's own name, from its lobby's world list: `'CatsEyeXI'`; `nil` until it has come), `host` (the address Tsunagi was given for it, lower case; `nil` for PlayOnline as installed), `retail` (`true` for PlayOnline as installed) |
@@ -95,7 +96,7 @@ Events: `load`, `unload`, `present`, `command`, `unhandled`, `text_in`, `text_ou
 | | |
 |---|---|
 | `vana.chat.write(text[, mode])` | A line in the chat log (mode 1 white, 2 green, 68 red, 104 yellow, 106 cream) |
-| `vana.chat.run(line[, mode[, from_addon]])` | Run as typed, next frame; `from_addon`: a line the addon hands the game on its own account (an alias whose command runs its own trigger doesn't run again for it) |
+| `vana.chat.run(line[, mode[, from_addon]])` | Run as typed, next frame; `mode` 1 typed (left out), 2 a macro's, 0 a menu's, which takes a server id as the target (`'/ma "Stone" ' .. id`); `from_addon`: a line the addon hands the game on its own account (an alias whose command runs its own trigger doesn't run again for it) |
 | `vana.chat.game_command(name) → bool` | Whether the game has the command (`'assist'`, `'/p'`), from its own list of them |
 | `vana.chat.preview(key, value)` | Tsunagi's own: a chat window's place previewed as /vana's slider drags |
 | `vana.encoding.to_shift_jis(utf8) → sjis` | |
@@ -177,13 +178,13 @@ numbers out). `vana.imgui.types.<Struct>.new()` makes ImGui structures.
 | `vana.gameui.hidden(element) → string \| nil` | The addons and plugins that have it hidden, `'a, b'` (the player's own switch isn't in it); the HUD Manager shows it as the element's Hide, on and locked |
 | `vana.gameui.stats_dump() → n` | The Equipment window's stats worked out again into the log (`Stats dump:` lines): each equipped item's id, name and source, its modifiers, latent effects and augments, the sets, each stat's sum in the server's units and as shown. The items dumped; `-1` with `equip_mods.json` missing, `-2` while it's still being read (`/vana statsdump`) |
 | `vana.gameui.hide(window) → true` | Any of the game's windows by its name (`'configwi'`): drawn into nothing, still read by `window`, still worked by the keys, not by the mouse |
-| `vana.gameui.window(window) → table \| nil` | `name`, `x`, `y`, `w`, `h`, `scale`, `cursor`, `count`, `focused`, `closing`, `hidden`, `drawn`; `rows` `{ id, text, x, y, w, h, cursor, disabled, drawn, state }`; `lines` `{ text, x, y, w, h, color }`; `pictures` `{ name, x, y, w, h, color }` |
+| `vana.gameui.window(window) → table \| nil` | `name`, `x`, `y`, `w`, `h`, `scale`, `cursor`, `count`, `focused`, `closing`, `hidden`, `drawn`; `rows` `{ id, text, x, y, w, h, cursor, disabled, drawn, state }`; `lines` `{ text, x, y, w, h, color }`; `pictures` `{ name, x, y, w, h, color }`; `players` (a list that shows jobs: `/sea`'s results, the linkshell list) `{ name, main_job, main_job_level, sub_job, sub_job_level, x, y, w, h }`, 0 for a job the game doesn't show |
 | `vana.gameui.windows() → list` | The names of the game's windows up |
 | `vana.gameui.press(window, row[, event]) → true \| false, why` | Cursor on `row` (nil: where it is), then `event` (`'select'` left out) through the game's key input |
 | `vana.gameui.watch(window, fn) → id` | `fn(e)` in the frame the window is drawn: `e.what` `'open'`, `'change'` (anything it shows changed), `'close'`; `e.name`; `e.window` (`window()`'s table, whole; nil at close). `window` a name, `'main_menu'`, `'party_menu'`, `'config_menu'`, `'*'` or a list |
 | `vana.gameui.unwatch(id)` | The watch ended |
 
-Elements: `chat_log`, `chat_input`, `party_list`, `alliance_lists`, `target_window`, `target_arrow` (hide, image),
+Elements: `chat_log`, `chat_input`, `party_list`, `alliance_lists`, `target_window`, `target_arrow`, `sub_target_arrow` (hide, image),
 `status_icons`, `macro_bar`, `network_window`, `nameplates` (hide), `config_menu`, `party_menu.find_member`.
 
 ## `vana.sort` ([Sorting the game's lists](19-sorting.md))
@@ -214,6 +215,12 @@ Elements: `chat_log`, `chat_input`, `party_list`, `alliance_lists`, `target_wind
 | `vana.world.pick(x, y) → x, y, z \| nil` | The point of the zone under a pixel of the interface: where the camera's line through it first meets the zone's collision (the ground, a wall), as `vana.game.entity` has positions; nil when nothing is met within 150 yalms |
 | `vana.world.name_at(index) → x, top, bottom \| nil` | Where the name over target `index` is, in the interface's pixels: the target's place across (its name is centred on it), the letters' top and bottom as drawn lately; nil when the name wasn't drawn in the last moments |
 | `vana.world.lights(list)` | Point lights of this addon's, its whole set: each `{ x, y, z, radius, color, intensity, shadows, source_radius, character_reach, copy, dim, flame }`; `shadows` `true`, `false` or 0 to 1, `copy` takes after the zone's own light nearest it, `flame` scales the flame light nearest it; nil takes them off. Lit as the zone's own lights (Direct3D 12, lamps on) |
+| `vana.world.glow(index, options) → there` | A glow round the weapons and armour of the character at target `index`, following their shape: `{ slots, color, match, strength, size, resolution }`, or a look for each piece, `{ pieces = { main = { color, match, strength, size }, ... }, resolution }`; `slots` a list of `'main'`, `'sub'`, `'shield'`, `'ranged'`, `'head'`, `'body'`, `'hands'`, `'legs'`, `'feet'`, `'face'` (main and sub), `color` `'#RRGGBB'`, `match` its texture's own colours, `strength` 0 to 4 (1), `size` 0.25 to 3 (1), `resolution` 1 to 4 (2). false when nobody is there; no `options` takes it off them, no arguments takes all of this addon's off. Cheap to call every frame |
+| `vana.world.trail(index, options) → there` | A trail of light after that character's weapons as they swing: `{ slots, style, color, color2, follow, length, time, strength }`, or another for each hand, `{ pieces = { main = { style, color, ... }, sub = { ... } } }`; taken off as a glow is |
+| `vana.world.saber(index, options) → there` | A light saber in place of that character's weapons: `{ slots, color, color2, length, width, strength, resolution, hilt, hilt2, shape, shape2, lit }`, `shape` one of `'default'`, `'dagger'`, `'sword'`, `'greatsword'`, `'axe'`, `'greataxe'`, `'scythe'`, `'polearm'`, `'katana'`, `'greatkatana'`, `'club'`, `'staff'`, `'claws'`, and `hilt` one of `'classic'`, `'curved'`, `'necked'`, `'dark'`, `'ancient'`, `'cross'`, or `false`; taken off as a glow is |
+| `vana.world.element(index, options) → there` | An element on a character's weapons or armour all the time: `{ slots, element, color, amount, size, strength, speed, start, finish }`, or another for each piece, `{ pieces = { main = { element, color, ... }, ... } }`; `element` one of `'fire'`, `'ice'`, `'wind'`, `'earth'`, `'lightning'`, `'water'`, `'light'`, `'dark'` |
+| `vana.world.footprints(index, options) → there` | A footprint at each step of that character: `{ shape, picture, color, rainbow, paint, effect, size, strength, life }`; `shape` one of `'boots'`, `'feet'`, `'paws'`, `'chocobo'`, `'claws'`, `'hooves'`, `'hearts'`, `'stars'`, `'flowers'`, `'skulls'`, `'snowflakes'`, `'notes'`, `'crystals'`, `'moons'`, `picture` a `.png` in its place, `effect` one of `'none'`, `'fire'`, `'ice'`, `'lightning'`, `'water'`, `'flowers'`, `'stars'`, `'smoke'` |
+| `vana.world.sparks(target, options) → there` | Sparks where a blow lands on target `target`, from the spot the attacker's weapon touches its model: `{ from, blow, hand, wait, color, amount, size }` |
 | `vana.world.marks(list)` | Rings of light on the ground, this addon's whole set: each `{ x, y, z, radius, color, strength, shape, height, glyph, glyph_size, glyph_height }`; `shape` `'round'` or `'square'`, `height` a column of light rising from it, `glyph` A-D or 1-4 over its top, `glyph_height` how high it floats (a waymark); nil takes them off. Laid on the ground by the scene effects, hidden by what stands in front |
 
 ## `vana.settings` and `vana.json` ([Settings and files](08-settings-and-files.md))
@@ -339,6 +346,7 @@ frame, on the game's thread.
 | | |
 |---|---|
 | `vana.system.open_url(url) → bool` | |
+| `vana.system.open_folder(path) → bool` | In Explorer |
 | `vana.system.play_sound(path) → bool` | |
 | `vana.system.clipboard() → text`, `vana.system.set_clipboard(text) → bool` | Shift-JIS |
 | `vana.system.focused() → bool` | |

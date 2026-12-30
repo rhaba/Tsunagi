@@ -139,6 +139,12 @@ typedef struct GfxVsKey
 
 /* GfxFsKey.water: a draw of the water into the target of what it mirrors, ray traced (d3d8_water_rays.h, gfx_hlsl_water_rays.h) */
 #define GFX_WATER_RAYS 5
+/* GfxStage.ncoord of the stage a draw of the water pass's has the scene's depth without its characters in (d3d8_water_shore.h) */
+#define WATER_SHORE_COORD 3
+/* ... and of the one with the ripples characters make in it (d3d8_water_walk.h); the second in stage 2, where the rain's shelter map
+ * would be: the rain lands there too, everywhere */
+#define WATER_WALK_COORD 4
+#define WATER_WALK_RAIN_COORD 5
 
 typedef struct GfxStage
 {
@@ -318,7 +324,9 @@ typedef struct GfxDraw
                      * (d3d8.c seek_note, VanaCore's caster pass): kept as a caster (gfx_d3d12.c caster_only), never drawn into
                      * the scene; 2 in world space (u.wvp its world matrix alone: a fixed-function draw), 1 through the camera */
     uint8_t mover;  /* ... of a door or a lift (d3d8_set_seek's moves): drawn into the maps each frame with the moving casters,
-                     * never kept, so its shadow goes with it as it opens or rides (gfx_d3d12.c live_left_out) */
+                     * never kept, so its shadow goes with it as it opens or rides (gfx_d3d12.c live_left_out). Without sought, a
+                     * ride's scenery moving past it (d3d8_casters.h moving_scenery): 1 solid, 2 a see-through sheet, a caster by its
+                     * alpha (u.params[1]) for the sun's maps and the water's mirror alone (caster 0: it's in no depth) */
     uint16_t piece_draw; /* ... its place among its piece's draws, and the piece (the game's own: its address; vanacore_gfx_seek),
                           * 0 not the pass's: the sun's cache keeps each by these, once (gfx_sun_cache.h piece_see) */
     uint32_t piece;
@@ -454,6 +462,9 @@ void gfx_tex_read(GfxTex* t, uint32_t face, uint32_t level, void* dst, uint32_t 
  * and a new copy queued behind this frame's work. Only the first read of a level waits. For
  * read-only locks the game polls every frame (FFXI's occlusion probe). */
 void gfx_tex_read_async(GfxTex* t, uint32_t face, uint32_t level, void* dst, uint32_t pitch);
+/* The game's 16x16 visibility probe of a character or a door (d3d8_sight.h): a copy of it queued, never waited for, and whether
+ * anything of it is lit told under `ticket` once the GPU has done it (gfx_shared.h gfx_sight_take). None is told when it can't be. */
+void gfx_sight(GfxTex* t, uint32_t face, uint32_t level, uint32_t ticket);
 /* A rectangle between textures of one format. */
 void gfx_copy(GfxTex* src, uint32_t sface, uint32_t slevel, uint32_t sx, uint32_t sy, uint32_t w, uint32_t h,
     GfxTex* dst, uint32_t dface, uint32_t dlevel, uint32_t dx, uint32_t dy);
@@ -519,6 +530,15 @@ float gfx_fog_bottom(const float vinv[16]);
  * over the ring the glyph's centre is (0: just over the column's top), three spare */
 #define GFX_GROUND_MARKS 16
 #define GFX_GROUND_MARK_FLOATS 16
+
+/* The sky's turn on a ride (d3d8_ride_sky.h): the world goes past a train that stands still, so where the train turns or climbs it is
+ * the world that does, and the sky with its sun and moon. m: three rows, a direction of the sky as the game has it times them is where
+ * it is now; serial 0 while there's no turn, else a number that changes with it (gfx_sky_turn, gfx_shared.h) */
+typedef struct GfxSkyTurn
+{
+    float m[9];
+    uint32_t serial;
+} GfxSkyTurn;
 
 typedef struct GfxScene
 {
@@ -591,6 +611,7 @@ typedef struct GfxScene
      * changed as lit, with no occlusion */
     uint32_t water_noshadow;
     float rain_sheen; /* the rain's wet sheen on the characters, laid by the effects (gfx_d3d12.c fx_comp): wetness x rain.sheen, 0 none */
+    GfxSkyTurn sky_turn; /* how far a ride's scenery has turned the sky: sun_dir has it in it */
 } GfxScene;
 
 /* VanaCore's DLSS (Direct3D 12; the other back ends say no): quality -1 off, else an NVSDK_NGX_PerfQuality_Value
@@ -713,7 +734,11 @@ int gfx_shadow_reaches(const float (*box)[4]);
 int gfx_sun_record(const char* path, uint32_t max_mb);
 /* VanaCore's glow round a character the game drew alone into src (a render target as large as the one being
  * drawn): src blurred, in the tint (rgb, and alpha times how strong), laid over the target being drawn. Nothing
- * without the scene effects' functions. away (NULL: not known): how far from the camera the character starts, and its middle is */
+ * without the scene effects' functions. away (NULL: not known): how far from the camera the character starts, and its middle is.
+ * tint[3] under 0: added light instead (d3d8_weapon_glow.h) - src is black but for what glows, each in its own colour (its alpha 0 but there), and its blur,
+ * -tint[3] times as strong, is added to the target, less over what glows itself than round it, reaching tint[0] times as far as the
+ * usual (1; a thin thing's glow as bright at any reach), its blur made tint[1] levels finer than the usual (0; -1 to 2); the player's settings for the trusts'
+ * and avatars' glow are left out of it, but for its quality */
 void gfx_glow(GfxTex* src, const float tint[4], const float* away);
 /* VanaCore's grass drawn into color and depth this frame over what gfx_glow laid partway through the world (grass.c, after
  * gfx_scene_world_depth): the frame's glows laid again over the pixels the grass covers, so the tufts in front of a glowing avatar

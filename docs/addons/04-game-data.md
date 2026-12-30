@@ -428,13 +428,30 @@ local t = vana.game.target()
 |-------|------|
 | `index`, `id`, `active` | The main target (`index` 0 and `active` false: none) |
 | `sub_index`, `sub_id`, `sub_active` | The sub target, while one is being chosen (`<st>`) |
-| `is_sub_target` | A sub target is being chosen |
+| `is_sub_target` | A sub target is being chosen with a main target selected. With no main target this stays false, and `index` is the sub target |
+| `sub_cursor` | The index the sub-target cursor is on, with or without a main target; nil while none is being chosen |
 | `locked` | Locked on |
 | `menu_open` | A game menu is open |
+| `arrow` | `{ x, y, z }`: the spot on the ground being aimed at (a Geo- spell's circle, moved off its target), nil while none is. Still there as the aimed line runs (`text_out`) |
 | `raw` | `[1..2]` `{ index, id, active }`: the game's two entries as they are |
 
 ```lua
-vana.game.set_target(index)   -- targets that entity as the game's own code does; false if it has no actor (out of range)
+vana.game.set_target(index)       -- targets that entity as the game's own code does; false if it has no actor (out of range)
+vana.game.set_sub_target(index)   -- moves the sub-target cursor to it, while one is being chosen; the main target stays
+```
+
+`set_target` always changes the main target, even while a sub target is being chosen. `set_sub_target` moves the cursor
+`<st>`, `<stpc>` or `<stnpc>` has up, whether or not there's a main target, and the player still confirms or cancels it as
+usual. It returns false when none is being chosen, while the choice is the party list's (`<stpt>`, `<stal>`), or when the
+entity has no actor. It doesn't check that the action suits the target: the game says so itself when it's confirmed.
+
+To cast on an entity straight away, with no cursor, give its server id in the target's place and run the line in mode 0,
+as one of the game's own menus does. The game takes an id only from its menus, not from a typed line (mode 1, what `run`
+uses when it's left out) or a macro (2), which answer with a command error:
+
+```lua
+local mob = vana.game.entity(index)
+vana.chat.run('/ma "Stone" ' .. mob.id, 0)
 ```
 
 The `target_change` event fires when the main target changes, with the old and new indexes.
@@ -689,14 +706,19 @@ server's). `vana.gamedata.items[id].mods` is the server's as the items tables we
 |-------|-|
 | `id`, `name` | The item, its name as the DATs have it |
 | `description` | Its description as Tsunagi reads its numbers: ASCII, element icons as their names |
-| `source` | Where `mods` came from: `'server'` (its description is the one the data was made with), `'description'` (changed since, or new: its numbers over the server's), `'unread'` (the DATs couldn't be read: the server's alone) |
+| `source` | `'server'` for bundled stats, `'description'` for changed or new descriptions and retail supplements, `'unread'` when the DATs are unavailable |
 | `mods` | `{ NAME = value }`: what Tsunagi counts, by the server's modifier names (`modifier.h`), in the server's units |
 | `server` | `{ NAME = value }`: the server's alone (`equip_mods.json`), to compare |
 | `latents` | `{ { mod, value, condition, param }, ... }`: `condition` is the server's `LATENT` (`latent_effect.h`), `param` its parameter. Left out when it has none |
 | `sets` | Each gear set it's in: `{ items, least, most, bonuses }`. `items` the set's item ids; `bonuses` `{ NAME = { for least pieces, least + 1, ... } }`, up to `most`. Left out when it's in none |
-| `augments` | Given its extdata: `{ NAME = value }`, its augments' modifiers, read as the game's own item help reads the extdata: ordinary augments as the CatsEyeXI server works them out, or on retail as the game's item help shows them; ranked gear's (Odyssey's, the +2 and +3 job necks: kind 3 with flag `0x80`) from the game's own table at the item's rank, a slot not open at that rank and a pet's line left out; `{}` for a charged item and for any other layout |
+| `augments` | With extdata, `{ NAME = value }` for ordinary augments, ranked bonuses at the item's current rank and supported retail path bonuses. Charged items and unrecognized layouts give `{}`. The item query has no equipped slot, so it lists potential bonuses. The equipment and inspection windows enforce slot requirements. |
 | `stats` | Each `NAME` above: `{ label, unit, percent, highest, shown }`. `value / unit` is the number shown (Haste: 100 = 1%); `percent` shown with %; `highest` only the highest worn counts, not the sum; `shown = false` for one the Equipment window doesn't show (DEF, HP, MP, STR to CHR, elemental magic evasion, added effects), labelled by its name |
 | `data` | `{ generated, source }`: when `equip_mods.json` was made, from which server and modules commits |
+
+Retail uses the installed item's maximum charges when available. Equipment descriptions can supplement `mods`
+and `latents` even if the bundled fingerprint matches. Condition 44 requires citizenship (0 San d'Oria, 1 Bastok,
+2 Windurst). Condition 40 requires the specified equipment slot. The caller evaluates these conditions when using
+`latents`. `REFRESH_DURATION_RCVD` is a duration bonus, separate from passive `REFRESH`.
 
 The first call of the game reads `equip_mods.json` (a moment, once for every addon); each item's description is read
 once. Nil and why: `'not an item id'`, `'not ready yet: ask again'` (before the game's first frame),

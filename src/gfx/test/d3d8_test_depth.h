@@ -15,6 +15,9 @@ static void test_far_layers(void)
     call(g_dev, D_SetTransform, 2, 256, m);
     memcpy(GUEST_PTR(m), proj, 64);
     call(g_dev, D_SetTransform, 2, 3, m);
+    call(g_dev, 26 /* CreateDepthStencilSurface */, 5, W, H, 75 /* D24S8 */, 0, g_out); /* (test_background_depth leaves none set) */
+    const uint32_t depth = rd32(g_out);
+    call(g_dev, D_SetRenderTarget, 2, g_bb, depth);
     call(g_dev, D_SetRenderState, 2, 137, 0); /* LIGHTING */
     call(g_dev, D_SetRenderState, 2, 22, 1);  /* CULL none */
     call(g_dev, D_SetRenderState, 2, 7, 1);   /* ZENABLE */
@@ -24,10 +27,6 @@ static void test_far_layers(void)
     call(g_dev, D_SetTextureStageState, 3, 0, 1, 2 /* SELECTARG1 */);
     call(g_dev, D_SetTextureStageState, 3, 0, 2, 0 /* DIFFUSE */);
     call(g_dev, D_SetVertexShader, 1, 0x42);
-    /* a depth buffer of its own: the tests before this leave the back buffer bound with none */
-    call(g_dev, 26 /* CreateDepthStencilSurface */, 5, W, H, 75 /* D24S8 */, 0, g_out);
-    const uint32_t depth = rd32(g_out);
-    call(g_dev, D_SetRenderTarget, 2, g_bb, depth);
     int through = 0;
     for (int a = 0; a < 24; ++a)
     {
@@ -59,10 +58,10 @@ static void test_far_layers(void)
             through += pixel(5 + 11 * (i % 3), 4 + 11 * (i / 3)) != 0x00FF00;
     }
     CHECK(through == 0, "far layers: the one behind came through at %d of 216 places", through);
-    call(g_dev, D_SetRenderTarget, 2, g_bb, 0);
-    call(depth, S_Release, 0);
     memcpy(GUEST_PTR(m), id, 64);
     call(g_dev, D_SetTransform, 2, 2, m);
     call(g_dev, D_SetTransform, 2, 3, m);
     call(g_dev, D_SetRenderState, 2, 7, 0);
+    call(g_dev, D_SetRenderTarget, 2, g_bb, 0);
+    call(depth, S_Release, 0);
 }

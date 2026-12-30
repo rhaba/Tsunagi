@@ -71,6 +71,7 @@
 #include "sortorder.hpp"
 #include "ui.hpp"
 #include "usercaches.hpp"
+#include "weaponglow.hpp"
 #include "window.hpp"
 #include "x87.hpp"
 
@@ -290,7 +291,7 @@ void report(Addon& addon, std::string_view what, std::string_view message, std::
         }
     }
     const std::string first_line = console::error_text(message); // its lines to the traceback: GearSwap's is the third
-    console::error(addon.context.name, addon.crashed, message, details); // every error, whole, in /console
+    console::error(addon.context.name, addon.crashed, message, details); // every error, whole, in /logs
     const ULONGLONG now = GetTickCount64();
     write_held_errors(addon, now); // a window that's over, before this error opens the next
     const ErrorWrite write = note_error(addon.error_log, first_line, now);
@@ -946,7 +947,7 @@ bool load(const std::string& name, const Source* only = nullptr)
     g_addons.push_back(std::move(created));
     // free to change the game's interface (vana.gameui) from its first line; remove() puts back what it changed
     gameui::attach(gameui::key(source->word, name), display);
-    console::addon(name, display, static_cast<int>(addon.context.flavour)); // /console: its lines are its
+    console::addon(name, display, static_cast<int>(addon.context.flavour)); // /logs: its lines are its
     const console::As as(name); // and VanaCore's about it (Loaded, Couldn't load)
     const std::string label = std::string("(") + kind(addon.context.flavour) + " Addon) ";
     log::write(L"Addons: loading %hs (%hs addon)", file.c_str(), kind(addon.context.flavour));
@@ -1063,6 +1064,7 @@ void remove(Addon& addon)
     sortorder::release(gameui::key(addon.context.source, addon.context.name)); // vana.sort
     groundmarks::release(addon.context.name); // vana.world.marks
     lights::release(addon.context.name);      // vana.world.lights
+    weaponglow::release(addon.context.name);  // vana.world.glow
     raise::game_on_top(gameui::key(addon.context.source, addon.context.name), false); // vana.ui.game_on_top
     if (addon.context.flavour == Flavour::Ashita)
         ashita::release_addon(addon.context.name);
@@ -2061,7 +2063,7 @@ bool vanacore_command(std::string_view line)
     if (parts.empty() || !commands::on(parts[0])) // switched off in Client > Commands: the addons', plugins' and game's
         return false;
     const std::string command = lower(parts[0]);
-    if (console::command(parts, !g_command_injected)) // /console, and Windower's //lua load|unload|reload|list
+    if (console::command(parts, !g_command_injected)) // /logs, and Windower's //lua load|unload|reload|list
         return true;
     if (command == "//addon" || command == "/addon") {
         addon_command(parts, !g_command_injected);
@@ -2655,7 +2657,7 @@ void install(const wchar_t* install_dir, const wchar_t* settings_ini)
     g_install = ansi(install_dir) + "\\";
     g_settings_ini = settings_ini != nullptr ? settings_ini : L"";
     addon_trace::install(install_dir, g_settings_ini.c_str());
-    console::install(g_settings_ini.c_str()); // /console, open at the start if it was left open
+    console::install(install_dir, g_settings_ini.c_str()); // /logs, open at the start if it was left open
     chat::set_command_handler(&on_command);
     chat::set_text_handler(&on_text);
     log::write(L"Addons: from %ls\\addons (vanacore, ashita, windower), with %hs; scripts\\boot.txt runs at start",
@@ -3082,6 +3084,9 @@ bool on_mouse(int type, int x, int y, int game_x, int game_y, int delta, bool bl
         // window it hears it: fancychat scrolls its chat window by its wheel event, not ImGui's.
         if (addon.unload_requested || !addon.mouse ||
             (by_gui != nullptr && addon.context.flavour == Flavour::Ashita && *by_gui != "ashita/" + addon.context.name))
+            continue;
+        // a press on VanaCore's own window isn't one on what a Windower addon has under it as well (most don't look at `blocked`)
+        if (by_gui != nullptr && addon.context.flavour == Flavour::Windower && gui::taken_by_own())
             continue;
         lua_State* L = addon.L;
         push_hook(addon, "raise");

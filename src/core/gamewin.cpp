@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,8 +19,11 @@
 #include "chatfont.hpp"
 #include "gameui.hpp"
 #include "gametext.hpp"
+#include "imports.hpp"
 #include "log.hpp"
+#include "rowlabels.hpp"
 #include "scan.hpp"
+#include "searchtext.hpp"
 
 namespace vanacore::gamewin {
 namespace {
@@ -83,6 +87,7 @@ struct Glyph {
     float x = 0.0f, y = 0.0f, w = 0.0f, h = 0.0f;
     std::string text;
     std::uint32_t colour = 0;
+    bool label = false; // a label's (a menu picture's quad), not the letter printer's
 };
 
 // What a window's draws made, its last one
@@ -92,6 +97,7 @@ struct Capture {
     ULONGLONG at = 0;
     std::vector<Glyph> glyphs;
     std::vector<Picture> pictures;
+    std::vector<Player> players;
 };
 
 struct Watch {
@@ -119,6 +125,8 @@ std::vector<Seen> g_seen;
 std::vector<Capture> g_captures;
 Capture* g_now = nullptr; // the window being drawn's, while it's kept
 bool g_ever = false;      // a window was read or watched: the quad hook is wanted
+
+#include "gamewin_players.h" // hook_jobs: the player lists' jobs, kept in g_now
 
 void search()
 {
@@ -494,18 +502,46 @@ const char* find_window(const Name& name, const char*& current)
     return nullptr;
 }
 
-void read_rows_into(const char* window, short down, int cursor, std::vector<Row>& rows)
+// The label drawn in a button's place, from the labels' lines of the window's last draw ("" for none). The first one: a chosen
+// button's is drawn again over it, growing. (The menus place their own labels without the window's `down`.)
+std::string label_at(const std::vector<Line>& labels, const RawRow& row)
 {
+    for (const Line& l : labels) {
+        const int x = (l.rect.left + l.rect.right) / 2 - row.place[0], y = (l.rect.top + l.rect.bottom) / 2 - row.place[1];
+        if (x >= 0 && x < row.place[2] && y >= 0 && y < row.place[3])
+            return l.text;
+    }
+    return {};
+}
+
+// A row's label: what the player sees on it. A menu that makes its rows from a list of commands (the Action Menu) has it
+// there, whatever the layout has in that place (rowlabels.hpp); a button the menu draws itself (the window's draw passes it
+// over) has what the last draw put in its place, once there's been one; any other, and until then, the layout's.
+std::string row_label(const char* window, const char (&name)[16], const RawRow& row, const std::vector<Line>& labels)
+{
+    const char* shape = nullptr;
+    if (rowlabels::listed(window, name, row.id, shape))
+        return label_of(shape);
+    std::string own = row.shown == 0 ? label_at(labels, row) : std::string();
+    return own.empty() ? label_of(row.shape) : own;
+}
+
+void read_rows_into(const char* window, const RawWindow& w, const Capture* drawn, std::vector<Row>& rows)
+{
+    std::vector<Glyph> letters;
+    if (drawn != nullptr)
+        std::copy_if(drawn->glyphs.begin(), drawn->glyphs.end(), std::back_inserter(letters), [](const Glyph& g) { return g.label; });
+    const std::vector<Line> labels = lines_of(letters);
     RawRow raw[kMostRows];
     const int n = read_rows(window, raw, kMostRows);
     for (int i = 0; i < n; ++i) {
         const RawRow& r = raw[i];
         Row row;
         row.id = r.id;
-        row.rect = {r.place[0], r.place[1] + down, r.place[0] + r.place[2], r.place[1] + down + r.place[3]};
-        row.text = label_of(r.shape);
+        row.rect = {r.place[0], r.place[1] + w.down, r.place[0] + r.place[2], r.place[1] + w.down + r.place[3]};
+        row.text = row_label(window, w.name, r, labels);
         row.state = r.state;
-        row.cursor = r.id == cursor;
+        row.cursor = r.id == w.cursor;
         row.disabled = r.state == kGreyed;
         row.drawn = r.shown != 0;
         rows.push_back(std::move(row));
@@ -569,6 +605,10 @@ std::uint64_t signature(const void* window, const Capture& c)
     }
     for (const Picture& p : c.pictures)
         h = fnv(fnv(fnv(h, p.name.data(), p.name.size()), &p.rect, sizeof p.rect), &p.colour, sizeof p.colour);
+    for (const Player& p : c.players) {
+        const int jobs[] = {p.main_job, p.main_job_level, p.sub_job, p.sub_job_level};
+        h = fnv(fnv(fnv(h, p.name.data(), p.name.size()), &p.rect, sizeof p.rect), jobs, sizeof jobs);
+    }
     return h;
 }
 
@@ -647,14 +687,15 @@ bool read(const std::string& name, Window& out)
     out.focused = window == current;
     out.closing = w.state == kClosing;
     out.hidden = gameui::veiled(window);
-    read_rows_into(window, w.down, w.cursor, out.rows);
-    for (const Capture& c : g_captures)
-        if (c.window == window && same(c.name, w.name)) {
-            out.drawn = true;
-            out.lines = lines_of(c.glyphs);
-            out.pictures = c.pictures;
-            break;
-        }
+    const auto drawn = std::find_if(g_captures.begin(), g_captures.end(),
+                                    [&](const Capture& c) { return c.window == window && same(c.name, w.name); });
+    out.drawn = drawn != g_captures.end();
+    if (out.drawn) {
+        out.lines = lines_of(drawn->glyphs);
+        out.pictures = drawn->pictures;
+        out.players = drawn->players;
+    }
+    read_rows_into(window, w, out.drawn ? &*drawn : nullptr, out.rows);
     return true;
 }
 
@@ -751,6 +792,8 @@ Drawing::Drawing(const void* ctrl) : ctrl_(ctrl)
     c.at = GetTickCount64();
     c.glyphs.clear();
     c.pictures.clear();
+    c.players.clear();
+    hook_jobs();
     g_now = &c;
     kept_ = true;
 }
@@ -794,7 +837,7 @@ void quad(const char* quad, int x, int y, float sx, float sy, std::uint32_t colo
         const char c = chatfont::label_char(u, v);
         if (blend == kShadowBlend || alpha < kFaint || c == 0 || g_now->glyphs.size() >= kMostGlyphs)
             return;
-        g_now->glyphs.push_back({x0, y0, x1 - x0, y1 - y0, std::string(1, c), colour});
+        g_now->glyphs.push_back({x0, y0, x1 - x0, y1 - y0, std::string(1, c), colour, true});
         return;
     }
     if (std::memcmp(name, kBar, sizeof kBar - 1) == 0 || g_now->pictures.size() >= kMostPictures)
@@ -818,6 +861,17 @@ void label(int x, int y, const char* text, std::uint32_t colour, bool right)
     for (int i = 0; i < count && g_now->glyphs.size() < kMostGlyphs; ++i, pen += kStep)
         if (text[i] != ' ')
             g_now->glyphs.push_back({static_cast<float>(pen), static_cast<float>(y), kWide, kTall, std::string(1, text[i]), colour});
+}
+
+void hook_players()
+{
+    hook_jobs();
+}
+
+void draw_flag(int x, int y, const char* player)
+{
+    if (g_jobs != nullptr)
+        g_jobs(x, y, player, kFlagColour, kFlagPart);
 }
 
 bool wants_quads()

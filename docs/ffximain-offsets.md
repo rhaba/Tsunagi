@@ -14,7 +14,7 @@ remove a pattern, change its row here in the same commit.
 - [How it survives retail](#how-it-survives-retail): what keeps a pattern working across builds
 - [Watch list](#watch-list): what the audit can't check, and what could break on the next patch
 - [Adding a signature](#adding-a-signature)
-- [The catalogue](#the-catalogue): every feature, its patterns and what it does with them (133 sections, 461
+- [The catalogue](#the-catalogue): every feature, its patterns and what it does with them (134 sections, 462
   pattern rows: about 392 different patterns, some used by more than one feature or by Ashita's table too)
 
 ## How it works
@@ -288,6 +288,8 @@ under each.
 | [Frame pacing (`src/core/framepacing.cpp`)](#frame-pacing-srccoreframepacingcpp) | 10 |
 | [SSE skinning on AMD CPUs (`src/core/skinsse.cpp`)](#sse-skinning-on-amd-cpus-srccoreskinssecpp) | 1 |
 | [Skinning in ordinary memory (`src/core/skinbuf.cpp`)](#skinning-in-ordinary-memory-srccoreskinbufcpp) | 8 |
+| [A glow on weapons and armour, trails and light sabers (`src/core/weaponglow.cpp`, `weaponfx.cpp`)](#a-glow-on-weapons-and-armour-trails-and-light-sabers-srccoreweaponglowcpp-weaponfxcpp) | 1 |
+| [Sparks where a blow lands (`src/core/weaponsparks.cpp`, `weaponbody.cpp`)](#sparks-where-a-blow-lands-srccoreweaponsparkscpp-weaponbodycpp) | 1 |
 | [Waits on DXVK's Direct3D 8 (`src/core/dxvk.cpp`)](#waits-on-dxvks-direct3d-8-srccoredxvkcpp) | 4 |
 | [Palette textures made uncompressed (`src/core/texplain.cpp`)](#palette-textures-made-uncompressed-srccoretexplaincpp) | 2 |
 | [Frame timing log and recording (`src/core/frametime.cpp`)](#frame-timing-log-and-recording-srccoreframetimecpp) | none |
@@ -403,6 +405,7 @@ under each.
 | [Craft Skills brackets (`src/core/profilewin.cpp`)](#craft-skills-brackets-srccoreprofilewincpp) | 1 |
 | [Item details pictures and type row (`src/core/tipicons.cpp`)](#item-details-pictures-and-type-row-srccoretipiconscpp) | 2 |
 | [Game window reading (`src/core/gamewin.cpp`)](#game-window-reading-srccoregamewincpp) | 4 |
+| [Jobs in the player lists (`src/core/gamewin_players.h`, included by `gamewin.cpp`)](#jobs-in-the-player-lists-srccoregamewin_playersh-included-by-gamewincpp) | 4 |
 | [Game UI input dispatch hook (`src/core/gameui.cpp`)](#game-ui-input-dispatch-hook-srccoregameuicpp) | 1 |
 
 **[Party, buttons, network, login and compat](#party-buttons-network-login-and-compat)**
@@ -414,6 +417,7 @@ under each.
 | [Button spacing (`src/core/buttonspace.cpp`)](#button-spacing-srccorebuttonspacecpp) | 1 |
 | [Alliance lists and the macro bar; party list hide and background (`src/core/alliancelist.cpp`)](#alliance-lists-and-the-macro-bar-party-list-hide-and-background-srccorealliancelistcpp) | 1 |
 | [Party list names and numbers: colours and upper case (`src/core/partylist.cpp`)](#party-list-names-and-numbers-colours-and-upper-case-srccorepartylistcpp) | 13 |
+| [Search results' text (`src/core/searchtext.cpp`)](#search-results-text-srccoresearchtextcpp) | 1 |
 | [Party member TP bar (`src/core/tpbar.cpp`)](#party-member-tp-bar-srccoretpbarcpp) | 5 |
 | [Party menu: Find Member opens Party Finder (`src/core/partymenu.cpp`)](#party-menu-find-member-opens-party-finder-srccorepartymenucpp) | 1 |
 | [Magic list A-Z order (`src/core/spelllist.cpp`)](#magic-list-a-z-order-srccorespelllistcpp) | 3 |
@@ -486,7 +490,7 @@ under each.
 
 #### The game's own camera wall checks follow the offset (`src/core/camera_walls.h`)
 
-**Setting:** `[camera] walls` / offset (same trigger as the previous section; `patch_walls(on)` runs inside `patch_offset`).
+**Setting:** `[camera] walls` / offset (same trigger as the previous section) or `mouse.look`; `patch_walls` runs each frame from `on_frame`. While mouse.look turns the camera `slide_drawn` leaves it where it is.
 **What it does:** Seven calls inside the camera function (FUN_1001EC70) that test the camera against the zone are each rewritten (`E8` rel32) to hooks that make the same test on the camera as drawn (offset applied): `camera_ray` (three ray calls), `floor_drawn`, `ceiling_drawn`, `slide_drawn` (two sites). Put back when the offset/walls patch is off. Each call's target is checked: ray sites must call the same function as `kWallRay`'s, the two slide sites the same `set eye` function; sites that fail are skipped and counted in the log ("N of the game's 7 checks on its camera weren't found").
 
 | Signature | Finds | Pattern | Then |
@@ -612,6 +616,18 @@ Character (actor) offsets: `+0x70` its state (status at `+0x170`), `+0xE8` the f
 
 **CatsEyeXI address:** `kCharDistance` is FUN_1018A3B0 = `+0x18A3B0` (comment); the check's address is given in the comment as FUN_10083240 (`+0x83240`; the comment wording could mean the check or a caller). The log prints the check's address.
 **Retail:** `??` over the target-list address and call targets; the `100.0f` (`00 00 C8 42`) is literal; not listed as changed. Fragile: actor depth read at actor+`0x8C` and config area at config+`0x1C` (hard-coded); the game's `actor+0xB2` draw flag mentioned in a comment. Missing: "couldn't find the game's target check; characters can be targeted as far as they're drawn".
+
+#### Visibility check of characters and doors (`src/core/sight.cpp`)
+
+**What it does:** The game draws each character's (every 4th frame) and door's (every frame) box into 16x16 pixels against the scene's depth and counts them; with 0 it marks the actor (`+0xB2`), draws nothing of it and refuses it as a target. VanaCore's renderer answers "shows" at once, reads the pixels behind that without waiting, and `sight::hidden` refuses in the target check above what the real answer has at 0. An actor with no answer in the last 16 frames isn't hidden.
+
+| Signature | Finds | Pattern | Then |
+|---|---|---|---|
+| `kCharacterCall` (`sight.cpp`) | the character actor's call of the check (actor = probe - `0x8F0`) | `8D 8E F0 08 00 00 E8 ?? ?? ?? ?? 3B C5 89 86 F4 09 00 00` | the call's rel32 at +7 pointed at ours, which calls on to what was there |
+| `kDoorCall` (`sight.cpp`) | the door actor's (actor = probe - `0x88C`) | `8D 8E 8C 08 00 00 E8 ?? ?? ?? ?? 85 C0 0F 84` | the same |
+
+**CatsEyeXI address:** the check FUN_1006C090 (`+0x6C090`), the calls at `+0xCC3D2` and `+0xAC68E`.
+**Retail:** `??` over the call targets only. Fragile: the actors' field offsets (probe, `+0x70` entity, entity `+0x78` id). Missing: "the game's visibility check of its ... wasn't found": they can be targeted through walls.
 
 #### Zone view lists, quadtree and far copies (`src/core/distance.cpp`)
 
@@ -926,6 +942,34 @@ Character (actor) offsets: `+0x70` its state (status at `+0x170`), `+0xE8` the f
 **CatsEyeXI address:** the call at `+0x2DC04`, in the function at `+0x2DA20`; the dispatcher at `+0x2EFE0`, with no other caller.
 **Retail:** the call at `+0x2DDF4`, the dispatcher at `+0x2F1D0` (VanaCore issue #64). Checked offline on 2026-12-12 against the unpacked builds in `build\sigverify` (stamps `694e5965` CatsEyeXI, `6ae818b4` and `6b113b4b` retail): every pattern there. Hard-coded, and checked by `kExpected`: the object's model at `+0x5E` and two-bone bit at `+0x34`; the model's vertex count at `+0x58` and locked pointers at `+0x8E`, `+0x92`, `+0x96`, `+0x9A`. Missing: `Skinning: the game's skinning call wasn't found in FFXiMain.dll` (or `isn't as expected`); the game's own way stays.
 
+#### A glow on weapons and armour, trails and light sabers (`src/core/weaponglow.cpp`, `weaponfx.cpp`)
+
+**Setting:** none: hooked the first time an addon calls `vana.world.glow`, `trail` or `saber` for a character who's there, and left hooked.
+**What it does:** The game draws each piece a character wears with one function, a thiscall on the piece's mesh. The mesh's name (4 letters at `+0x20`) says what it is: `wep0` and `2hs ` the main hand's, `wep1` the other hand's weapon, `wep2` a ranged weapon, `wep3` and `weps` a shield. A piece of armour is told by the first character of its directory's name (the handle at `+0x28`, its name at `+0x20`): 0 body, 1 head, 2 hands, 3 legs, 4 feet, 5 the face with its hair. Where the character has a glow on that slot, the renderer is told round the call, and the game's draw runs as ever.
+
+For a trail or a light saber the held weapon's place is read before the call: the pose's matrices (one to a bone, 4x4 row vectors, the bone's place in the last row) from the global the function loads at `+0x14` (`mov eax,[imm32]`, checked), the mesh's bone from its first vertex's reference (`+0x48`, low 7 bits) through its bone list (`+0x3C`, when `+0x32` has `0x80`), and which way it points from its one-bone vertices (`+0x42` the count; `+0x5E` the geometry, whose `+0x6E` has them, 0x18 bytes each). A weapon with a light saber in its place isn't drawn: the call is left out and the two counts its last arguments point at are set to 0, as the function's own early way out does.
+
+| Signature | Finds | Pattern | Then |
+|---|---|---|---|
+| `kDraw` (`weaponglow.cpp`) | the mesh draw, matched at its start | `83 EC 50 53 55 56 57 8B D9 6A 00 89 5C 24 20 E8` | detour (5-byte prologue) |
+
+**CatsEyeXI address:** `+0x2DA20`, the function [Skinning in ordinary memory](#skinning-in-ordinary-memory-srccoreskinbufcpp) has a call of.
+**Retail:** `+0x2DC10`. Checked offline on 2026-12-24 against the three unpacked builds in `build\sigverify`: one match in each, and the load at `+0x14` in each (2026-12-28). Hard-coded: the mesh's name at `+0x20` and what's named above; the entity's target index at `+0x74` and server id at `+0x78` (`src/core/modelcasters.cpp`). Missing: a log line, and no glow, trails or light sabers.
+
+#### Sparks where a blow lands (`src/core/weaponsparks.cpp`, `weaponbody.cpp`)
+
+**Setting:** none: hooked the first time an addon calls `vana.world.sparks`, and left hooked.
+**What it does:** An attack's motion says itself when its blow lands: step `0x2B` of its routine (tag `0x2B` of a 0x07 resource; for an ordinary attack in the `dada` of `ROM\0\0.DAT`, 4/60 s after the attack's own routine starts it) has the game put out the attack's next result, its damage and its chat line, as the target flinches (`CXiSchStatus::PutMessage`). The hook reads which result it is, whose attack and on whom, then runs the original. In the game's own swings the blade goes by the target 4 to 11/60 s before this moment, so the sparks fly from the trace of the blade, and at this moment when it touches nothing.
+
+The blade is traced against the target's triangles, read as the game's mesh draw (`kDraw`, above) is called for each piece: the vertices on one bone (`+0x42` the two counts; 0x18 bytes each at `+0x5E`'s `+0x6E`, or 0xC when `+0x32` has bit 0), then those on two (each number twice, then the two weights: 0x38 bytes, or 0x20), their bones (`+0x48`, two words each: 7 bits the bone, 7 its mirror image's, 2 which number that has the other way round), whether it has a mirror image (`+0x34` bit 0), and the list of what's drawn (`+0x36`: `0x8010` a material, `0x8000` a texture, `0x5453`/`0x4353` a strip, `0x0054`/`0x0043` separate triangles, `0xFFFF` the end).
+
+| Signature | Finds | Pattern | Then |
+|---|---|---|---|
+| `kPut` (`weaponsparks.cpp`) | `PutMessage`, matched at its start | `56 57 8B F9 8B 4F 0C 85 C9 75 05 5F 32 C0 5E C3 33 F6 8D 41 24 80 38 00 74 07 46 40 83 FE 40 72 F4` | detour (7-byte prologue) |
+
+**CatsEyeXI address:** `+0x18B2D0`.
+**Retail:** `+0x18DDE0` and `+0x18DED0` in the two builds in `build\sigverify`, one match in each of the three (2026-12-28). Hard-coded: the status' attack at `+0xC`; in the attack, the caster's slot at `+4`, how many results at `+0x1C`, the results at `+0x20` (0x34 bytes each, the target's slot first), a byte for each already put out at `+0x24` (64); the entity's target index at `+0x74`. Missing: a log line, and the sparks fly as the blade touches or after `wait`.
+
 #### Palette textures made uncompressed (`src/core/texplain.cpp`)
 
 **Setting:** `[client] texture.uncompressed` (default 0); looked for in the first frame it's 1, then applied live. The code stays changed once it is: at 0 the changed code stores the game's own formats.
@@ -941,7 +985,7 @@ Character (actor) offsets: `+0x70` its state (status at `+0x170`), `+0xE8` the f
 
 #### Frame pacing (`src/core/framepacing.cpp`)
 
-**Setting:** `[client] framepacing`, `framepacing.ui`, `framepacing.camera`, `autorun.walk` (default off). Each group of patches goes in while its setting is on and is put back (`take_out`) when it is turned off. Also holds the FrameFix plugin off while any of motion/ui/camera is on.
+**Setting:** `[client] framepacing`, `framepacing.ui`, `framepacing.camera`, `autorun.walk` (all on by default). Each group of patches goes in while its setting is on and is put back (`take_out`) when it is turned off. Also holds the FrameFix plugin off while any of motion/ui/camera is on.
 **What it does:** Finds the game's tick function (`GameManager::CheckTick`) and the call sites that read it, then rewrites those calls to VanaCore's own (`E8 rel32` to ours plus NOPs) so that at 60 FPS motion, the frame step, the interface, the chat, and the camera's loops count by the frame's real time instead of the game's cut tick. Walk-or-run gets its own tick for the player on auto-run. All the patches are reversible: `Patch` keeps the game's original bytes.
 
 | Signature | Finds | Pattern | Then |
@@ -1044,7 +1088,7 @@ Not a pattern: `find_walks` scans every byte from `setup - 0x6000` to `setup + 0
 - Entity: record read `kEntitySize = 0x20C`, the whole record `0x2AC`, tail at `0x2A0` (`kTail`); index `0x74`, server id `0x78`, name `0x7C` (24), x/z/y `0x04/0x08/0x0C`, speed `0x98`, anim speed `0x9C`, distance `0xD8`, heading `0xE4`, hpp `0xEC`, type `0xEE`, race `0xEF`, models `0xFC`, render flags `0x120`, name flags `0x124`/`0x128`, status server `0x16C`, status `0x170`, claim `0x188`, zone `0x18C`, spawn flags `0x1D0`, targeted index `0x1F8`, pet index `0x1FA`, model size `0x204`, hitbox `0x208`, plus the minor fields at `game.cpp:71-74`. Entity slot logic assumes 0x900 slots with player characters from 0x400 (`entity_places`, `gm_places`).
 - Party member: 0x7C bytes x 18, with name `0x06`, id `0x18`, target index `0x1C`, hp/mp/tp `0x24/0x28/0x2C`, hpp/mpp `0x30/0x31`, zone `0x32`, flags `0x38`, jobs `0x6D-0x70`, active `0x7A`; alliance record pointer at member `+0` (0x18 bytes, party counts at `0x13`).
 - Player: `kPlayerSize = 0x438`, fields listed at `game.cpp:90-97` (e.g. job `0x08`, `kStatusIcons 0x2CC`, `kBuffs 0x3F8`). "read live against the game's on 2026-10-25."
-- Target: `kTargetSize = 0x78`, two 0x28 entries, `kIsSubTarget 0x52`, `kLocked 0x5C`, `kMenuOpen 0x74`.
+- Target: `kTargetSize = 0xC8`, two 0x28 entries, each with the spot on the ground being aimed at (x/z/y `0x10/0x14/0x18`, up while the byte `0x22` is set; the game's getters are `+0x1589D0` and, as an offset from the target, `+0x158A10`, which `/ma` sends in the 0x01A), `kIsSubTarget 0x52` (only with a main target), `kLocked 0x5C`, `kMenuOpen 0x74`, `kChoosing 0xC4` (a sub target is being chosen, main target or not).
 - Pet `0x18` bytes; missions `0x28` bytes (fields at `game.cpp:53-54`).
 - Packet-derived (not game memory): linkshell (0x0CC), merits (0x08C), and the jobs fallback from packets 0x00A/0x00B/0x01B.
 
@@ -1788,11 +1832,11 @@ Values read back from code after `kPartLoaded`: from the actor getter at `+9` (`
 #### Resource memory grows when it's full (`src/core/resmem.cpp`)
 
 **Setting:** always (installed on the first frame, from `overlay.cpp`'s `resmem::on_frame`; no setting).
-**What it does:** The game's loaded models, textures and animations share one block made at start (heaps 0 and 1: 192 MB, from the PC's memory counted up to 256 MB). When an allocation there fails, 64 MB more is joined on after its last block (up to 4 times), and the allocation is made again. The two texture kinds, which wrote to a null resource when they got no memory, go back to the game's own "free 4 old ones and try again", as every other kind does.
+**What it does:** The game's loaded models, textures and animations share one block made at start (heaps 0 and 1: 192 MB, from the PC's memory counted up to 256 MB). When an allocation there fails, 64 MB more is joined on after its last block (up to 4 times), and the allocation is made again. The allocator says error 2002 itself as it fails (the game then shows FFXI-2002 and closes), so that call is held back on the first try, and said on the second when there was nothing more to give. The two texture kinds, which wrote to a null resource when they got no memory, go back to the game's own "free 4 old ones and try again", as every other kind does.
 
 | Signature | Finds | Pattern | Then |
 |---|---|---|---|
-| `kAllocate` | the allocator (FUN_10028de0, cdecl: size, heap, 0) | `8B 44 24 04 8B 15 ?? ?? ?? ?? 03 D0 8B 44 24 08 83 F8 06 89 15 ?? ?? ?? ?? 0F 87 ?? ?? ?? ?? FF 24 85 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? 8B 15 ?? ?? ?? ?? 6A 00 51 52 6A 20 E8` | `imports::detour(at, 10, ...)`; `site + 0x28` the global of the last block, `+ 0x2E` of the first |
+| `kAllocate` | the allocator (FUN_10028de0, cdecl: size, heap, 0) | `8B 44 24 04 8B 15 ?? ?? ?? ?? 03 D0 8B 44 24 08 83 F8 06 89 15 ?? ?? ?? ?? 0F 87 ?? ?? ?? ?? FF 24 85 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? 8B 15 ?? ?? ?? ?? 6A 00 51 52 6A 20 E8` | `imports::detour(at, 10, ...)`; `site + 0x28` the global of the last block, `+ 0x2E` of the first; `+ 0x14A` must be `68 D2 07 00 00 E8` (push 2002, call), whose call goes to `full_hook` |
 | `kRetry` | in the resource loader (FUN_10071080), where it frees old ones and tries again | `53 E8 ?? ?? ?? ?? 8D 0C 3F 83 C4 04 3B C1 7C 1A` | the target of the two jumps |
 | `kTexture`, `kTexture2` | within 0x200 of it, the two kinds with no check | `33 F6 8B 46 24 24 80 83 F0 1B 89 46 24 E9`, `33 F6 8B 56 24 83 E2 80 83 F2 5D 89 56 24 E9` | 5 bytes overwritten with a jump to `kRetry` |
 
@@ -2124,7 +2168,7 @@ Also derived without scanning: YkDrawString's scaled call at `string+0x20`, the 
 |---|---|---|---|
 | `kHelp` (`targetwin.cpp:39`) | the help-line window function (FUN_101182a0), as in uiscale | `53 55 56 8B E9 57 B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? 3B C5 0F 85 ?? ?? ?? ?? 66 8B 45 4C 8B CD 50 E8` | `operand(site, 7)` = menu manager |
 | `kSetLocate` (`targetwin.cpp:46`) | SetLocate (FUN_10118d10), matched from the `push ebx` 8 bytes after its start (itemlist.cpp's detour prologue may precede) | `53 55 8B 6C 24 18 56 8B F1 57 33 FF 8D 5E 14 66 89 6E 52 8B CB 66 89 46 54` | function start = match`-8` (byte must be `83` or `E9`, and `start[0x6C]` must be `E8`); call at `+0x6C` = the resize function |
-| `kDraw` (`targetwin.cpp:62`) | the Target window's draw (FUN_1014EEF0, vtable slot 4) | `83 EC 08 56 8B F1 57 C6 44 24 0C 01 8A 46 65 84 C0 74 63 66 8B 56 4E 8A 4E 66` | call sites rewritten (each checked `E8`): `+0x2D` and `+0xE1` HP bar (must share a target), `+0x2DC` lock draw, `+0x3B5` arrow (bytes before: `68 00 00 80 3F 68 00 00 80 3F 52 50`), `+0x2B2` and `+0x68` name (same target; `+0x34` inside it is the text-fit call), `+0x146` status mark (bytes before: `8B 4C 8A 80`; `+0x115` is the resources getter call); `+0x2BA` checked for `8B 15` and `F6 42 5C 03`, `operand(draw+0x2BA, 2)` = the target struct's global |
+| `kDraw` (`targetwin.cpp:62`) | the Target window's draw (FUN_1014EEF0, vtable slot 4) | `83 EC 08 56 8B F1 57 C6 44 24 0C 01 8A 46 65 84 C0 74 63 66 8B 56 4E 8A 4E 66` | call sites rewritten (each checked `E8`): `+0x2D` and `+0xE1` HP bar (must share a target), `+0x2DC` lock draw, `+0x3B5` arrow (bytes before: `68 00 00 80 3F 68 00 00 80 3F 52 50`), the next call of the same function within `0x80` (`+0x3F1`) the sub-target's arrow (bytes before: `68 00 00 80 3F 68 00 00 80 3F 8B 4C 8E 78 52 50`), `+0x2B2` and `+0x68` name (same target; `+0x34` inside it is the text-fit call), `+0x146` status mark (bytes before: `8B 4C 8A 80`; `+0x115` is the resources getter call); `+0x2BA` checked for `8B 15` and `F6 42 5C 03`, `operand(draw+0x2BA, 2)` = the target struct's global |
 
 Further hard-coded offsets reached from the name function: `+0x54` (`push offset ":"`, verified by string compare), `+0x8A` (line draw call). HP bar function: `+2`, `+0x2B`, wrapper `+0x32`; resource shapes `+0x98`, `+0x184`.
 **CatsEyeXI address:** `FFXiMain.dll+0x14EEF0` (kDraw), `+0x118D10` (SetLocate), `+0x182A0` (kHelp), HP bar function FUN_101C97F0 (`+0x1C97F0`), name draw FUN_101C8700 (`+0x1C8700`), CTkTarget owner global `0x105762F8` (`+0x5762F8`), fixed `FUN_10097310` for the mark code.
@@ -2253,6 +2297,22 @@ Hard-coded mouse object fields: `+0x4D` state (5 camera drag, 3/6 scroll bars), 
 **CatsEyeXI address:** `FFXiMain.dll+0x11CA80` (kToCell), `+0x1189B0` (kSetCursor), `+0x117E60` (kKeyInput); kManager not recorded. (Comment says "each one place in the 2025-12-26 FFXiMain.dll".)
 **Retail:** no `??` in the last three: their stack sizes and field offsets (`[esi+10h]`, `[ebp+58h]`, `[esi+4Ch]`) are baked in and would not match if those moved. Hard-coded window fields: layout `+4`, state `+0x10`, pieces `+0x14`, rect `+0x3A`, cursor `+0x4C`, count `+0x58`, down `+0xB8`, wait `+0x56`, takes-keys `+0x5C`; layout name `+0x46`; piece shape `+4`, state `+0x10`, place `+0x2A`, id `+0x3A`, shown `+0x3C`; quad name `+0x32`, blend `+0x2E`, corners `+0x50` (stride `0x1C`), alpha `+0x13`, own x/y `+0xC0/+0xC8`; the font sheet's cell count `0x2200`.
 
+#### Jobs in the player lists (`src/core/gamewin_players.h`, included by `gamewin.cpp`)
+
+**Setting:** Lua API `vana.gameui.window(...).players` (and `vana.gameui.watch`).
+**What it does:** Hooks the two functions the game draws a listed player's jobs and levels with (`imports::detour`), the first time a window's draw is kept for an addon or the search results are drawn in True Font, and keeps the job ids and levels each is given while a window kept for an addon draws; both then run as before, but for the search results' lines in True Font (`searchtext.cpp`), which VanaCore writes itself, asking the first draw for the flag alone (parts 4). Not undone. It logs `Game windows: the player lists' jobs hooked` or `NOT found` once.
+
+| Signature | Finds | Pattern | Then |
+|---|---|---|---|
+| `kJobs` (`gamewin_players.h:12`) | the jobs' draw (0x101C8E20, `__cdecl` x, y, player, colour, parts; parts 1 the jobs, 2 race, 4 nation, 8 rank) | `51 53 55 56 57 6A 03 E8 ?? ?? ?? ?? 83 C4 04 89 44 24 10 85 C0 75 0B 0F BF 44 24 18 5F 5E 5D 5B 59 C3 8B 7C 24 28 66 8B 5C 24 1C 8B 74 24 18 83 E7 01` | detoured, 5 bytes of prologue |
+| `kJobsOther` (`gamewin_players.h:14`) | the other view's draw (0x101C9170, `__cdecl` x, y, player, colour) | `53 55 56 57 6A 03 E8 ?? ?? ?? ?? 8B D8 83 C4 04 85 DB 75 0A 0F BF 44 24 14 5F 5E 5D 5B C3 8B 03 66 8B 6C 24 18 8B 74 24 14 8B 88 B4 00 00 00` | detoured, 6 bytes of prologue |
+| `kJobsTests` (`gamewin_players.h:17`) | the first one's tests for jobs given and `/anon`, and its read of the main job | `8B 6C 24 20 F6 45 00 40 0F 84 ?? ?? ?? ?? 8B 45 30 F6 C4 40 0F 85 ?? ?? ?? ?? 85 FF 0F 84 ?? ?? ?? ?? 8A 45 20` | must be at `kJobs + 0x52` |
+| `kJobsOtherTests` (`gamewin_players.h:18`) | the same in the second | `8B 7C 24 1C F6 07 40 0F 84 ?? ?? ?? ?? 8B 47 30 F6 C4 40 0F 85 ?? ?? ?? ?? 8A 47 20` | must be at `kJobsOther + 0x49` |
+
+**CatsEyeXI address:** `FFXiMain.dll+0x1C8E20` (kJobs), `+0x1C9170` (kJobsOther).
+**Retail:** each matches once in the two retail builds checked (2026-12-28), the tests at the same distances. If any of the four is missing or elsewhere, neither function is hooked and `players` stays empty.
+**Hard-coded structure offsets:** the player: `+0` bit `0x40` jobs given, `+4` name, `+0x20` main job, `+0x21` sub job, `+0x22` main level, `+0x23` sub level, `+0x30` search flags (`0x4000` = `/anon`). Ids from 23 (Monstrosity) on have no picture.
+
 #### Game UI input dispatch hook (`src/core/gameui.cpp`)
 
 **Setting:** Lua API `vana.gameui.on` and `catch` (installed when an addon adds a trigger).
@@ -2352,6 +2412,18 @@ Hard-coded mouse object fields: `+0x4D` state (5 camera drag, 3/6 scroll bars), 
 
 **CatsEyeXI address:** party row draw `FFXiMain.dll+0x200C50`, alliance row `+0x200E40`, HP colour `+0x200AD0`, name `+0x200AA0`, MP string draw `+0x1C82B0`, TP number `+0x201020`, pet name `+0x1C84B0`. Individual call sites: not recorded.
 **Retail:** all calls found by short unique byte runs, with `??` only where a colour or displacement is. Nothing found: that call is skipped; a log line gives how many of the 4+1 name, 2 HP, 2 MP, 2+1 TP sites were found. The 16 call/push offsets are fixed from each match; the colours (`0x80606060`, `0x802060D0`) are read back with `operand()`. Hard-coded: member HP percent at member+0x30, member zone word at +0x34 (in the pattern), member name at +6, in the 0x7C-byte member record.
+
+#### Search results' text (`src/core/searchtext.cpp`)
+
+**Setting:** `[client] search.font`.
+**What it does:** Detours the text draw that cuts to a room, the first time the search results' window (`menu    scresult`) is drawn with its True Font on. While that window is drawn a name is kept as VanaCore's own text and the game draws nothing; anywhere else the draw runs as before. Not undone. It logs `True Font: the search results' names' draw hooked` or `NOT found` once. The window's areas and its count come through `kCentredText` (`chatfont.cpp`), its jobs, races, flags and ranks through `kJobs` and `kJobsOther` (`gamewin_players.h`), and the small pictures after a name through the plain shape draw (`buttons.cpp`). All are kept until the window is drawn, then laid out a row at a time.
+
+| Signature | Finds | Pattern | Then |
+|---|---|---|---|
+| `kRoomText` (`searchtext.cpp`) | the text draw that cuts to a room (cdecl: room, x, y, text, colour; its end back) | `8B 54 24 10 83 EC 10 85 D2 75 09 0F BF 44 24 18 83 C4 10 C3 53 55 56 57 6A 00 E8` | `detour(at, 7, room_text_hook)` |
+
+**CatsEyeXI address:** `FFXiMain.dll+0x1C84B0` (kRoomText); its call for the results' names is at `+0x1F41E5`.
+**Hard-coded:** the listed player's nation `+0x1C`, race `+0x1D`, rank `+0x1E`, main job `+0x20`, sub job `+0x21`, their levels `+0x22` and `+0x23`, the master level `+0x24` (bit 0 of `+0x25`: known), the search's flags `+0x30`; the window's columns (names 150, the small pictures 238 and 6 apart, areas 270 from its rows' left).
 
 #### Party member TP bar (`src/core/tpbar.cpp`)
 
@@ -2566,7 +2638,7 @@ Also `table[kCharacterSlots]` (entry 0xD3): reads the 32-bit address at +31 of t
 | `kAbilityRecastPattern` (`:54`) | the ability recast block | `89 41 24 E9 ?? ?? ?? ?? 8B 46 ?? 6A 00 6A 00 50 8B CE E8` | dword at +25 (past the pattern); 31 slots, timers at +0xF8 |
 | `kSpellRecastPattern` (`:59`) | the spell recast loop | `56 BE ?? ?? ?? ?? 66 83 3E 00 ?? ?? ?? ?? ?? ?? ?? 66 29 06` | `code_dword(+2)` = array start; end operand at +0x24 (`kSpellRecastEnd`) after `83 C6 02 81 FE` is checked, count = (end - begin)/2 else 0x401 (cexislots makes it 0x1001) |
 | `kTargetWindowPattern` (`:62`) | the CTkTarget global | `8B 0D ?? ?? ?? ?? 8B 5C 24 10 8B F8 8A 41 65 84 C0` | dword at +2 |
-| `set_target` literal (`memory.cpp:1172`) | the target manager global and its set-target call (from XI on Anything) | `8B 0D ?? ?? ?? ?? 83 C4 08 85 C9 74 ?? 85 C0 74 ?? 6A 00 6A 01 50 E8` | `site+2` = the manager global; the call's target from the rel32 at `site+0x17` (`site+0x1B` + it); called as `__thiscall(*manager, actor, 1, 0)` for `ITarget::SetTarget` |
+| `set_target` literal (`memory.cpp:1172`) | the target manager global and its set-target call (from XI on Anything) | `8B 0D ?? ?? ?? ?? 83 C4 08 85 C9 74 ?? 85 C0 74 ?? 6A 00 6A 01 50 E8` | `site+2` = the manager global; the call's target from the rel32 at `site+0x17` (`site+0x1B` + it); called as `__thiscall(*manager, actor, 1, 0)` for `ITarget::SetTarget`, and `(actor, 0, 0)` for the sub-target (`vana.game.set_sub_target`): the first number picks the manager's second entry, the main target, while `+0xC4` (a sub-target is being chosen) is set and `+0x59` (the party list has the choice) isn't |
 
 **CatsEyeXI address:** not recorded.
 **Retail:** `??` over every global and displacement; reads each operand back. Fragile: **+22, +25 (autofollow), +61, +25 (recasts), +0x24, +0x0C, +0xF8** are fixed distances past the patterns' ends and would need the function compare; hard-coded sizes (0x80 key item words, 0xE0 ability bytes, 0x400 spell bits, 31 ability recasts, 0x401 default spell recasts). Hard-coded structure fields come from the SDK's `abi.hpp` layouts (entity, party member 0x7C stride is `FFXI::partymember_t`, not stated here); docs/retail-signatures.md says the entity fields checked did not move. Not found: the structure reads null / returns 0.

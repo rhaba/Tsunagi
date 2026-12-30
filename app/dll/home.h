@@ -72,6 +72,7 @@ private:
         kPivotOn = 50,
         kPivotRoot,
         kPivotOpen,
+        kPivotCheck,
         kGithub = 60,
         kDiscord,     // the Overview's: the server's link (Retail: VanaCore's Discord)
         kFilesRetail, // the server form's game files: the retail install, its own client, its folder
@@ -94,7 +95,7 @@ private:
         kSetting = 5300,    // the Settings tab's rows: + the row
         kDirRow = 5400,     // the Directory's Add buttons: + the listing
         kLogsFolder = 5900,
-        kPackage, // the Logs tab's Package Support Files (support.h)
+        kPackage, // the Logs tab's Package Support Files (src\core\support.hpp)
         kFromAshita = 5910, // the Addons tab's: From Ashita, From Windower, Open boot.txt, Open the addons folder
         kFromWindower,
         kOpenBoot,
@@ -252,6 +253,7 @@ private:
     void detect();
     void load_pivot();
     void save_pivot();
+    void check_pivot();
     std::wstring ini_get(const wchar_t* section, const wchar_t* key, const wchar_t* fallback = L"") const;
     void ini_set(const wchar_t* section, const wchar_t* key, const std::wstring* value);
     std::wstring form_ini() const; // the settings file of the account or profile whose page is open
@@ -455,6 +457,12 @@ private:
     bool pivot_on_ = false;
     std::vector<Overlay> overlays_;
     int pivot_scroll_ = 0;
+    // what the Pivot tab's Check found, over its list till something on the tab is changed or the tab's left ("" title: nothing)
+    struct PivotCheck {
+        std::wstring title, text;
+        std::uint32_t tone = 0;
+    };
+    PivotCheck pivot_check_;
     std::vector<Server> servers_; // Retail first
     std::wstring lists_;   // lists_text as servers_ was loaded or last saved
     bool unread_ = false;  // a list couldn't be read, so servers_ isn't all there is: none is saved until it's been read

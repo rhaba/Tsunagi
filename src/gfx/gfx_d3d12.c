@@ -52,6 +52,7 @@
 #include "gfx_bytes.h"
 #include "gfx_hlsl.h"
 #include "gfx_shared.h"
+#include "gfx_glow_added.h" /* GLOW_TEXTURES: the glow's blurs (gfx_glow) */
 #include "gfx_d3d12_rt_hlsl.h" /* the ray-traced reflections' HLSL (FX_HLSL: RT_TRACE_HLSL, RT_SSR_HLSL, RT_BLUR_HLSL) */
 #include "gfx_d3d12_rays_hlsl.h" /* the god rays' (FX_RAYS_HLSL) */
 #include "gfx_d3d12_slight_hlsl.h" /* the spell lights' (FX_SLIGHT_HLSL) */
@@ -59,6 +60,7 @@
 #include "gfx_sun_movers_hlsl.h" /* SUN_MOVERS_HLSL: fx_blur's zone smoothing leaves the moving casters' shadows sharp */
 #include "gfx_d3d12_snow_hlsl.h" /* the settling snow in the composite (FX_HLSL: SNOW_U_HLSL, SNOW_PROTO_HLSL, SNOW_COAT_HLSL, SNOW_REFL_HLSL, and SNOW_FUNCS_HLSL in its last part) */
 #include "gfx_d3d12_gear_hlsl.h" /* shiny gear's gloss and reflection (FX_HLSL: GEAR_HLSL, fx_gear, fx_gearr, fx_gearb) */
+#include "gfx_d3d12_foot_hlsl.h" /* the strip of light at a wall's foot, behind it (FX_HLSL: SUN_FOOT_HLSL) */
 #include "gfx_d3d12_wet_hlsl.h" /* the rain's wet gloss (FX_HLSL: WET_FACTORS_HLSL, FLOOR_NORMAL_HLSL, WET_LAYER_HLSL, WET_GLOSS_HLSL) */
 #include "gfx_d3d12_water_hlsl.h" /* Water Style Game: the game's water in the reflections (FX_HLSL: WATER_U_HLSL, WATER_SSR_HLSL, WATER_AMT_HLSL) */
 #ifdef VANACORE
@@ -2779,8 +2781,9 @@ static uint32_t readback_row(const GfxTex* t, uint32_t w)
     return (w * t->texel + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1);
 }
 
-/* a copy of the level into buf, recorded with the frame's other work */
-static void queue_readback(GfxTex* t, uint32_t face, uint32_t level, uint32_t w, uint32_t h, uint32_t row, ID3D12Resource* buf)
+/* a copy of the level into buf from `at`, recorded with the frame's other work */
+static void queue_readback(GfxTex* t, uint32_t face, uint32_t level, uint32_t w, uint32_t h, uint32_t row, ID3D12Resource* buf,
+    uint64_t at)
 {
     tex_state(t, D3D12_RESOURCE_STATE_COPY_SOURCE);
     D3D12_TEXTURE_COPY_LOCATION dst, from;
@@ -2791,6 +2794,7 @@ static void queue_readback(GfxTex* t, uint32_t face, uint32_t level, uint32_t w,
     from.SubresourceIndex = subresource(t, face, level);
     dst.pResource = buf;
     dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+    dst.PlacedFootprint.Offset = at;
     dst.PlacedFootprint.Footprint.Format = t->dxfmt;
     dst.PlacedFootprint.Footprint.Width = w;
     dst.PlacedFootprint.Footprint.Height = h;
@@ -2823,7 +2827,7 @@ void gfx_tex_read(GfxTex* t, uint32_t face, uint32_t level, void* dst, uint32_t 
 #ifdef VANACORE
     zl_on_read(t); /* the scene read back: its zone lines laid first */
 #endif
-    queue_readback(t, face, level, w, h, row, g_sync_rb);
+    queue_readback(t, face, level, w, h, row, g_sync_rb, 0);
     uint64_t t0 = gfx_profiling ? gfx_now_ns() : 0;
     submit(1);
     if (gfx_profiling)
@@ -2887,9 +2891,11 @@ void gfx_tex_read_async(GfxTex* t, uint32_t face, uint32_t level, void* dst, uin
             return;
         ID3D12Resource_Map(t->rb[slot], 0, NULL, (void**)&t->rb_cpu[slot]); /* readback memory stays mapped */
     }
-    queue_readback(t, face, level, w, h, row, t->rb[slot]);
+    queue_readback(t, face, level, w, h, row, t->rb[slot], 0);
     t->rb_serial[slot] = pending(), t->rb_face[slot] = face, t->rb_level[slot] = level, t->rb_index[slot] = index;
 }
+
+#include "gfx_d3d12_sight.h" /* gfx_sight, sight_tell: the game's visibility probes, read without waiting */
 
 void gfx_copy(GfxTex* src, uint32_t sface, uint32_t slevel, uint32_t sx, uint32_t sy, uint32_t w, uint32_t h, GfxTex* dst,
     uint32_t dface, uint32_t dlevel, uint32_t dx, uint32_t dy)
@@ -3829,8 +3835,8 @@ typedef struct Caster
     uint8_t plant;            /* a tree's, a bush's or grass (draw_plant): left out of the sun's maps with sun_plants 0 */
     uint8_t sought;           /* a piece of the zone round the player, drawn for the sun's maps alone by the caster pass (GfxDraw.sought,
                                * caster_only), not in the scene */
-    uint8_t mover;            /* ... a door's or a lift's (GfxDraw.mover): with the moving casters each frame, never kept
-                               * (live_left_out) */
+    uint8_t mover;            /* ... a door's or a lift's, or a ride's scenery (GfxDraw.mover): with the moving casters each frame,
+                               * never kept (live_left_out); 2 a sheet that isn't in the scene's depth */
     uint8_t cull, textured, mfx; /* its D3DCULL; bind and tex hold every stage's: for the water's mirror (gfx_d3d12_mirror.h); mfx: an effect's model kept for the reflections' (gfx_d3d12_rtfx.h), no caster */
     uint8_t world;            /* ... in world space (GfxDraw.sought 2): its uniforms' transform is its world matrix alone, so it goes
                                * into a map by the map's own matrix, not through the camera (sun_draw); clip0 is where it stands */
@@ -3985,7 +3991,10 @@ static Caster* caster_new(const GfxDraw* d)
     c->vs = gfx_tokens_kept(d->vs.prog, 0, d->vs_tokens), c->ps = gfx_tokens_kept(d->fs.prog, 1, d->ps_tokens);
     c->fixed = caster_fixed(d), c->chr = d->is_char;
     c->cull = d->cull;
-    c->plant = (uint8_t)draw_plant(d);
+    c->mover = d->mover;
+    c->plant = (uint8_t)(draw_plant(d) || d->mover == 2);
+    if (d->mover == 2)
+        c->lib.fs.alpha_func = 5; /* GREATER: a tree's sheet, which the game blends */
     c->cpu_u = ~0u;
     return c;
 }
@@ -3993,10 +4002,11 @@ static Caster* caster_new(const GfxDraw* d)
 #include "gfx_sun_ball.h" /* draw_ball: a moving caster's bounds, which the sun's maps cull it by (gfx_sun_inner.h) */
 #include "gfx_sun_ball_show.h" /* the Debug view's 38: the balls and the maps that drew them */
 
-/* a moving caster's ball (Caster.ball, ball_r): not an effect's kept model (no caster), the zone's (placed by its first vertex) */
+/* a moving caster's ball (Caster.ball, ball_r): not an effect's kept model (no caster), the zone's (placed by its first vertex) but
+ * for a ride's scenery */
 static int caster_ball(const GfxDraw* d, Caster* c)
 {
-    return !c->mfx && !c->fixed && !c->sought && draw_ball(d, c->ball, &c->ball_r);
+    return !c->mfx && (!c->fixed || c->mover) && !c->sought && draw_ball(d, c->ball, &c->ball_r);
 }
 
 /* A draw kept as a caster: every one while the sun's shadows are on (sun: their maps, and the characters' own depth,
@@ -4213,7 +4223,7 @@ static void draw_call(ID3D12GraphicsCommandList* l, const GfxDraw* d, uint32_t n
  * write-combined) */
 static void caster_keep_u(const GfxDraw* d, Caster* rec, size_t need)
 {
-    if (!rec->fixed || g_fxs.sun_casters == 1.0f)
+    if (!rec->fixed || (rec->mover && !rec->sought) || g_fxs.sun_casters == 1.0f) /* (a ride's scenery is never the cache's: cache_takes) */
         return;
     uint8_t* more = g_caster_u;
     if (g_caster_u_len + need > g_caster_u_cap)
@@ -4345,7 +4355,7 @@ static void draw_encode(const GfxDraw* d)
      * each is kept for the sun's shadow map */
     if (d->caster && !g_rt_face && !g_rt_level && ds)
         g_rt->depth_world = ds;
-    Caster* rec = d->caster && !g_nout && !g_mout && (g_fxs.fx != 0.0f || mirror_wanted()) && caster_wanted(d) ? caster_new(d) : mfx_rec_new(d);
+    Caster* rec = (d->caster || d->mover == 2) && !g_nout && !g_mout && (g_fxs.fx != 0.0f || mirror_wanted()) && caster_wanted(d) ? caster_new(d) : mfx_rec_new(d);
     GEAR_CUT_NOTE(rec); /* (gfx_d3d12_gear.h: shiny gear's draw, its caster) */
     if (g_mout) /* the motion pass's transform the frame before (gfx_hlsl.c: its VS reads it as the sun's maps read theirs), and
                  * the least alpha of its pixels that count (sun_f.x) */
@@ -4362,7 +4372,7 @@ static void draw_encode(const GfxDraw* d)
         rec->dead = 1; /* until it is drawn */
         rec->ub = u.gpu, rec->need = (uint32_t)need, rec->topo = (uint8_t)topology(d->prim);
         rec->n = vertex_count(d->prim, d->count), rec->vstart = d->vertex_start;
-        if (alpha_tested(&d->fs) || mirror_wanted() || rec->mfx || alb_wanted()) /* (the mirror's: kept with the effects off too; an effect's for the
+        if (alpha_tested(&rec->lib.fs) || mirror_wanted() || rec->mfx || alb_wanted()) /* (the mirror's: kept with the effects off too; an effect's for the
                                                                    * reflections' layer: drawn later, its textures as it had them;
                                                                    * the lamps' surface colour, alb_replay) */
         {
@@ -5162,7 +5172,7 @@ static const char FX_HLSL_1[] =
      * cast onto it (sun_map's faces turned from the light, whose neighbours shade them from the shared edge on) */
     /* g_snug: the look for casters and the filter drawn in from 32 texels' reach to 8 (1: all the way), sun_map's for a point it
      * lifted onto a curved surface's bulge: the wide ones' taps landed on the polygons beside it, the bulge's own */
-    "static float g_snug = 0.0;\n"
+    "static float g_snug = 0.0;\n" SUN_FOOT_HLSL /* (gfx_d3d12_foot_hlsl.h: sun_foot) */
     "float sun_look(uint km, float4x4 lm, float4 p, float du, float minw, float3 P, float3 N, float dist, float k, float nl, float skip,\n"
     "    float wide, out float edge, out float bd) {\n"
     "  bd = 1e4;\n"
@@ -5208,7 +5218,9 @@ static const char FX_HLSL_1[] =
     "    float d = texel(km, int2(q)).r;\n"
     "    if (d < z) { bs += d; bn += 1.0; bc += LAYER_AT(hl, q) - 0.05 / du > d ? 1.0 : 0.0; }\n"
     "  }\n"
-    "  if (bn == 0.0) return 1.0;\n"
+    "  bool feet = minw <= 0.0 && skip <= 0.0 && wide <= 0.0;\n" /* (not a character's own, nor where near casters are left out) */
+    "  float off = p.y * du + distance(Q, P);\n"
+    "  if (bn == 0.0) return feet ? sun_foot(km, lm, p.x, du, P, N, nl, off + 1.5 * p.x * lean) : 1.0;\n"
     "  bd = (z - bs / bn) * du;\n"
     /* the penumbra: wider the farther the caster, never narrower than 2 cm (no hard pixel edge); with no
      * softness (sun_soft 0) half a texel, as sharp as the map has it. Each by the zone's softness and the characters' (smapc), as
@@ -5225,11 +5237,12 @@ static const char FX_HLSL_1[] =
      * grows with it (a slope of one); never under the soft edge's floor of a texel and a half, whatever the
      * filter is: with hard edges (sun_soft 0) half a texel left a slope speckled (acne), and a sloped roof
      * seen against the sun showed it as a pattern of dots in bands */
-    "  float zc = z - (skip > 0.0 ? skip / du : 0.0) - max(pen, 1.5 * tx) * p.w * lean, sum = 0.0;\n"
+    "  float slant = max(pen, 1.5 * tx) * p.w * lean, zc = z - (skip > 0.0 ? skip / du : 0.0) - slant, sum = 0.0;\n"
     "  [loop] for (int t = 0; t < n; ++t) {\n"
     "    float2 dk = float2(ca * DISK[t].x - sa * DISK[t].y, sa * DISK[t].x + ca * DISK[t].y);\n"
     "    sum += tx2[slot(km)].SampleCmpLevelZero(smpc[fsi[0].w], uv + dk * pen, zc);\n"
     "  }\n"
+    "  if (feet && sum > 0.0) sum *= sun_foot(km, lm, p.x, du, P, N, nl, off + slant * du);\n"
     "  return lerp(1.0, sum / float(n), own);\n"
     "}\n"
     /* in the sun (1) or not (0) by the maps (inputs 1 far, 2 near, 7 middle): the near cascade where P is in it, the middle
@@ -5313,11 +5326,12 @@ static const char FX_HLSL_1[] =
      * within 11 degrees of edge-on to it (none past 20), and casters within 8 units of it along the light, its own bulge, are
      * left out there (sun_look's skip, by g_snug): with the lift alone La Theine's hills, 37 degrees steep and more, had faces
      * near edge-on to a sun 58 degrees up shaded whole, dark squares down every slope (2026-11-22). A farther caster still
-     * shades it. Not on floors (fl: the smooth normal within 30 degrees of up, none past 40): under a low sun all ground is
-     * near edge-on, and a character's whole shadow and a trunk's first 8 units were gone (Qufim's snow, 2026-11-23). Dropped
-     * 2026-11-11: casters left out by distance on every polygon (a dome's shoulder lit); lifting by the filter (lit shards) */
+     * shades it. Not on floors (fl: the normal within 30 degrees of up, none past 40): under a low sun all ground is
+     * near edge-on, and a character's whole shadow and a trunk's first 8 units were gone (Qufim's snow, 2026-11-23). A floor by
+     * its plane too: at a cliff's foot the smooth normal leans with the cliff's, and whole polygons of ground lay lit in its
+     * shadow (Giddeus, 2026-12-24). Dropped 2026-11-11: casters left out by distance on every polygon, lifting by the filter */
     "  float3 Pm = P, Nm = Ng;\n"
-    "  float nlm = nlg, fl = 1.0 - smoothstep(0.77, 0.87, dot(Ns.xyz, u.up.xyz));\n"
+    "  float nlm = nlg, fl = 1.0 - smoothstep(0.77, 0.87, max(dot(Ns.xyz, u.up.xyz), dot(Ng, u.up.xyz)));\n"
     "  if (cv > 0.0) {\n"
     "    float wl = cv * (1.0 - smoothstep(0.2, 0.35, nlg)), wt = cv * (1.0 - smoothstep(0.1, 0.2, nlg));\n"
     "    Pm = P + Ns.xyz * (g_lift.x * 1.5 * wl + g_lift.y * wt);\n"
@@ -5774,6 +5788,7 @@ static const char FX_HLSL_1[] =
     "}\n"
     "float4 fx_glowc(FO i) : SV_Target {\n"
     "  float4 g = tap(0, i.uv);\n"
+    "  if (u.glow2.w < 0.0) { float4 o = tap(1, i.uv); return float4((1.0 - exp(-3.0 * u.glow.w * g.rgb)) * (1.0 - 0.6 * saturate(8.0 * o.a)), 0.0); }\n" /* its added light: less over what glows (input 1, its alpha) than round it */
     "  float4 c = float4(saturate(g.rgb / max(g.a, 1e-4) * u.glow.rgb), saturate(g.a * u.glow.w));\n"
     "  if (u.glow2.z > 0.0) c.rgb = float3(u.glow.xy, 0.0);\n" /* (glow_keep's second layer: how far off the body is, for fx_glowg) */
     "  return u.glow2.w > 0.0 ? float4(c.rgb * c.a, c.a) : c;\n" /* premultiplied: into Direct3D 11's layer of the frame's glows */
@@ -6605,9 +6620,9 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
      * the lights' picture (0, 6) stay the scene's, read at the scene pixel under each output pixel (u.vp the scene's
      * viewport, i.uv across the output's), where the frame's DLSS jitter moved the scene's draws to (u.hist.zw, render
      * pixels; as fx_depthup): the output holds still, the scene is jittered, so without it the light crawled along every
-     * edge of Hu'Xzoi's striped door, a render pixel a frame. elight3.z 2: the depth (input 0) is the output's own, at its
-     * size and held along edges (dlss_depth_up), read at the output pixel: the scene's flipped between a pillar and the wall
-     * behind it along the pillar's edge as the jitter moved it, and the light there flickered */
+     * edge of Hu'Xzoi's striped door, a render pixel a frame. elight3.z 2 on: the output's own depth, by its slot + 2 (ZUP_AT),
+     * at its size and held along edges (dlss_depth_up), read at the output pixel: the scene's flipped between a pillar and the
+     * wall behind it along the pillar's edge as the jitter moved it, and the light there flickered */
     /* debug view 36's orbs over the picture `o` at pixel rp (z: its view z, 0 the sky), each point light's (fx_elc) */
     "float4 lamp_places(float3 o, float2 rp, float z, float alpha) {\n"
     "  float ds = z != 0.0 ? z * u.hand.x : 1e5;\n"
@@ -6666,7 +6681,7 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
     "  float4 c = texel(7, p);\n"
     "  float3 e = tap(6, (float2(q) + 0.5) / u.size.xy).rgb;\n" /* (that pixel's, or between the half size's: el_small) */
     "  bool dbg = int(u.grade.w) == 9;\n"
-    "  float z = view_z(texel(0, u.elight3.z == 2.0 ? p : q).r);\n"
+    "  float z = view_z(u.elight3.z > 1.5 ? ZUP_AT(p) : texel(0, q).r);\n"
     /* (debug view 35, Lamp light: lamp_reach) */
     "  bool dbl = int(u.grade.w) == 35;\n"
     /* (debug view 36, Lamp places: the picture as it is, lamps' light and all (lamp_places, at the end: it drew over the picture
@@ -6724,9 +6739,8 @@ static const char FX_HLSL_2[] = "float3 ground_marks(float2 px, float z) {\n"
      * elsewhere (the sky, what's blended) as above */
     "  if (u.llc2.w > 0.0) {\n"
     "    float3 lw = light_layer(rp, dist);\n"
-    "    float4 al = u.llc2.x > 0.0 ? ALB_AT(int2(rp)) : float4(0.0, 0.0, 0.0, 0.0);\n" SNOW_ALB_HLSL
-    "    if (u.ltuft.w > 0.0 && al.a <= 0.5 && tuft_at(0, 9, 11, q)) al = float4(saturate(s / u.ltuft.rgb), 1.0);\n"
-    "    float3 la = al.a > 0.5 ? lw * al.rgb * 0.25 : lw * (s * pow(0.12 / clamp(b, 0.03, 1.0), 0.2) + u.llc2.y);\n"
+    "    float4 al = up ? alb_soft(rp, s) : alb_one(q, s);\n" SNOW_ALB_HLSL
+    "    float3 la = lw * lerp(s * pow(0.12 / clamp(b, 0.03, 1.0), 0.2) + u.llc2.y, al.rgb * 0.25, al.a);\n"
     "    add += light_ease(la, c.rgb + add);\n"
     "  }\n"
     "  if (dbg) return float4(saturate(e + add), c.a);\n"
@@ -7441,7 +7455,7 @@ static const char FX_HLSL_3[] = "float4 fx_cmask(FO i) : SV_Target { return floa
     "  if (u.ao.y > 0.0 || u.shadow.x > 0.0 || u.smap.x > 0.0) os = ao_at(1, i.uv, z * u.hand.x);\n"
     /* what glows (a lamp's glass, a lit doorway: near white in a colour) is light, not a surface: the occlusion leaves it, as
      * it greyed the lamps it stood next to (from XI on Anything, rubymatrix/xi-on-anything, gfx_hlsl.c) */
-    "  float o = lerp(os.x, 1.0, smoothstep(0.6, 0.95, max(c.r, max(c.g, c.b)))), sun = lerp(1.0, os.y, u.smap.x) * lerp(1.0, os.z, u.shadow.x);\n"
+    "  float o = lerp(os.x, 1.0, smoothstep(0.6, 0.95, max(c.r, max(c.g, c.b)))), sun = lerp(1.0, os.y, u.smap.x) * lerp(1.0, os.z, u.shadow.x);\n" SNOW_SHADE_HLSL
     /* ao_chars: on a character the occlusion at its own share of ao's strength (the characters' depth is input 9, as for their
      * lines); a share past 1 can't take it below nothing */
     "  if (u.aoc.y > 0.0 && z != 0.0 && char_line(i.pos.xy, view_pos(i.pos.xy, z), z * u.hand.x)) o = saturate(lerp(1.0, o, u.aoc.x));\n"
@@ -7575,8 +7589,8 @@ static const char FX_HLSL_3[] = "float4 fx_cmask(FO i) : SV_Target { return floa
     "  float4 c = u.post2.w > 0.5 ? texel(0, int2(i.pos.xy)) : tap(0, i.uv);\n"
     "  c.rgb = moon_grade(post_grade(c.rgb));\n"
     "  return c;\n"
-    "}\n"
-    SNOW_FUNCS_HLSL FX_LAMP_HLSL /* (gfx_d3d12_lamp_hlsl.h: the lamps' and the spells' light, fx_lamp and fx_lampb) */
+    "}\n";
+static const char FX_HLSL_4[] = SNOW_FUNCS_HLSL FX_LAMP_HLSL /* (gfx_d3d12_lamp_hlsl.h: the lamps' and the spells' light, fx_lamp and fx_lampb) */
     /* VanaCore's DLSS inputs, at (0, 0) of targets the size of the scene's viewport (input 0 the scene's depth):
      * the depth as it is, and each pixel's motion, in render pixels to where it was the frame before - the
      * camera's alone, through its view and projection then (u.reproj); the sky's as if far off. With dlss_motion
@@ -8007,12 +8021,12 @@ static const char FX_PREFIX[] = "";
 #endif
 static const char* fx_hlsl(void)
 {
-    static char whole[sizeof FX_PREFIX - 1 + sizeof FX_HLSL_1 - 1 + sizeof FX_HLSL_2 - 1 + sizeof FX_HLSL_3];
+    static char whole[sizeof FX_PREFIX - 1 + sizeof FX_HLSL_1 - 1 + sizeof FX_HLSL_2 - 1 + sizeof FX_HLSL_3 - 1 + sizeof FX_HLSL_4];
     if (!whole[0])
     {
-        const size_t a = sizeof FX_PREFIX - 1, b = a + sizeof FX_HLSL_1 - 1, c = b + sizeof FX_HLSL_2 - 1;
-        memcpy(whole, FX_PREFIX, a), memcpy(whole + a, FX_HLSL_1, b - a);
-        memcpy(whole + b, FX_HLSL_2, c - b), memcpy(whole + c, FX_HLSL_3, sizeof FX_HLSL_3);
+        const size_t a = sizeof FX_PREFIX - 1, b = a + sizeof FX_HLSL_1 - 1, c = b + sizeof FX_HLSL_2 - 1, d = c + sizeof FX_HLSL_3 - 1;
+        memcpy(whole, FX_PREFIX, a), memcpy(whole + a, FX_HLSL_1, b - a), memcpy(whole + b, FX_HLSL_2, c - b);
+        memcpy(whole + c, FX_HLSL_3, d - c), memcpy(whole + d, FX_HLSL_4, sizeof FX_HLSL_4);
     }
     return whole;
 }
@@ -8224,8 +8238,7 @@ static struct
         ID3D12PipelineState* smooth;
         ID3D12PipelineState* dofcomp;
         ID3D12PipelineState* fxaa;
-        ID3D12PipelineState* glow; /* VanaCore's glow onto it, blended (gfx_glow) */
-        ID3D12PipelineState* glowg; /* ... and again over the grass, premultiplied (gfx_glow_over_grass) */
+        ID3D12PipelineState *glow, *glowa, *glowg; /* VanaCore's glow onto it, blended, its added light (gfx_glow), and again over the grass (gfx_glow_over_grass), both premultiplied */
         ID3D12PipelineState* post; /* the colour grade, laid last: onto the upscaler's output (a copy of it, graded), or the scene in place */
         ID3D12PipelineState* refl; /* reflections and bounce light over the composite */
         ID3D12PipelineState* clarity; /* local contrast over the composite */
@@ -8247,7 +8260,7 @@ static struct
     FxTex amask[2]; /* ... taken small and blurred for an aura's glow (zl_run), across then down */
     FxTex gi, gic; /* the bounce light's layer, at its own smaller size (fx_gi), and the scene at that size to read its colours from */
     FxTex lz[4]; /* the occlusion's depth and its smaller levels (fx_linz) */
-    FxTex glow[2]; /* VanaCore's glow's blur, across then down (gfx_glow) */
+    FxTex glow[GLOW_TEXTURES]; /* VanaCore's glow's blur, across then down (gfx_glow), and the added light's, a pair to a level */
     FxTex glow_kept; /* ... the frame's glows as laid, premultiplied, at its size: laid again over the grass (gfx_glow_over_grass) */
     FxTex glow_far;  /* ... and how far off each one's body starts and its middle is, laid the same way (fx_glowg) */
     uint64_t glow_kept_serial; /* the frame they hold */
@@ -8792,7 +8805,7 @@ static int fx_by_fmt(DXGI_FORMAT fmt)
     g_fx.by_fmt[i].smooth = fx_make_pso(g_fx.ps[FX_SMOOTH], fmt);
     g_fx.by_fmt[i].dofcomp = fx_make_pso(g_fx.ps[FX_DOFCOMP], fmt);
     g_fx.by_fmt[i].fxaa = fx_make_pso(g_fx.ps[FX_FXAA], fmt);
-    g_fx.by_fmt[i].glow = fx_make_pso_ex(g_fx.ps[FX_GLOWC], fmt, 1);
+    g_fx.by_fmt[i].glow = fx_make_pso_ex(g_fx.ps[FX_GLOWC], fmt, 1), g_fx.by_fmt[i].glowa = fx_make_pso_ex(g_fx.ps[FX_GLOWC], fmt, 2);
     g_fx.by_fmt[i].glowg = fx_make_pso_ex(g_fx.ps[FX_GLOWG], fmt, 2);
     g_fx.by_fmt[i].post = fx_make_pso(g_fx.ps[FX_POST], fmt);
     g_fx.by_fmt[i].refl = fx_make_pso(g_fx.ps[FX_REFL], fmt);
@@ -9183,8 +9196,8 @@ static int nout_begin(void)
 static int vn_caster(const Caster* c)
 {
     const GfxVsKey* vk = &c->lib.vs;
-    /* (not the caster pass's: out of the camera's view, or hidden from it) */
-    if (c->dead || c->sought || vk->rhw || !vk->el[GFX_R_NORMAL].used || gfx_nmap_lit(&c->lib.fs, g_fxs.normalmap))
+    /* (not the caster pass's: out of the camera's view, or hidden from it; nor a ride's trees, which are in no depth) */
+    if (c->dead || c->sought || c->mover == 2 || vk->rhw || !vk->el[GFX_R_NORMAL].used || gfx_nmap_lit(&c->lib.fs, g_fxs.normalmap))
         return 0;
     return vk->prog ? vk->el[GFX_R_NORMAL].type == GFX_FLOAT3 : g_fxs.light != 0.0f && vk->lighting && !vk->flat;
 }
@@ -9342,7 +9355,7 @@ static int alb_replay(GfxTex* color, GfxTex* depth, const GfxScene* s)
         Caster* cs = &g_casters[i];
         const GfxVsKey* ck = &cs->lib.vs;
         /* (not the caster pass's, out of the camera's view; nor VanaCore's water, whose colour is its own) */
-        if (cs->dead || cs->sought || ck->rhw || cs->lib.fs.water || cs->lib.fs.rain || cs->lib.fs.text_shadow)
+        if (cs->dead || cs->sought || cs->mover == 2 || ck->rhw || cs->lib.fs.water || cs->lib.fs.rain || cs->lib.fs.text_shadow)
             continue;
         ID3D12PipelineState* ps = last_ps && last_topo == cs->topo && !memcmp(&last, &cs->lib, sizeof last) ? last_ps : NULL;
         if (!ps)
@@ -9726,7 +9739,7 @@ static const char* fx_name(ID3D12PipelineState* p)
             return "fx_dofcomp (onto the scene)";
         if (p == g_fx.by_fmt[i].fxaa)
             return "fx_fxaa (onto the scene)";
-        if (p == g_fx.by_fmt[i].glow)
+        if (p == g_fx.by_fmt[i].glow || p == g_fx.by_fmt[i].glowa)
             return "fx_glowc (the glow onto its target)";
         if (p == g_fx.by_fmt[i].glowg)
             return "fx_glowg (the glow again over the grass)";
@@ -10152,8 +10165,9 @@ static int caster_left_out(const Caster* cs, int chars)
         return 1;
     if (!chars && g_fxs.sun_casters == 2.0f && !cs->fixed)
         return 1;
-    /* the zone's from the caster pass alone while it draws (sun_pass_only): not the game's own draws of it */
-    if (!chars && cs->fixed && !cs->sought && sun_pass_only())
+    /* the zone's from the caster pass alone while it draws (sun_pass_only): not the game's own draws of it, but for a ride's scenery,
+     * which the pass hasn't */
+    if (!chars && cs->fixed && !cs->sought && !cs->mover && sun_pass_only())
         return 1;
     return chars && cs->sought;
 }
@@ -10197,8 +10211,8 @@ static int live_left_out(const Caster* cs, const SunCascade* k, const float* cli
         return 1;
     if (cache && ((cs->entry && cache_instead(&g_cache[cs->entry - 1])) || (cs->snapped && sun_pass_only())))
         return 1;
-    /* (a door or a lift with the moving casters: in a still layer, its shadow stood where it was until the layer was drawn again,
-     * up to sun_near_hold frames - half a second - so an opening door's went in steps) */
+    /* (a door, a lift or a ride's scenery with the moving casters: in a still layer, its shadow stood where it was until the
+     * layer was drawn again, up to sun_near_hold frames - half a second - so an opening door's went in steps) */
     const int still = !cs->mover && (cs->fixed || cs->own);
     if ((part == SUN_STILL && !still) || (part == SUN_MOVING && still))
         return 1;
@@ -11558,11 +11572,11 @@ static void el_run(GfxTex* onto, const float ovp[4])
     /* onto DLSS's output: the scene's inputs read where this frame's jitter moved the scene's draws to (fx_elc), and the
      * depth the output's (dlss_depth_up: held along edges from the frame before), where it can be made - the scene's own
      * at a pillar's edge is the pillar one frame and the wall behind the next, as the jitter moves it, and the light there
-     * flickered (elight3.z 2) */
+     * flickered (elight3.z its slot + 2) */
     GfxTex* zup = onto ? dlss_depth_up() : NULL;
     if (zup && zup->srv < 0)
         zup = NULL;
-    u->elight3[2] = onto ? (zup ? 2.0f : 1.0f) : 0.0f;
+    u->elight3[2] = onto ? (zup ? (float)(zup->srv + 2) : 1.0f) : 0.0f;
     if (onto)
         dlss_jitter_now(&u->hist[2]);
     else
@@ -11600,14 +11614,14 @@ static void el_run(GfxTex* onto, const float ovp[4])
     if (zup)
         tex_state(zup, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     /* ... and the light the lamps and the spells give (input 8, lamp_layer) */
-    /* ... and the surfaces' own colour the lamps light (alb_replay; u.llc2.x its slot + 1; input 10 the mask, for the snow): this scene's, not onto DLSS's output */
-    int32_t c_in[12] = { zup ? zup->srv : depth->srv, -1, -1, -1, -1, -1, emit->srv, copy->srv, -1, -1, -1, -1 };
+    /* ... and the surfaces' own colour the lamps light (alb_replay; u.llc2.x its slot + 1; input 10 the mask, for the snow), onto DLSS's output too (alb_soft) */
+    int32_t c_in[12] = { depth->srv, -1, -1, -1, -1, -1, emit->srv, copy->srv, -1, -1, -1, -1 };
     for (int k = first; k < n && k < first + 5; ++k)
         c_in[1 + k - first] = g_el.lv[k].srv;
     if (u->llc2[3] > 0.0f)
         c_in[8] = g_el.ll[0].srv;
     u->llc2[0] = u->ltuft[3] = 0.0f;
-    if (u->llc2[3] > 0.0f && !onto && g_alb_serial == g_serial && g_alb.res && g_alb.srv >= 0 && g_alb.w == lit->w && g_alb.h == lit->h)
+    if (u->llc2[3] > 0.0f && g_alb_serial == g_serial && g_alb.res && g_alb.srv >= 0 && g_alb.w == color->w && g_alb.h == color->h)
     {
         fx_state(&g_alb, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
         c_in[10] = cmask_for_snow(g_fx.cmask_serial == g_serial, u), u->llc2[0] = (float)(g_alb.srv + 1);
@@ -12049,7 +12063,7 @@ static void fx_rebuild_take(void)
         LET_GO_PSO(g_fx.by_fmt[i].smooth);
         LET_GO_PSO(g_fx.by_fmt[i].dofcomp);
         LET_GO_PSO(g_fx.by_fmt[i].fxaa);
-        LET_GO_PSO(g_fx.by_fmt[i].glow);
+        LET_GO_PSO(g_fx.by_fmt[i].glow); LET_GO_PSO(g_fx.by_fmt[i].glowa);
         LET_GO_PSO(g_fx.by_fmt[i].glowg);
         LET_GO_PSO(g_fx.by_fmt[i].post);
         LET_GO_PSO(g_fx.by_fmt[i].refl);
@@ -13866,14 +13880,15 @@ static void dlss_let_go(void)
     g_dlss.ran_ns = 0;
 }
 
-/* DLSS (or FSR) turned on again after it gave up: tried again - with the helper as it is, or started again if it ended or
- * was lost (helper_lost: one that stopped answering may still be stuck, and its fence is left behind with it)
- * (dlss_helper_ready lets go of one started for the other upscaler) */
+/* DLSS (or FSR) turned on again after it gave up: tried again - with the helper as it is, or started again if it ended,
+ * said it failed (its device reset, say: it serves nothing more) or was lost (helper_lost: one that stopped answering may
+ * still be stuck, and its fence is left behind with it) (dlss_helper_ready lets go of one started for the other upscaler) */
 static void dlss_retry(void)
 {
     g_dlss.failed = 0, g_dlss.said = 0, g_dlss.why[0] = 0;
     g_dlss.fsr1_failed = 0, g_dlss.fsr1_said = 0;
-    if (g_dlss.proc && (g_dlss.lost || WaitForSingleObject(g_dlss.proc, 0) == WAIT_OBJECT_0))
+    if (g_dlss.proc && (g_dlss.lost || (g_dlss.sh && g_dlss.sh->state == VANA_DLSS_FAILED) ||
+                        WaitForSingleObject(g_dlss.proc, 0) == WAIT_OBJECT_0))
         dlss_let_go();
     else
         helpers_let_through(1);
@@ -14210,96 +14225,7 @@ static void helpers_let_through(int dlss_too)
     fprintf(stderr, "[recomp] gfx: the queue didn't reach the helper's frame within 2 s; let through regardless\n");
 }
 
-/* how the helper ended, by its exit code: a crash's exception named, or the code */
-static const char* helper_exit_text(char* out, size_t size)
-{
-    DWORD code = 0;
-    if (!g_dlss.proc || !GetExitCodeProcess(g_dlss.proc, &code) || code == STILL_ACTIVE)
-    {
-        snprintf(out, size, "the helper ended");
-        return out;
-    }
-    const char* what = code == 0xC0000005u ? "an access violation"
-                       : code == 0xC0000409u ? "a fail-fast or stack buffer overrun"
-                       : code == 0xC0000374u ? "heap corruption"
-                       : code == 0xC00000FDu ? "a stack overflow"
-                       : code == 0xC000001Du ? "an illegal instruction"
-                       : code == 0xC0000135u ? "a DLL it needs is missing"
-                       : code == 0xC0000142u ? "a DLL failed to start"
-                       : code == 0xE06D7363u ? "an unhandled C++ exception"
-                                             : NULL;
-    if (what)
-        snprintf(out, size, "the helper crashed (0x%08lX, %s)", (unsigned long)code, what);
-    else if (code >= 0xC0000000u)
-        snprintf(out, size, "the helper crashed (0x%08lX)", (unsigned long)code);
-    else
-        snprintf(out, size, "the helper ended (exit code %lu%s)", (unsigned long)code,
-            gfx_dlss_custom() ? ", the custom .exe: is it built for this Tsunagi version?" : code == 2 ? ", it couldn't use what the game shares with it: usually a dlss\\VanaCore.Dlss.exe from another update than VanaCore.Core.dll, see logs\\dlss.log" : "");
-    return out;
-}
-
-/* The helper crashed, ended unasked or stopped answering (why; NULL: how it ended, from what it said or its exit code):
- * the queue let through, DLSS (or FSR) and frame generation off till they're turned on again (dlss_retry starts another
- * helper then), and the player told once */
-static void helper_lost(const char* why)
-{
-    if (g_dlss.lost)
-    {
-        helpers_let_through(1);
-        return;
-    }
-    char ended[256];
-    const VanaDlssShared* sh = g_dlss.sh;
-    if (!why)
-    {
-        if (sh && (sh->state == VANA_DLSS_FAILED || sh->state == VANA_DLSS_UNAVAILABLE) && sh->message[0])
-        {
-            snprintf(ended, sizeof ended, "%s", sh->message);
-            why = ended;
-        }
-        else
-            why = helper_exit_text(ended, sizeof ended);
-    }
-    /* ... and what it was doing then, from the shared memory (the helper's doing: there whether or not it lived to write its
-     * crash report into vanacore.log, which comes just before this) */
-    char full[400];
-    if (sh && sh->doing[0])
-    {
-        char was[sizeof sh->doing + 1];
-        memcpy(was, sh->doing, sizeof sh->doing), was[sizeof sh->doing] = 0;
-        fprintf(stderr, "[recomp] gfx: %s: the helper was %s (the game's frame %llu) when it was lost; its crash report, if it "
-            "wrote one, is just before this (and logs\\dlss-crash-*.dmp)\n", upscaler_name(), was,
-            (unsigned long long)sh->doing_frame);
-        snprintf(full, sizeof full, "%s while %s", why, was);
-        why = full;
-    }
-    helpers_let_through(1);
-    const int fg_was = g_fg.count > 0 && !g_fg.failed;
-    char off[300];
-    snprintf(off, sizeof off, "%s; off", why);
-    dlss_say(4, off);
-    g_dlss.failed = 1, g_dlss.lost = 1;
-    if (fg_was)
-        fg_fail(0, why);
-    snprintf(g_helper_lost_why, sizeof g_helper_lost_why, "%s%s stopped: %s%s", upscaler_name(),
-        fg_was ? " and frame generation" : "", why, fsr1_wanted() ? "; FSR 1 runs in its place" : "");
-    g_helper_lost++;
-}
-
-/* wait_fence's, between its steps: a frame handed to a helper that's ended, or that it hasn't taken in HELPER_STUCK_MS
- * (it's stuck, and the game with it), let through and the helper given up */
-static void helpers_check(void)
-{
-    const VanaDlssShared* sh = g_dlss.sh;
-    if (!sh || (!g_dlss.last && !g_fg.last))
-        return;
-    const ULONGLONG now = GetTickCount64();
-    if (g_dlss.proc && WaitForSingleObject(g_dlss.proc, 0) == WAIT_OBJECT_0)
-        helper_lost(NULL);
-    else if ((g_dlss.last && sh->done < g_dlss.last && now - g_dlss.last_at >= HELPER_STUCK_MS) ||
-             (g_fg.last && sh->fg_done < g_fg.last && now - g_fg.last_at >= HELPER_STUCK_MS))
-        helper_lost("the helper stopped answering");
-}
+#include "gfx_d3d12_helper_lost.h" /* helper_lost, helpers_check: the helper ended, failed or stuck, and given up */
 
 /* --- the watchdog ------------------------------------------------------------------------------------------------
  * The checks above run on the game's thread and judge the helper by its `done`, the frame it took. They don't see the
@@ -16176,6 +16102,7 @@ void gfx_scene_done(GfxTex* color, const GfxScene* s)
             for (int j = 0; j < 3; ++j)
                 w[j] = s->sun_dir[0] * vinv[j] + s->sun_dir[1] * vinv[4 + j] + s->sun_dir[2] * vinv[8 + j];
             normalize3(w);
+            gfx_sky_turn(&s->sky_turn, w, 1); /* (followed as the game has it: a ride's turn goes on after the glide) */
             /* the sun moves on in steps of a quarter degree: the shadows glide to each new one (gfx_sun_glide), and hold still
              * between them rather than crawl a little every frame (a move short of the step is the game's own noise) */
             float dot = w[0] * g_fx.glide.to[0] + w[1] * g_fx.glide.to[1] + w[2] * g_fx.glide.to[2];
@@ -16216,8 +16143,8 @@ void gfx_scene_done(GfxTex* color, const GfxScene* s)
         if (have_v && (own || (g_fx.sunw_seen && g_fx.sunw_seen + 3600 > g_serial)))
         {
             /* back into this frame's view */
-            for (int j = 0; j < 3; ++j)
-                g_fx.sun[j] = g_fx.sunw[0] * s->view[j] + g_fx.sunw[1] * s->view[4 + j] + g_fx.sunw[2] * s->view[8 + j];
+            float sunw[3];
+            gfx_sun_placed(s, g_fx.sunw, sunw, g_fx.sun);
             normalize3(g_fx.sun);
             memcpy(u.sun, g_fx.sun, 12);
             u.sun[3] = 1.0f;
@@ -16228,7 +16155,7 @@ void gfx_scene_done(GfxTex* color, const GfxScene* s)
             /* the light the shadows fall from, in the world, and their strength: the dusk clamp, the dawn, the cloud (sun_direct,
              * measured while the sun is the game's own and not held) and a room, or (sun_free) where the panel puts it (gfx_shared.c
              * gfx_sun_light, the same for Direct3D 11) */
-            const GfxSunLightIn in = { s, g_fx.sunw, g_fx.up, g_fxs.sun_free, g_fxs.sun_free_az, g_fxs.sun_free_el, g_fxs.sun_dusk,
+            const GfxSunLightIn in = { s, sunw, g_fx.up, g_fxs.sun_free, g_fxs.sun_free_az, g_fxs.sun_free_el, g_fxs.sun_dusk,
                 g_fxs.sun_direct, g_fxs.moghouse, own && !held, g_fx.eased, g_fxs.sun_tilt, g_fxs.sun_moon,
                 g_fxs.sun > 0.0f && g_fxs.sun_casters != 2.0f };
             GfxSunLight sl = { { 0 } };
@@ -16837,6 +16764,7 @@ void gfx_present(GfxTex* bb)
 {
     if (!g_dev)
         return;
+    sight_tell();
     if (gfx_profiling) /* what this frame did, once, for the toggle finder */
     {
         gfx_watch_value("glow: laid over the scene (gfx_glow calls)", (float)g_glow_calls);
@@ -17474,12 +17402,15 @@ int gfx_shutdown(void)
     g_dlss.pend_serial = g_dlss.noted = g_dlss.out_serial = g_dlss.ran_serial = g_dlss.prev_serial = 0;
     g_fgn.nheld = 0;
     FxTex* fx[] = { &g_fx.src, &g_fx.ao0, &g_fx.ao1, &g_fx.b1a, &g_fx.b1b, &g_fx.b2a, &g_fx.b2b, &g_fx.ra, &g_fx.rb, &g_fx.sm,
-        &g_fx.rl, &g_fx.rlb[0], &g_fx.rlb[1], &g_fx.cmask, &g_fx.amask[0], &g_fx.amask[1], &g_fx.gi, &g_fx.gic, &g_fx.lz[0], &g_fx.lz[1], &g_fx.lz[2], &g_fx.lz[3], &g_fx.glow[0], &g_fx.glow[1],
+        &g_fx.rl, &g_fx.rlb[0], &g_fx.rlb[1], &g_fx.cmask, &g_fx.amask[0], &g_fx.amask[1], &g_fx.gi, &g_fx.gic, &g_fx.lz[0], &g_fx.lz[1], &g_fx.lz[2], &g_fx.lz[3],
         &g_fx.glow_kept, &g_fx.glow_far, &g_fx.cl[0], &g_fx.cl[1], &g_fx.nrl[0], &g_fx.nrl[1], &g_fx.nrl[2], &g_fx.nrm[0], &g_fx.nrm[1], &g_fx.pp,
         &g_fx.up1[0], &g_fx.up1[1], &g_fx.sky[0], &g_fx.sky[1], &g_skymap[0], &g_skymap[1], &g_fx.meas, &g_fx.d0, &g_fx.d1,
-        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_alb, &g_gear_t, &g_gear_r[0], &g_gear_r[1], &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
+        &g_fx.foc[0], &g_fx.foc[1], &g_fx.hist[0], &g_fx.hist[1], &g_fx.gih[0], &g_fx.gih[1], &g_nd, &g_nh, &g_alb, &g_gear_t, &g_gear_r[0], &g_gear_r[1],
+        &g_mo.t, &g_mo.m, &g_mfx.w, &g_mfx.c, &g_mfx.r, &g_bd.t[0], &g_bd.t[1], &g_bd.t[2], &g_bd.t[3], &g_bd.t[4] };
     for (size_t i = 0; i < sizeof fx / sizeof fx[0]; ++i)
         fx_tex_drop(fx[i]);
+    for (int i = 0; i < GLOW_TEXTURES; ++i)
+        fx_tex_drop(&g_fx.glow[i]);
     for (int s = 0; s < 2; ++s)
         for (int k = 0; k <= FG_MAX; ++k)
             fx_tex_drop(&g_fg.shown[s][k]);
@@ -17493,7 +17424,8 @@ int gfx_shutdown(void)
     g_fx.hist_serial = g_fx.gih_serial = g_fx.prev_serial = g_fx.nrm_serial = g_fx.foc_ns = g_fx.eased_serial = 0;
     g_fx.eased = 0, g_fx.fade_ns = g_fx.fade_serial = 0;
     g_fx.wait_casters = g_fx.wait_building = 0, g_fx.wait_serial = 0;
-    g_nd_clear = 1, g_nd_valid = 0, g_mo.clear_serial = g_mo.m_clear = 0;
+    g_nd_clear = 1, g_nd_valid = 0, g_alb_serial = 0, g_mo.clear_serial = g_mo.m_clear = 0;
+    g_gear_rt = NULL, g_gear_at = 0;
     g_zn_depth = NULL;
     g_mout = g_maskout = 0, g_mo_slot = -1, g_mo_va = 0;
     for (int k = 0; k < MOB_N; ++k)
@@ -17561,6 +17493,7 @@ int gfx_shutdown(void)
         ID3D12QueryHeap_Release(g_sq), g_sq = NULL;
     if (g_sync_rb)
         ID3D12Resource_Release(g_sync_rb), g_sync_rb = NULL, g_sync_rb_size = 0;
+    sight_drop();
     /* everything deferred, released now; then the frames' upload rings and the static buffers' slabs */
     collect_all();
     for (int i = 0; i < FRAMES; ++i)

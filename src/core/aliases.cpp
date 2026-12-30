@@ -10,6 +10,7 @@
 
 #include "binds.hpp"
 #include "chat.hpp"
+#include "commands.hpp"
 #include "log.hpp"
 
 namespace vanacore::aliases {
@@ -20,6 +21,7 @@ struct Alias {
     std::string key;     // lower case, without its slashes, for matching
     int slashes = 0;     // its leading slashes: 0, 1 or 2 (two or more)
     std::string command;
+    bool console = false; // the command is in Windower's console form (console_form)
 };
 
 // How many aliases one line goes through at most (each alias once: one that leads back to itself stops there)
@@ -75,6 +77,21 @@ bool takes(const Alias& given, const Alias& other)
     return given.key == other.key && (!g_double || given.slashes == 0 || given.slashes == other.slashes);
 }
 
+// Whether `word` (a line's first word, or a trigger) is a command VanaCore takes itself that Ashita takes before it looks at
+// its aliases. Ashita.dll's command handler tries its own table first (/bind, /unbind, /alias, /exec, /execstr, /wait...),
+// and only a line none of them took is looked up as an alias, its plugins' commands (/addon is the Addons plugin's) before
+// both. So an alias of such a name never runs there, and must not here: with /alias /bind /ma "Bind" <t> (a spell's name
+// as a command), every "/bind F9 /mnk evatoggle" a LuAshitacast profile or statustimers ran went to the game as
+// /ma "Bind" <t> F9 /mnk evatoggle, "A command error occurred", and no key was bound (issue 86). One switched off in
+// Client > Commands is left to the alias, as it is to the addons.
+bool own_command(std::string_view word)
+{
+    static constexpr std::string_view kOwn[] = {"bind",  "unbind", "alias", "exec", "execstr",   "wait",     "sleep",
+                                                "pause", "copy",   "paste", "exit", "terminate", "fillmode", "addon"};
+    const std::string key = key_of(word);
+    return std::find(std::begin(kOwn), std::end(kOwn), key) != std::end(kOwn) && commands::on("/" + key);
+}
+
 void say(const std::string& text)
 {
     chat::write(chat::kDefaultMode, chat::header() + text, "Tsunagi");
@@ -94,6 +111,18 @@ std::string next_word(std::string_view line, size_t& at)
     while (at < line.size() && line[at] != ' ' && line[at] != '\t')
         ++at;
     return std::string(line.substr(start, at - start));
+}
+
+// Whether an alias's command is Windower's: a console command, as every alias's is there (Hook.dll 0x10045C30 hands it,
+// what was typed after it at its end, to its console again), so "input /attack" runs /attack and "sage queue" is Sage's.
+// So is one added with Windower's own alias (//alias, which an addon's send_command, a script's "alias ..." and /console
+// come as), and any that starts with input, which only Windower has. Another of /alias's that doesn't start with / is
+// text to say, as on Ashita (/alias /brb be right back).
+bool console_form(std::string_view command, bool windower)
+{
+    if (command.starts_with('@')) // (Windower's "at once": @input /ma ...)
+        command.remove_prefix(1);
+    return windower || lower(command.substr(0, 6)) == "input ";
 }
 
 std::string rest(std::string_view line, size_t at)
@@ -118,11 +147,13 @@ void list()
         say("  " + alias.trigger + ": " + alias.command);
 }
 
-void add(std::string_view line, size_t at)
+// `windower`: added with Windower's alias (console_form)
+void add(std::string_view line, size_t at, bool windower)
 {
     Alias alias;
     alias.trigger = next_word(line, at);
     alias.command = rest(line, at);
+    alias.console = console_form(alias.command, windower);
     if (alias.trigger.empty() || alias.command.empty()) {
         say_error("/alias " + (alias.trigger.empty() ? std::string("add") : alias.trigger) +
                   ": no command (/alias <trigger> <command>)");
@@ -139,7 +170,8 @@ void add(std::string_view line, size_t at)
         std::erase_if(g_aliases, [&](const Alias& other) { return takes(alias, other); });
         g_aliases.push_back(alias);
     }
-    log::write(L"Aliases: %hs runs \"%hs\"", alias.trigger.c_str(), alias.command.c_str());
+    log::write(L"Aliases: %hs runs \"%hs\"%hs", alias.trigger.c_str(), alias.command.c_str(),
+               own_command(alias.trigger) ? " (never: that's a command of Tsunagi's own, which comes first, as Ashita's does)" : "");
     if (!g_silent)
         say("Alias " + alias.trigger + " runs " + alias.command);
 }
@@ -173,7 +205,7 @@ void remove(std::string_view line, size_t at)
 const Alias* alias_of(std::string_view line, size_t& at)
 {
     const std::string word = next_word(line, at);
-    if (word.empty() || word[0] != '/')
+    if (word.empty() || word[0] != '/' || own_command(word))
         return nullptr;
     const auto find = [](const std::string& trigger) {
         return std::find_if(g_aliases.rbegin(), g_aliases.rend(), [&](const Alias& each) { return triggers(trigger, each); });
@@ -184,10 +216,13 @@ const Alias* alias_of(std::string_view line, size_t& at)
     return alias != g_aliases.rend() ? &*alias : nullptr;
 }
 
-// An alias's command as the lines it runs: itself, or several split at each ;
+// An alias's command as the lines it runs: itself, or several split at each ;. One in Windower's console form is made the
+// line it stands for, one command or several. A single one was run as it was written: with alias attack input /attack, the
+// game's own Attack (its menu runs "/attack 17846286", the enemy's id, through the same command line) said "input /attack
+// 17846286" in chat and nobody attacked.
 std::vector<std::string> lines_of(const Alias& alias)
 {
-    if (alias.command.find(';') == std::string::npos)
+    if (!alias.console && alias.command.find(';') == std::string::npos)
         return {alias.command};
     std::vector<std::string> lines = binds::script_lines(alias.command);
     if (lines.empty())
@@ -286,7 +321,7 @@ bool command(std::string_view line)
     if (sub.empty())
         say_error("/alias add <trigger> <command>, /alias <trigger> <command>, /alias delete <trigger>, /alias clear, /alias list");
     else if (sub == "add")
-        add(line, after);
+        add(line, after, name == "//alias");
     else if (sub == "del" || sub == "delete" || sub == "remove" || sub == "rem")
         remove(line, after);
     else if (sub == "clear")
@@ -294,7 +329,7 @@ bool command(std::string_view line)
     else if (sub == "list")
         list();
     else
-        add(line, at);
+        add(line, at, name == "//alias");
     return true;
 }
 

@@ -96,7 +96,7 @@ game does when the player picks a place.
 
 | Part | By | Source |
 |------|----|--------|
-| Tsunagi, based on VanaCore 0.9.87 | Spongeh; VanaCore by Vekien and Carver | [rhaba/Tsunagi](https://github.com/rhaba/Tsunagi) |
+| Tsunagi, based on VanaCore 0.9.108 | Spongeh; VanaCore by Vekien and Carver | [rhaba/Tsunagi](https://github.com/rhaba/Tsunagi) |
 | FarplaneUI | Spongeh | [rhaba/farplaneui](https://github.com/rhaba/farplaneui). The public copy is older than the one in the download; ask Spongeh for the exact source |
 | Game menus (ChadcoreMenu, changed) | ChadBrowick, based on YunaUI by Yunas | In the download, readable: `addons\vanacore\chadcoremenu` |
 | BeastVoice, off at first | MoonRise | In the download, readable: `addons\ashita\beastvoice` |

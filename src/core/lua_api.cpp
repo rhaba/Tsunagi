@@ -1389,6 +1389,16 @@ int open_url(lua_State* L)
     return 1;
 }
 
+// system.open_folder(path): a folder shown in Explorer; false when it isn't one.
+int open_folder(lua_State* L)
+{
+    const std::wstring path = widen(luaL_checkstring(L, 1), CP_ACP); // (as vana.fs takes paths)
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    const bool there = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    lua_pushboolean(L, there && shellopen::open(path));
+    return 1;
+}
+
 // system.play_sound(path): plays a .wav file without waiting for it.
 int play_sound(lua_State* L)
 {
@@ -2131,14 +2141,6 @@ int game_zone_weathers(lua_State* L)
     return 1;
 }
 
-// vana.game.set_target(index): entity `index` targeted as the game's own call sites do it (Ashita's ITarget::SetTarget); false
-// for one with no actor (out of render range)
-int game_set_target(lua_State* L)
-{
-    lua_pushboolean(L, ashita::set_target(static_cast<std::uint32_t>(luaL_checkinteger(L, 1))));
-    return 1;
-}
-
 // vana.game.world(): { server_time (Unix seconds, from the server's last packets; 0 before any), weather (the zone's,
 // Windower's weather id), chat_open (the chat line is open) }
 int game_world(lua_State* L)
@@ -2636,34 +2638,7 @@ int game_self(lua_State* L)
     return static_cast<int>(std::size(values));
 }
 
-int game_target(lua_State* L)
-{
-    game::Target target;
-    if (!game::target(target)) {
-        lua_pushnil(L);
-        return 1;
-    }
-    lua_createtable(L, 0, 10);
-    set_number(L, "index", target.index);
-    set_number(L, "id", target.id);
-    set_bool(L, "active", target.active);
-    set_number(L, "sub_index", target.sub_index);
-    set_number(L, "sub_id", target.sub_id);
-    set_bool(L, "sub_active", target.sub_active);
-    set_bool(L, "is_sub_target", target.is_sub_target);
-    set_bool(L, "locked", target.locked);
-    set_bool(L, "menu_open", target.menu_open);
-    lua_createtable(L, 2, 0); // raw: the game's two entries as they are
-    for (int slot = 0; slot < 2; ++slot) {
-        lua_createtable(L, 0, 3);
-        set_number(L, "index", target.raw_index[slot]);
-        set_number(L, "id", target.raw_id[slot]);
-        set_bool(L, "active", target.raw_active[slot]);
-        lua_rawseti(L, -2, slot + 1);
-    }
-    lua_setfield(L, -2, "raw");
-    return 1;
-}
+#include "lua_api_target.h" // game.target(), set_target(), set_sub_target()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // vana.gamepad: the controllers Windows lists, for /vana > Client > Gamepads.
@@ -2827,6 +2802,7 @@ void open_game(lua_State* L)
     set_function(L, "player_zone", &game_player_zone);
     set_function(L, "zone_weathers", &game_zone_weathers);
     set_function(L, "set_target", &game_set_target);
+    set_function(L, "set_sub_target", &game_set_sub_target);
     set_function(L, "world", &game_world);
     set_function(L, "target", &game_target);
     set_function(L, "self", &game_self);
@@ -3906,6 +3882,7 @@ void open(lua_State* L, Context& context)
 
     lua_newtable(L);
     set_function(L, "open_url", &open_url);
+    set_function(L, "open_folder", &open_folder);
     set_function(L, "play_sound", &play_sound);
     set_function(L, "clipboard", &get_clipboard);
     set_function(L, "set_clipboard", &set_clipboard);

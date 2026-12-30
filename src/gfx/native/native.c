@@ -532,6 +532,18 @@ uint32_t user32_primary_monitor(void)
 
 void user32_set_ui_aspect(float aspect) { g_ui_aspect = aspect; }
 
+static int g_ui_window;
+void user32_set_ui_window(int on) { g_ui_window = on; }
+
+int user32_window_shaped(uint32_t hwnd, uint32_t w, uint32_t h)
+{
+    int cw, ch;
+    if (!g_ui_window || !h || !client(hwnd, &cw, &ch) || cw <= 0 || ch <= 0)
+        return 0;
+    double off = (double)w - (double)h * cw / ch;
+    return off >= -1.0 && off <= 1.0;
+}
+
 void user32_set_window_size(uint32_t w, uint32_t h) { g_made_w = w, g_made_h = h; }
 
 /* The size the interface is fitted to: the window's as it was made (what Windows took of it for the title bar and
@@ -674,6 +686,8 @@ int vanacore_gfx_fx_rebuild(void)
 
 void vanacore_gfx_set_ui_aspect(float aspect) { d3d8_fe_sync(); user32_set_ui_aspect(aspect); }
 
+void vanacore_gfx_set_ui_window(int on) { d3d8_fe_sync(); user32_set_ui_window(on); }
+
 void vanacore_gfx_set_window_size(uint32_t w, uint32_t h) { /* (the window's, not the front end's) */ user32_set_window_size(w, h); }
 
 /* (the mouse's: from the grid the front end published at its last Present, so no wait for it) */
@@ -765,8 +779,70 @@ void vanacore_gfx_set_character_ids(const unsigned* ids, unsigned count)
     if (!ids || !d3d8_fe_queue(q_character_ids, a, 1, ids, 4u * count))
         d3d8_fe_sync(), d3d8_set_character_ids(ids, count);
 }
+int vanacore_gfx_sight(unsigned ticket) { return d3d8_sight(ticket); } /* (the game's thread's own numbers: no wait) */
+unsigned vanacore_gfx_sight_answers(unsigned* out, unsigned most) { return gfx_sight_take(out, most); }
 void vanacore_gfx_set_model(unsigned id) { IN_TURN(snow_set_model, id); }
 void vanacore_gfx_set_model_bare(void) { IN_TURN(snow_set_model_bare, 1); }
+void vanacore_gfx_weapon_glow(float r, float g, float b, float strength, float size)
+{
+    if (g_start_ok)
+        IN_TURN(d3d8_weapon_glow, fbits(r), fbits(g), fbits(b), fbits(strength), fbits(size));
+}
+void vanacore_gfx_weapon_glow_finer(int finer)
+{
+    if (g_start_ok)
+        IN_TURN(d3d8_weapon_glow_finer, (uint32_t)finer);
+}
+static void q_beams(const uint32_t* a, const void* b) { d3d8_weapon_beams((const float*)b, a[0]); }
+void vanacore_gfx_beams(const float* beams, unsigned count)
+{
+    const uint32_t a[1] = { count };
+    if (g_start_ok && beams && count && !d3d8_fe_queue(q_beams, a, 1, beams, 4u * VANACORE_GFX_BEAM_FLOATS * count))
+        d3d8_fe_sync(), d3d8_weapon_beams(beams, count);
+}
+static void q_hilts(const uint32_t* a, const void* b) { d3d8_weapon_hilts((const float*)b, a[0]); }
+void vanacore_gfx_hilts(const float* hilts, unsigned count)
+{
+    const uint32_t a[1] = { count };
+    if (g_start_ok && hilts && count && !d3d8_fe_queue(q_hilts, a, 1, hilts, 4u * VANACORE_GFX_HILT_FLOATS * count))
+        d3d8_fe_sync(), d3d8_weapon_hilts(hilts, count);
+}
+static void q_motes(const uint32_t* a, const void* b) { d3d8_weapon_motes((const float*)b, a[0]); }
+void vanacore_gfx_motes(const float* motes, unsigned count)
+{
+    const uint32_t a[1] = { count };
+    if (g_start_ok && motes && count && !d3d8_fe_queue(q_motes, a, 1, motes, 4u * VANACORE_GFX_MOTE_FLOATS * count))
+        d3d8_fe_sync(), d3d8_weapon_motes(motes, count);
+}
+static void q_prints(const uint32_t* a, const void* b) { d3d8_prints((const float*)b, a[0]); }
+void vanacore_gfx_prints(const float* prints, unsigned count)
+{
+    const uint32_t a[1] = { count };
+    if (g_start_ok && prints && count && !d3d8_fe_queue(q_prints, a, 1, prints, 4u * VANACORE_GFX_PRINT_FLOATS * count))
+        d3d8_fe_sync(), d3d8_prints(prints, count);
+}
+void vanacore_gfx_print_picture(unsigned slot, const unsigned* argb)
+{
+    if (g_start_ok && argb)
+        d3d8_fe_sync(), d3d8_print_picture(slot, argb);
+}
+static void q_trail(const uint32_t* a, const void* b)
+{
+    float strength;
+    memcpy(&strength, &a[1], sizeof strength);
+    d3d8_weapon_trail((const float*)b, a[0], strength, (int)a[2], (int)a[3]);
+}
+void vanacore_gfx_trail(const float* across, unsigned count, float strength, int own, int style)
+{
+    const uint32_t a[4] = { count, fbits(strength), (uint32_t)own, (uint32_t)style };
+    if (g_start_ok && across && count && !d3d8_fe_queue(q_trail, a, 4, across, 4u * VANACORE_GFX_TRAIL_FLOATS * count))
+        d3d8_fe_sync(), d3d8_weapon_trail(across, count, strength, own, style);
+}
+void vanacore_gfx_weapon_own(int hand, int more)
+{
+    if (g_start_ok)
+        IN_TURN(d3d8_weapon_own, (uint32_t)hand, (uint32_t)more);
+}
 int vanacore_gfx_models_wanted(void) { return g_start_ok && (snow_models_wanted() || d3d8_settle_wanted()); } /* (numbers the settings set: no wait) */
 void vanacore_gfx_set_zone_lights(const float* lights, unsigned count, const float* places, unsigned nplaces)
 {
@@ -795,6 +871,7 @@ void vanacore_gfx_set_character_light(float k) { IN_TURN(d3d8_set_character_ligh
 void vanacore_gfx_set_character_floor(float least) { IN_TURN(d3d8_set_character_floor, fbits(least)); }
 void vanacore_gfx_set_moghouse(int in) { IN_TURN(d3d8_set_moghouse, (uint32_t)in); }
 void vanacore_gfx_set_fixed_light(int on) { IN_TURN(d3d8_set_fixed_light, (uint32_t)on); }
+void vanacore_gfx_set_moving_scenery(int on) { IN_TURN(d3d8_set_moving_scenery, (uint32_t)on); }
 void vanacore_gfx_set_warping(int on) { IN_TURN(d3d8_set_warping, (uint32_t)on); }
 void vanacore_gfx_set_vana_minute(float minute) { IN_TURN(d3d8_set_vana_minute, fbits(minute)); }
 void vanacore_gfx_set_in_sub_area(int in) { IN_TURN(d3d8_set_in_sub_area, (uint32_t)in); }
@@ -861,6 +938,7 @@ void vanacore_gfx_set_zone_mesh(const VanaZoneMesh* in)
     else
         d3d8_set_canopy(0, NULL, 0, 0, NULL, 0.0f);
 }
+void vanacore_gfx_set_zone_sub_area(int sub, const VanaZoneMesh* in) { d3d8_fe_sync(); zonemesh_set_sub_area(sub, in); }
 void vanacore_gfx_set_roofs(int rooms, const VanaRoofs* in)
 {
     d3d8_fe_sync();
@@ -1017,7 +1095,8 @@ void vanacore_gfx_set_water(const VanaWater* in)
     WaterSettings s = { in->enabled, in->waves, in->speed, in->size, in->reflection, in->glint, in->brightness, in->colour,
         in->shallowness, in->turbulence, in->direction, in->glint_size, in->has_tint, in->tint, in->detect, in->view, in->pass,
         in->clarity, in->refraction, in->shore, in->foam, in->ripples, in->ripple_size, in->log, in->probe, in->horizon, in->falls, in->caustics, in->relief, in->shadows, in->sea,
-        in->mirror, in->mirror_scale, in->mirror_reach, in->mirror_waves, in->tris, in->style };
+        in->mirror, in->mirror_scale, in->mirror_reach, in->mirror_waves, in->tris, in->style, in->debris, in->mirror_night,
+        in->walk, in->walk_size, in->walk_distance, in->walk_smooth, in->shine };
     d3d8_set_water(&s);
 }
 void vanacore_gfx_set_water_zones_off(const uint16_t* zones, unsigned n) { d3d8_fe_sync(); d3d8_set_water_zones_off(zones, n); }

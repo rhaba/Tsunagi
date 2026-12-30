@@ -14,6 +14,55 @@ enum
     WATER_HAS_RAYS = 4   /* the rays' picture, in stage 0 (gfx_hlsl_water_rays.h) */
 };
 
+/* The mirrored world's edge against the sky, after the mirror and the rays are in `sky`: it ended on a line, and where a cliff's
+ * top met the sky in the water (brown against blue) the water looked cut out along it (Giddeus' river). Round the pixel, how
+ * much is the zone (ek_w, 24 taps in a disc turned pixel by pixel) and its colour there; the zone is laid over the sky by
+ * that, whole at its edge and gone a little over half the disc out. Outward alone, and nothing under a sixth of the disc: a
+ * character or a tree stands as clear as before, with no glow round it. The disc is 12% of the screen's height near the camera,
+ * smaller further off, none with water.shine at 1. ek_sky is the sky with no zone in it. From the rays' picture where there is one (it has the mirror's in it, and
+ * every level's water), else from the mirror */
+static void emit_water_mirror_edge(Sb* b, int has)
+{
+    char t[32], s[32];
+    const int rays = has & WATER_HAS_RAYS;
+    water_tex(t, s, sizeof t, rays ? 0 : 3);
+    sb_printf(b,
+        "      float ek_r = 0.12 * (1.0 - qsh) * clamp(9.0 / dist, 0.15, 1.0);\n"
+        "      float ek_k = %s;\n"
+        "      [branch] if (ek_r > 0.0005 && ek_k > 0.004 && zcov < 0.996) {\n"
+        "        float2 ek_uv = (vin.pos.xy - u.vp.xy) / u.vp.zw + mo;\n"
+        "        float2 ek_d = ek_r * float2(u.vp.w / u.vp.z, 1.0);\n"
+        "        float ek_t = 6.2831853 * frac(52.9829189 * frac(dot(floor(vin.pos.xy), float2(0.06711056, 0.00583715))));\n"
+        "        float4 ek_s = float4(0.0, 0.0, 0.0, 0.0), ek_o = ek_s;\n"
+        "        float ek_n = 0.0;\n",
+        rays ? "rval" : "mk");
+    if (rays)
+        sb_printf(b, "        uint ek_x, ek_y;\n        %s.GetDimensions(ek_x, ek_y);\n", t);
+    sb_printf(b,
+        "        [unroll] for (int ek = 0; ek < 24; ++ek) {\n"
+        "          float ek_a = ek * 2.399963 + ek_t;\n"
+        "          float2 ek_q = clamp(ek_uv + ek_d * float2(cos(ek_a), sin(ek_a)) * sqrt((ek + 0.5) / 24.0), 0.002, 0.998);\n");
+    if (rays) /* its alpha: 0 no water there (not counted), a half the sky, 1 the zone; read as they are, not mixed */
+        sb_printf(b,
+            "          float4 ek_c = %s.Load(int3(ek_q * float2(ek_x, ek_y), 0));\n"
+            "          float ek_v = ek_c.a > 0.25 ? 1.0 : 0.0, ek_z = saturate(ek_c.a * 2.0 - 1.0) * ek_v;\n"
+            "          ek_s += float4(ek_c.rgb * ek_z, ek_z); ek_n += ek_v;\n"
+            "          ek_z = ek_v - ek_z; ek_o += float4(ek_c.rgb * ek_z, ek_z); }\n"
+            "        ek_sky = lerp(ek_o.a > 0.5 ? ek_o.rgb / ek_o.a : sky, hsky, hsk);\n",
+            t);
+    else /* its colours have its cover in them already (0 where nothing was drawn) */
+        sb_printf(b,
+            "          float4 ek_c = %s.SampleLevel(%s, ek_q, 0);\n"
+            "          ek_s += float4(ek_c.rgb, 1.0 - ek_c.a); ek_n += 1.0; }\n",
+            t, s);
+    sb_printf(b,
+        /* what the zone gains here it takes from the sky's share alone: over the two mixed, the old edge showed through as a line */
+        "        float ek_w = max(smoothstep(0.17, 0.45, ek_s.a / max(ek_n, 1.0)) * ek_k, zcov);\n"
+        "        sky = max(sky + (ek_w - zcov) * (ek_s.rgb / max(ek_s.a, 1e-3) - ek_sky), 0.0);\n"
+        "        zcov = ek_w;\n"
+        "      }\n");
+}
+
 /* Into `sky` (what the surface mirrors) and `F` (how much of it shows), before the pixel's colour is put together.
  *   The sky first: the surface's sky was two colours by the mirrored ray's height (emit_water_light), so under a pink dusk
  * the lake mirrored navy. The sky is as good as endlessly far, so what a level surface mirrors of it is the sky in the
@@ -30,12 +79,12 @@ enum
  * sky alone (Direct3D 11, VanaCore's sky off) the steps go a little way up (15% of the screen), and what they find fades out
  * over that way.
  *   Then the world: the mirror is read at the pixel's own place in the viewport - the mirrored camera sees a level surface's
- * point where the camera does - softened over five taps a texel and a quarter apart. Where the world was drawn in it, it
+ * point where the camera does - softened over nine taps. Where the world was drawn in it, it
  * stands in for the sky, and the surface mirrors at least 55% there (times the strength, and no more than the shore's fade
  * allows): by Fresnel alone a lake seen from a character's height mirrors a tenth, and the shore in it was barely a tint.
  *   Both are pushed along the waves' lean on the screen (dn, as the refraction is; more down the screen than across, as a
  * mirrored shape is drawn out toward the viewer on moving water), less far off. Texture matrix 2's bytes 0-4: the strength
- * (water.mirror), the mirror's level (water more than 0.3 yalms from it loses the mirrored world over the next 1.2: it's
+ * (water.mirror), the mirror's level (water more than 0.15 yalms from it loses the mirrored world over the next half: it's
  * another level's picture), how far the waves push it (water.mirror.waves), and the projection's x and y scales (the
  * direction's place on the screen). Not with the camera under the surface (hs).
  *   With the rays (WATER_HAS_RAYS) their picture goes on first: the sky off the screen from the kept sky map, and the zone at any
@@ -54,10 +103,19 @@ static void emit_water_mirror(Sb* b, int has)
         "  { float4x4 mm = u.texm[2];\n"
         "    float4 mq = float4(mm[0][0], mm[1][0], mm[2][0], mm[3][0]);\n"
         "    float mall = saturate(mq.x);\n"
-        "    float mk = mall * (1.0 - smoothstep(0.3, 1.5, abs(p.y - mq.y)));\n"
+        "    float mk = mall * (1.0 - smoothstep(0.15, 0.7, abs(p.y - mq.y)));\n"
         "    if (mall > 0.001 && hs < 0.0) {\n"
         "      float2 mo = float2(dn.x, -dn.y * 2.5) * (0.12 * mq.z * min(1.0, 20.0 / dist));\n"
-        "      float zcov = 0.0;\n"); /* how much of what's mirrored here is the zone's, for F */
+        /* not to a place where something standing before the water hides it (a character in it, a rock, the near bank): what's
+         * mirrored there belongs to water behind that, or was never traced. Pushed there the reflection broke off at the body
+         * with a rim of bare sky round it. Half the way then, or none */
+        "      [unroll] for (int hk = 0; hk < 2; ++hk) {\n"
+        "        float2 hq = (clamp(uv0 + mo * u.vp.zw / wsz, uvlo, uvhi) - uv0) * wsz;\n"
+        "        float hup = dot(up, rd + rdx * hq.x + rdy * hq.y);\n"
+        "        float hz = hs / (abs(hup) > 1e-5 ? hup : 1e-5);\n" /* the surface's view z there */
+        "        float hd = water_viewz(%s.SampleLevel(%s, uv0 + hq / wsz, 0).r, zp, ws.x, hz);\n"
+        "        if (hz * pe.z > 0.0 && hd < hz * 0.985) mo *= hk ? 0.0 : 0.5; }\n"
+        "      float zcov = 0.0;\n", dt, ds); /* how much of what's mirrored here is the zone's, for F */
     if (has & WATER_HAS_RAYS)
     {
         emit_water_rays_read(b);
@@ -105,22 +163,25 @@ static void emit_water_mirror(Sb* b, int has)
         /* ... and the rays' sky where the screen's fades out */
         "      float rsk = rval * (1.0 - rcov);\n"
         "      if (rsk > hsk) { hsky = lerp(rc, hsky, hsk / rsk); hsk = rsk; }\n");
+    sb_printf(b, "      float3 ek_sky = sky;\n"); /* (emit_water_mirror_edge) */
     if (has & WATER_HAS_WORLD)
         sb_printf(b,
         "      float mw, mh;\n"
         "      %s.GetDimensions(mw, mh);\n"
         "      float2 muv = clamp((vin.pos.xy - u.vp.xy) / u.vp.zw + mo, 0.002, 0.998);\n"
-        "      float2 mtx = 1.25 / float2(mw, mh);\n"
-        "      float4 mc = %s.SampleLevel(%s, muv, 0) * 0.36;\n"
-        "      mc += %s.SampleLevel(%s, muv + mtx * float2(1.0, 0.4), 0) * 0.16;\n"
-        "      mc += %s.SampleLevel(%s, muv + mtx * float2(-0.4, 1.0), 0) * 0.16;\n"
-        "      mc += %s.SampleLevel(%s, muv + mtx * float2(-1.0, -0.4), 0) * 0.16;\n"
-        "      mc += %s.SampleLevel(%s, muv + mtx * float2(0.4, -1.0), 0) * 0.16;\n"
+        /* nine taps, drawn out down the screen as a shape on moving water is, wider near the camera (the water's own surface
+         * softens it: five taps a texel apart left a character's reflection as sharp as the character), but for water.shine (qsh) */
+        "      float2 mtx = 1.25 / float2(mw, mh) + float2(0.0022, 0.0060) * (min(mq.z, 2.0) * min(1.0, 9.0 / dist) * (1.0 - qsh));\n"
+        "      float4 mc = %s.SampleLevel(%s, muv, 0) * 0.20;\n"
+        "      [unroll] for (int mk1 = 0; mk1 < 8; ++mk1) {\n"
+        "        float ma = mk1 * 2.399963 + 0.5;\n"
+        "        mc += %s.SampleLevel(%s, clamp(muv + mtx * float2(cos(ma), sin(ma)) * sqrt((mk1 + 1.0) / 8.0), 0.002, 0.998), 0) * 0.10; }\n"
         "      float mcov = saturate(1.0 - mc.a);\n"
         "      sky = lerp(sky, sky * (1.0 - mcov) + mc.rgb, mk);\n"
         "      zcov = max(zcov, mcov * mk);\n",
-        mt, mt, ms, mt, ms, mt, ms, mt, ms, mt, ms);
+        mt, mt, ms, mt, ms);
+    emit_water_mirror_edge(b, has);
     sb_printf(b,
-        "      F = lerp(F, max(F, saturate(0.55 * mq.x) * edge * (1.0 - foot)), zcov);\n"
+        "      F = lerp(F, max(F, saturate(lerp(0.28, 0.55, fgz) * frf * mq.x) * edge * (1.0 - foot)), zcov);\n"
         "    } }\n");
 }
