@@ -4,6 +4,43 @@ Tsunagi is based on VanaCore 0.9.108; the releases up to it here are VanaCore's 
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.6
+
+Everyone's name in FarplaneUI's letters, and 21 VanaCore versions' worth of fixes. If the installer put Tsunagi 1.0.2 or later on your PC, this version installs itself when you open it.
+
+### New
+- **Everyone's Name in FarplaneUI's Letters:** Your own, other players', NPCs' and pets' names now match the monster nameplates. They keep the game's colours, with badges for linkshell, away, looking for a party, bazaar and more. For slanted letters like the game's own, type `/fpui np lettering classic`.
+- **Network Readout:** Bytes sent and received, and the connection's quality, are always up at the top right. Move it in `/fpui edit`; `/fpui network off` gives the game's back.
+- **Menu Help:** The open menu's title, and what the chosen line does, show in a FarplaneUI panel at the top left. `/fpui menuhelp off` gives the game's back.
+- **Water:** You can set how glossy the water is and how much drifts in it, and turn on ripples around characters (`/vana` > Mods > Water Shader).
+- **Search Results:** `/sea` results can use True Font, with a font and size of their own (`/vana` > Game Options > Windows).
+
+### Changed
+- **Monster Nameplates:** Monsters far away have their level, difficulty and marks too, as far as the game shows names. For fewer, lower Settings > Nameplates > Range in `/fpui`.
+- **Softer Water:** Water is less like a mirror and shows more of its bed. Foam along the shore is thin and soft.
+- **Auto-Run:** Below 60 FPS, your character's run no longer looks faster on auto-run than with the key held.
+- **Console Window:** Tsunagi's console window opens with `/logs`. `/console` now only runs commands, as macros written for Windower expect.
+
+### Fixed
+- **Black Screen After Logging Out:** Logging out after a long session should no longer get stuck on a black title screen.
+- **Crashes:** Crowded places with HD textures should no longer close the game with error FFXI-2002. The game should no longer crash at its start when Windows briefly refuses to open one of its files.
+- **Targets Behind Walls:** Characters and doors completely hidden behind walls or floors can't be targeted.
+- **Names Over Heads:** A name sits over its owner's head, holds still in fights and emotes, and goes behind whoever stands in front of it.
+- **False Alerts:** Changing zones no longer sets off a rare drop alert, and a party member who changes zones is no longer reported dead.
+- **Arrow Keys in Menus:** F or numpad + in a game menu no longer stops the arrow keys.
+- **Corsair Rolls:** The Rolls panel shows Phoenix's own level 75 numbers.
+- **DPS Meter:** Each hit counts once when the connection hiccups, and your counterattacks count.
+- **Fishing:** Only FarplaneUI's bar shows with a fish on the line. The game's own came up too.
+- **Addons and /check:** Addons that wait for a `/check` answer get it with FarplaneUI's chat open.
+- **Mouse Look:** Turning the camera should no longer stutter, or jump near walls.
+- **Frozen Picture:** With FSR or DLSS on, the picture should no longer stand still after a graphics driver reset.
+- **Shadows and Snow:** Shadows from trees and NPCs no longer vanish as you turn away, and settled snow no longer smears up rock or stops in hard lines at walls.
+- **Speed:** FarplaneUI starts with a shorter freeze and its dock takes a tenth of the time to draw. Apollyon runs much faster with a long draw distance.
+
+### Misc
+- Based on VanaCore 0.9.108. Tsunagi 1.0.5 was based on 0.9.87.
+- If you use the zip, download this version and copy it over yours by hand.
+
 ## 1.0.5
 
 ### New
