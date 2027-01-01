@@ -4,6 +4,28 @@ Tsunagi is based on VanaCore 0.9.108; the releases up to it here are VanaCore's 
 
 What's new in each release. A release's notes on GitHub are its section here, headed by its version, under New, Changed, Fixed and Misc: write the next version's section before its release.
 
+## 1.0.7
+
+FarplaneUI 3.40, with two new dock themes. If the installer put Tsunagi 1.0.2 or later on your PC, this version installs itself when you open it.
+
+### New
+- **Two Dock Themes, Flower Field and Moonlit Lake:** The landscape from Farplane's website rises out of the top of the dock, in gold at dusk or teal after dark, and the game's menus take the same colours. Pick one in `/fpui` > Theme & Layout, or type `/fpui theme flowerfield` or `/fpui theme moonlitlake`.
+- **A Theme That Follows Vana'diel's Time:** Flower field by day, from 6:00, and Moonlit lake from 18:00. It's off at first: type `/fpui theme daynight`. Picking any theme turns it off.
+
+### Changed
+- **Icons Beside Names:** The linkshell pearl, away, looking for a party, bazaar and the rest are the game's own pictures.
+- **Chat Text:** The chat's text follows the UI scale (`/fpui scale 1.2`). `/fpui scale chat 1.2` is for its text, tabs and typing line alone.
+
+### Fixed
+- **Sort Box:** F and numpad + reach the Sort box from your item list again.
+- **Larger Panels:** The dock makes room for a panel you make larger, and a panel you moved stays on the screen as it grows. A larger UI's bars stay off the compass.
+- **Chat Position:** The chat stays at its newest line when its size changes.
+- **Keys While FarplaneUI Is Hidden:** With the tour or the panel editor open, the arrows, Enter and Escape work in cutscenes and at the title screen.
+
+### Misc
+- Still based on VanaCore 0.9.108, as 1.0.6 was.
+- If you use the zip, download this version and copy it over yours by hand.
+
 ## 1.0.6
 
 Everyone's name in FarplaneUI's letters, and 21 VanaCore versions' worth of fixes. If the installer put Tsunagi 1.0.2 or later on your PC, this version installs itself when you open it.
