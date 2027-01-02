@@ -21,9 +21,12 @@ FarplaneUI 3.40, with two new dock themes. If the installer put Tsunagi 1.0.2 or
 - **Larger Panels:** The dock makes room for a panel you make larger, and a panel you moved stays on the screen as it grows. A larger UI's bars stay off the compass.
 - **Chat Position:** The chat stays at its newest line when its size changes.
 - **Keys While FarplaneUI Is Hidden:** With the tour or the panel editor open, the arrows, Enter and Escape work in cutscenes and at the title screen.
+- **Diamonds Round Fires:** A torch or brazier no longer has a hard-edged diamond standing round its flames (from VanaCore 0.9.112).
+- **Mass Grass:** The grass no longer vanishes and grows back over and over in very large grassy zones (from VanaCore 0.9.116).
+- **Rides on Private Servers:** The land outside no longer flashes on a server's own boat or train rides (from VanaCore 0.9.116).
 
 ### Misc
-- Still based on VanaCore 0.9.108, as 1.0.6 was.
+- Still based on VanaCore 0.9.108, as 1.0.6 was, with the newer fixes named above.
 - If you use the zip, download this version and copy it over yours by hand.
 
 ## 1.0.6

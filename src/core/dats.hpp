@@ -13,6 +13,13 @@ namespace vanacore::dats {
 // FFXiMain.dll is loaded.
 std::wstring ffxi_folder();
 
+// The file id of a zone's model DAT (its models, collision, lines and weather; xi-tools' zone_file_id): 100 + the zone below
+// 0x100, 0x147B3 + (zone - 0x100) from there.
+constexpr std::uint32_t zone_model(int zone)
+{
+    return zone < 0x100 ? 100u + static_cast<std::uint32_t>(zone) : 0x147B3u + static_cast<std::uint32_t>(zone - 0x100);
+}
+
 // DAT `file_id`'s full path (an overlay's when one has it), or empty if no table has it.
 std::wstring path(std::uint32_t file_id);
 // The same under the FFXI folder ("ROM2\12\107.DAT"), or empty.
