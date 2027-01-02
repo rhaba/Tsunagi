@@ -10,7 +10,8 @@ The DLLs are packed (the code is LZSS-compressed in POL1 and unpacked as the gam
 --out first; a DLL that is already unpacked is read as it is. Nothing is loaded or run. Then, over the same code:
 
   1. every hex byte pattern in the C++ source (a string of hex bytes and "??") is searched for in both builds: the ones
-     that find nothing in NEW would leave a feature without its hook, the ones with several matches use the first;
+     that find nothing in NEW would leave a feature without its hook, the ones with several matches use the first, and
+     the ones that find nothing in either are listed (a pattern both builds have moved on from looks like those);
   2. a pattern's match is followed to the function it sits in, and that function is compared with the one NEW has in the
      same place (instructions, with branch targets and image addresses masked): a change is a field that moved or code that
      was rewritten under a pattern that still matches, which any offset the source adds to the match would trip on;
@@ -372,7 +373,7 @@ def main():
         text = ' | '.join(' '.join('??' if t is None else f'{t:02X}' for t in a) for a in alts)
         old_pat, old_at = first_match(old, alts)
         new_pat, new_at = first_match(new, alts)
-        rows.append({'pat': old_pat or list(alts[0]), 'text': text, 'where': where, 'old': old_at, 'new': new_at})
+        rows.append({'pat': old_pat or list(alts[0]), 'alts': alts, 'text': text, 'where': where, 'old': old_at, 'new': new_at})
     both = [r for r in rows if r['old'] and r['new']]
     lost = [r for r in rows if r['old'] and not r['new']]
     gained = [r for r in rows if not r['old'] and r['new']]
@@ -411,6 +412,17 @@ def main():
         fo, fn = containing(old_starts, r['old'][0]), containing(new_starts, r['new'][0])
         if fo in pairs and pairs[fo] != fn:
             moved.append(r)
+    # Data (the menus' names) is found in the file outside .text. What's left is code for another module, text that only
+    # reads as hex, or a pattern that both builds have moved on from: player.haskeyitem's was hidden here as a count.
+    unseen = [r for r in neither if not any(find_all(img.data, list(a)) for img in (old, new) for a in r['alts'])]
+    if unseen:
+        print('### Found in neither\n')
+        print("polcore's patterns and strings that only look like hex belong here. One meant for FFXiMain.dll finds nothing in")
+        print('either of these builds: fix it.\n')
+        for r in unseen:
+            print(f"- `{where(r)}`  `{r['text'][:90]}`")
+        print()
+
     if moved:
         print('### Matches, but in a different function than the old one\'s counterpart\n')
         print('A pattern the source scans for only in a window of code (scan::find(begin, size, ...)) is searched whole here, so a hit')

@@ -2597,7 +2597,7 @@ Also `table[kCharacterSlots]` (entry 0xD3): reads the 32-bit address at +31 of t
 | `party.statusicons` (`:849`) | party status icons | `B93C0000008D7004BF????????F3A5` | +9 |
 | `player` (`:850`) | player | `6A018D44242C68808080806683????506683????5152E8????????A1` | +28 |
 | `player.hasability` (`:851`) | has-ability function | `A1????????85C074??8A88????????84C974??8A88????????84C974??05????????C333C0C3` | 0 |
-| `player.haskeyitem` (`:852`) | key item check | `8B44240485C07C1683F8707D118B4C2408` | +20; the limit `70` is fixed (memory.cpp's own pattern wildcards it) |
+| `player.haskeyitem` (`:852`) | key item check | `8B44240485C07C??3D????????7D??8B4C2408` or `????8B44240485C07C??83F8??7D??8B4C2408` | +22; the two are a 32-bit limit (`80`, CatsEyeXI's and retail's) and Ashita's own 8-bit one (`70`, HorizonXI's), the second from 2 bytes before the function |
 | `player.hasspell` (`:853`) | has-spell function | `A1????????85C075??C38A88????????84C975??33C0C305????????C3` | 0, count 2 (third match) |
 | `player.joblevels` (`:854`) | job level function | `8B0D????????85C974??8B4424043C1073??25FF000000` | 0 |
 | `player.jobmasterlevels` (`:855`) | master level function | `8B0D????????85C974??8B4424043C1873??25FF000000` | 0 |
@@ -2615,7 +2615,7 @@ Also `table[kCharacterSlots]` (entry 0xD3): reads the 32-bit address at +31 of t
 (Line numbers are the table's lines; 36 rows. Every row's module is `FFXiMain.dll` unless noted.)
 
 **CatsEyeXI address:** not recorded (Ashita's file, generic).
-**Retail:** The only wildcard coverage is what Ashita's file has; the packet limit in `queuepacket1` is `????`. Notes: `entitymap`, `party`, `player`, `target.*`, `inventory` here duplicate what `game.cpp` and `memory.cpp` find with their own patterns (not the same strings: e.g. memory.cpp wildcards the key item limit). Fixed: the key item limit `70` in `player.haskeyitem`, the 0x30/`3F`/`E8` immediates in `player.pettp`. Fixed offsets from a match: every non-zero `offset` above (+19, +34, +2, -4, -10, -12, +25, +5, +9, +3, +1, +2, +16, +23, +9, +28, +20, +11, +10, +61, +25, +2, +45, +12, +12, +2); a miss returns 0 to the plugin.
+**Retail:** The only wildcard coverage is what Ashita's file has; the packet limit in `queuepacket1` is `????`. Notes: `entitymap`, `party`, `player`, `target.*`, `inventory` here duplicate what `game.cpp` and `memory.cpp` find with their own patterns (not the same strings: e.g. memory.cpp wildcards the key item limit). Fixed: the 0x30/`3F`/`E8` immediates in `player.pettp`. Fixed offsets from a match: every non-zero `offset` above (+19, +34, +2, -4, -10, -12, +25, +5, +9, +3, +1, +2, +16, +23, +9, +28, +20, +11, +10, +61, +25, +2, +45, +12, +12, +2); a miss returns 0 to the plugin.
 
 #### Ashita compat: game data objects (`src/core/compat/ashita/memory.cpp`)
 
@@ -2628,7 +2628,7 @@ Also `table[kCharacterSlots]` (entry 0xD3): reads the 32-bit address at +31 of t
 | `kAutoFollowPattern` (`:32`) | auto-follow structure | `8B CF E8 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B E8 85 ED 75 0C B9` | dword at +25 (just after the pattern's `B9`) |
 | `kCastBarPattern` (`:34`) | cast bar global | `85 F6 74 ?? A1 ?? ?? ?? ?? 85 C0 74 ?? 8B 48 08` | dword at +5 |
 | `kStatusIconsPattern` (`:36`) | party status icons | `B9 3C 00 00 00 8D 70 04 BF ?? ?? ?? ?? F3 A5` | dword at +9 |
-| `kKeyItemsPattern` (`:38`) | key item table | `8B 44 24 04 85 C0 7C ?? 3D ?? ?? ?? ?? 7D ?? 8B 4C 24 08 8B 14 85` | dword at +22, just past the pattern; limit `0x80` words assumed (`id >= 0x80 * 32` in `HasKeyItem`) |
+| `kKeyItemsPattern` (`:38`) | key item table | `8B 44 24 04 85 C0 7C ?? 3D ?? ?? ?? ?? 7D ?? 8B 4C 24 08 8B 14 85` or `?? ?? 8B 44 24 04 85 C0 7C ?? 83 F8 ?? 7D ?? 8B 4C 24 08 8B 14 85` | dword at +22, just past the pattern; the limit in words is read from the check (+9, 32 bits, or +12, 8 bits), `0x80` at most |
 | `kJobLevelPattern` (`:40`) | job level function | `8B 0D ?? ?? ?? ?? 85 C9 74 ?? 8B 44 24 04 3C 10 73 ?? 25 FF 00 00 00` | called as `uint8_t __cdecl(job)` |
 | `kJobMasterLevelPattern` (`:41`) | master level function | `8B 0D ?? ?? ?? ?? 85 C9 74 ?? 8B 44 24 04 3C 18 73 ?? 25 FF 00 00 00` | called the same way |
 | `kAbilitiesPattern` (`:44`) | the abilities' bits getter (packet 0xAC, 224 bytes) | `A1 ?? ?? ?? ?? 85 C0 74 ?? 8A 88 ?? ?? ?? ?? 84 C9 74 ?? 8A 88 ?? ?? ?? ?? 84 C9 74 ?? 05 ?? ?? ?? ?? C3 33 C0 C3` | called as `const uint8_t* __cdecl()`; 0xE0 bytes assumed |
