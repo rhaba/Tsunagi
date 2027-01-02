@@ -273,7 +273,7 @@ def specs(src):
     # Ashita's pointer table (ashita.pointers.ini): match + offset. A positive offset lands on an operand, which plugins
     # read (a global's address); 0 or a negative one is a function's start, which they call.
     core = (src / 'core/compat/ashita/core.cpp').read_text(encoding='utf-8')
-    for name, mods, pat, off, cnt in re.findall(r'\{"([\w.]+)", "([^"]+)", "([0-9A-F?]+)", (-?\d+), (\d+)\}', core):
+    for name, mods, pat, off, cnt in re.findall(r'\{"([\w.]+)", "([^"]+)", "([0-9A-F?| ]+)", (-?\d+), (\d+)\}', core):
         if 'FFXiMain' not in mods:
             continue
         steps = [('add', int(off)), ('dword',)] if int(off) > 0 else [('add', int(off))]
@@ -456,6 +456,9 @@ def check(ref, other, src):
     for s in specs(src):
         a, b = s.value(ref), s.value(other)
         if a is None and b is None:
+            # (nothing to compare, but a value no build has is still one VanaCore doesn't get)
+            fails.append(f'{s.name} ({s.where}): not found in either build')
+            print(f'| FAIL | {s.name} (`{s.where}`) | - | - | not found in either build |')
             continue
         verdict, why = judge(ref, a, other, b, fixed=s.steps == [('rva', s.steps[0][1])] if s.steps else False)
         mark = 'ok' if verdict else ('FAIL' if verdict is False else '?')

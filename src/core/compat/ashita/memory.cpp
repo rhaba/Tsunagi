@@ -34,8 +34,15 @@ constexpr char kAutoFollowPattern[] = "8B CF E8 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? E8
 constexpr char kCastBarPattern[] = "85 F6 74 ?? A1 ?? ?? ?? ?? 85 C0 74 ?? 8B 48 08";
 // mov ecx,3Ch / lea esi,[eax+4] / mov edi,icons: the party's status icons.
 constexpr char kStatusIconsPattern[] = "B9 3C 00 00 00 8D 70 04 BF ?? ?? ?? ?? F3 A5";
-// The key item check: index < 0x80 (4096 key items; retail has fewer), then the table.
-constexpr char kKeyItemsPattern[] = "8B 44 24 04 85 C0 7C ?? 3D ?? ?? ?? ?? 7D ?? 8B 4C 24 08 8B 14 85";
+// The key item check: index < how many words the table has, then the table. The compiler writes a limit of 0x80 as 32 bits
+// (cmp eax,80h: 3D) and a smaller one, as the 0x70 in HorizonXI's client (built 2025-11), as 8 (83 F8 70), 2 bytes
+// shorter: that one is matched from 2 bytes before the function, so the table is at +22 in both.
+constexpr char kKeyItemsPattern[] = "8B 44 24 04 85 C0 7C ?? 3D ?? ?? ?? ?? 7D ?? 8B 4C 24 08 8B 14 85 | "
+                                    "?? ?? 8B 44 24 04 85 C0 7C ?? 83 F8 ?? 7D ?? 8B 4C 24 08 8B 14 85";
+constexpr size_t kKeyItemsWide = 8;       // 3D, if the limit is 32 bits
+constexpr size_t kKeyItemsWideLimit = 9;  // the limit, 32 bits
+constexpr size_t kKeyItemsShortLimit = 12; // the limit, 8 bits
+constexpr std::uint32_t kKeyItemWords = 0x80; // the most that's read: key_item_bits()'s 0x200 bytes
 // uint8_t __cdecl (int job): a job's level, and its master level.
 constexpr char kJobLevelPattern[] = "8B 0D ?? ?? ?? ?? 85 C9 74 ?? 8B 44 24 04 3C 10 73 ?? 25 FF 00 00 00";
 constexpr char kJobMasterLevelPattern[] = "8B 0D ?? ?? ?? ?? 85 C9 74 ?? 8B 44 24 04 3C 18 73 ?? 25 FF 00 00 00";
@@ -68,7 +75,8 @@ struct Places {
     std::uintptr_t autofollow = 0;
     std::uintptr_t castbar = 0;        // the global holding the cast bar
     std::uintptr_t status_icons = 0;
-    std::uintptr_t key_items = 0;      // uint32_t[0x80]
+    std::uintptr_t key_items = 0;      // uint32_t[key_item_words]
+    std::uint32_t key_item_words = 0;  // the game's own limit, kKeyItemWords at most
     std::uintptr_t job_level = 0;      // functions
     std::uintptr_t job_master_level = 0;
     std::uintptr_t spells = 0;
@@ -106,6 +114,17 @@ std::uintptr_t operand(const char* pattern, size_t offset, unsigned count = 0)
     return found != 0 ? code_dword(found + offset) : 0;
 }
 
+// How many words the key item table has, from the check's own limit. What follows the table is another one.
+std::uint32_t key_item_words()
+{
+    const std::uintptr_t found = find_in_game(kKeyItemsPattern);
+    if (found == 0)
+        return 0;
+    const auto* code = reinterpret_cast<const std::uint8_t*>(found);
+    const std::uint32_t limit = code[kKeyItemsWide] == 0x3D ? code_dword(found + kKeyItemsWideLimit) : code[kKeyItemsShortLimit];
+    return std::min(limit, kKeyItemWords);
+}
+
 const Places& places()
 {
     if (!g_places.resolved && GetModuleHandleW(L"FFXiMain.dll") != nullptr) {
@@ -118,6 +137,7 @@ const Places& places()
         g_places.castbar = operand(kCastBarPattern, 5);
         g_places.status_icons = operand(kStatusIconsPattern, 9);
         g_places.key_items = operand(kKeyItemsPattern, 22);
+        g_places.key_item_words = key_item_words();
         g_places.job_level = find_in_game(kJobLevelPattern);
         g_places.job_master_level = find_in_game(kJobMasterLevelPattern);
         g_places.spells = find_in_game(kSpellsPattern, 2);
@@ -705,7 +725,7 @@ struct PlayerImpl {
     static bool HasKeyItem(void*, uint32_t id)
     {
         const std::uintptr_t table = places().key_items;
-        if (table == 0 || id >= 0x80 * 32)
+        if (table == 0 || id >= places().key_item_words * 32)
             return false;
         return ((reinterpret_cast<const uint32_t*>(table)[id >> 5] >> (id & 31)) & 1) != 0;
     }
@@ -1211,7 +1231,13 @@ const uint8_t* spell_bits()
 
 const uint8_t* key_item_bits()
 {
-    return reinterpret_cast<const uint8_t*>(places().key_items);
+    const Places& at = places();
+    if (at.key_items == 0 || at.key_item_words >= kKeyItemWords)
+        return reinterpret_cast<const uint8_t*>(at.key_items);
+    // a shorter table: the rest of the 0x200 bytes are none of the player's
+    static std::uint32_t bits[kKeyItemWords];
+    std::memcpy(bits, reinterpret_cast<const void*>(at.key_items), at.key_item_words * sizeof(bits[0]));
+    return reinterpret_cast<const uint8_t*>(bits);
 }
 
 const uint8_t* ability_recasts()
